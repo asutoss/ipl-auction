@@ -2656,15 +2656,17 @@ function matchCard(m) {
 }
 
 function tableHtml(rows) {
+  const showForm = (rows || []).some((r) => formPctOf(r) != null);
+  const formHead = showForm ? "<th>Form</th>" : "";
   return `
     <div class="table-wrap">
       <table>
-        <thead><tr><th>#</th><th>Team</th><th>Form</th><th>P</th><th>W</th><th>L</th><th>NR</th><th>Pts</th><th>NRR</th></tr></thead>
+        <thead><tr><th>#</th><th>Team</th>${formHead}<th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Pts</th><th>NRR</th></tr></thead>
         <tbody>
           ${rows
             .map(
               (r) =>
-                `<tr><td>${r.position}</td><td style="color:${esc(r.color)}">${esc(r.name || r.short)}</td><td>${formPctOf(r) != null ? formLabel(r, { prefix: "" }) : "—"}</td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.nr || 0}</td><td>${r.points}</td><td>${r.nrr >= 0 ? "+" : ""}${Number(r.nrr).toFixed(3)}</td></tr>`
+                `<tr><td>${r.position}</td><td style="color:${esc(r.color)}">${esc(r.name || r.short)}</td>${showForm ? `<td>${formPctOf(r) != null ? formLabel(r, { prefix: "" }) : "—"}</td>` : ""}<td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tied || 0}</td><td>${r.nr || 0}</td><td>${r.points}</td><td>${r.nrr >= 0 ? "+" : ""}${Number(r.nrr).toFixed(3)}</td></tr>`
             )
             .join("")}
         </tbody>
@@ -3011,8 +3013,12 @@ function resultRecord(pos) {
   if (!pos || pos.played == null && pos.won == null) return "";
   const w = Number(pos.won) || 0;
   const l = Number(pos.lost) || 0;
+  const tied = Number(pos.tied) || 0;
   const nr = Number(pos.nr) || 0;
-  return nr ? `${w}W–${l}L–${nr}NR` : `${w}W–${l}L`;
+  const parts = [`${w}W`, `${l}L`];
+  if (tied) parts.push(`${tied}T`);
+  if (nr) parts.push(`${nr}NR`);
+  return parts.join("–");
 }
 
 function resultStandingsCard(pos, fresh) {
@@ -3051,6 +3057,7 @@ function standingsRevealHtml(pending) {
   const kicker = pending
     ? `Revealing ${shown.length} of ${Math.max(0, total - 2)}`
     : "The rest of the field";
+  const leagueTable = !pending && t.table && t.table.length ? tableHtml(t.table) : "";
   return `
     <div class="panel results-reveal${pending ? "" : " is-complete"}">
       <div class="results-reveal-head">
@@ -3060,6 +3067,7 @@ function standingsRevealHtml(pending) {
         </div>
       </div>
       <div class="results-reveal-stage">
+        ${leagueTable}
         <div class="results-reveal-list" id="results-reveal-list">${cards || `<p class="lede">The last teams are about to appear…</p>`}</div>
       </div>
       ${skip}
@@ -3097,7 +3105,7 @@ function teamReportCard(team) {
           <h3 style="color:${esc(team.text || team.color)}">${esc(team.name || team.short)}</h3>
           <p class="lede">${team.finish || team.title ? esc(team.finish || team.title) : ""}${team.eliminated ? ((team.finish || team.title) ? " · " : "") + "eliminated" : ""}${formPctOf(team) != null ? `${team.finish || team.title || team.eliminated ? " · " : ""}${formLabel(team)}` : ""}${team.squadScore != null ? `${team.finish || team.title || team.eliminated || formPctOf(team) != null ? " · " : ""}Overall strength ${team.squadScore}/1000` : ""}</p>
         </div>
-        <p class="record">${team.won || 0}W–${team.lost || 0}L–${team.nr || 0}NR · ${team.points || 0} pts · NRR ${nrrText(team.nrr)}</p>
+        <p class="record">${esc(resultRecord(team) || `${team.won || 0}W–${team.lost || 0}L`)} · ${team.points || 0} pts · NRR ${nrrText(team.nrr)}</p>
       </header>
       <div class="tags">${boosters}</div>
       ${moments ? `<ul class="moments">${moments}</ul>` : ""}

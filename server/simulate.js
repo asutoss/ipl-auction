@@ -393,13 +393,27 @@ function finalizePlayerStats(book, teams) {
 
 /**
  * Resolve a completed match (after innings, boosters, and rain).
- * Equal scores are a tie decided by a server-side coin toss so every
+ * League ties share a point each with no winner. Knockout ties (Final,
+ * Qualifiers, Eliminator) are settled by a server-side coin toss so every
  * client agrees on the winner. Never emits "won by 0 runs" or "won by 0 wickets".
  */
-function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng }) {
+function needsKnockoutWinner(label, needWinner) {
+  if (needWinner != null) return Boolean(needWinner);
+  return label !== "League";
+}
+
+function tossWinner(first, second, rng) {
+  const pick = typeof rng === "function" ? rng() : Math.random();
+  const winner = pick < 0.5 ? first : second;
+  const loser = winner === first ? second : first;
+  return { winner, loser };
+}
+
+function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng, label, needWinner }) {
   if (noResult) {
     return {
       noResult: true,
+      tied: false,
       winner: null,
       loser: null,
       chased: false,
@@ -410,11 +424,21 @@ function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng }
   const inn1Score = Number(inn1 && inn1.score) || 0;
   const inn2Score = Number(inn2 && inn2.score) || 0;
   if (inn1Score === inn2Score) {
-    const pick = typeof rng === "function" ? rng() : Math.random();
-    const winner = pick < 0.5 ? first : second;
-    const loser = winner === first ? second : first;
+    if (!needsKnockoutWinner(label, needWinner)) {
+      return {
+        noResult: false,
+        tied: true,
+        winner: null,
+        loser: null,
+        chased: false,
+        resultText: "Match tied, 1 point each",
+        coinToss: false,
+      };
+    }
+    const { winner, loser } = tossWinner(first, second, rng);
     return {
       noResult: false,
+      tied: false,
       winner,
       loser,
       chased: false,
@@ -431,6 +455,7 @@ function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng }
       : `${second.name} won off the last wicket`;
     return {
       noResult: false,
+      tied: false,
       winner: second,
       loser: first,
       chased: true,
@@ -442,6 +467,7 @@ function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng }
   if (runs > 0) {
     return {
       noResult: false,
+      tied: false,
       winner: first,
       loser: second,
       chased: false,
@@ -449,11 +475,21 @@ function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng }
       coinToss: false,
     };
   }
-  const pick = typeof rng === "function" ? rng() : Math.random();
-  const winner = pick < 0.5 ? first : second;
-  const loser = winner === first ? second : first;
+  if (!needsKnockoutWinner(label, needWinner)) {
+    return {
+      noResult: false,
+      tied: true,
+      winner: null,
+      loser: null,
+      chased: false,
+      resultText: "Match tied, 1 point each",
+      coinToss: false,
+    };
+  }
+  const { winner, loser } = tossWinner(first, second, rng);
   return {
     noResult: false,
+    tied: false,
     winner,
     loser,
     chased: false,
@@ -558,7 +594,9 @@ function playMatch(teamA, teamB, rng, label, ctx = {}) {
   }
 
   let noResult = false;
-  if (label === "League" && hasBooster(loser, "rain-dance") && rng() < 0.22) {
+  // Rain Dance washes out a loss, not a completed tie (equal scores are 1 point each).
+  const actualLoss = inn1.score !== inn2.score;
+  if (label === "League" && actualLoss && hasBooster(loser, "rain-dance") && rng() < 0.22) {
     noResult = true;
     addMoment(ctx, loser, "rain-dance", `Rain Dance washed out a loss vs ${winner.name}`, { id: provisionalId, label });
   }
@@ -582,8 +620,9 @@ function playMatch(teamA, teamB, rng, label, ctx = {}) {
   const firstCard = card(first, inn1, true);
   const secondCard = card(second, inn2, false);
 
-  const outcome = decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng });
+  const outcome = decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng, label });
   noResult = Boolean(outcome.noResult);
+  const tied = Boolean(outcome.tied);
   winner = outcome.winner;
   loser = outcome.loser;
   chased = Boolean(outcome.chased);
@@ -602,13 +641,14 @@ function playMatch(teamA, teamB, rng, label, ctx = {}) {
     toss: `${toss.winner.name} elected to ${toss.winnerBatsFirst ? "bat" : "bowl"}`,
     firstInnings: firstCard,
     secondInnings: secondCard,
-    winnerName: noResult ? null : winner.name,
-    winnerShort: noResult ? null : winner.name,
-    loserName: noResult ? null : loser.name,
+    winnerName: winner ? winner.name : null,
+    winnerShort: winner ? winner.name : null,
+    loserName: loser ? loser.name : null,
     resultText,
     noResult,
-    chased: noResult ? false : chased,
-    coinToss: noResult ? false : coinToss,
+    tied,
+    chased: noResult || tied ? false : chased,
+    coinToss: Boolean(coinToss),
     formPctA: teamA.formPct != null ? teamA.formPct : null,
     formPctB: teamB.formPct != null ? teamB.formPct : null,
   };
@@ -641,6 +681,7 @@ function emptyRow(team) {
     played: 0,
     won: 0,
     lost: 0,
+    tied: 0,
     nr: 0,
     points: 0,
     runsFor: 0,
@@ -674,6 +715,13 @@ function applyMatchToTable(tableByName, match) {
   b.ballsFaced += second.balls;
   b.runsAgainst += first.score;
   b.ballsBowled += first.balls;
+  if (match.tied || !match.winnerName) {
+    a.tied += 1;
+    b.tied += 1;
+    a.points += 1;
+    b.points += 1;
+    return;
+  }
   const winnerRow = tableByName[match.winnerName];
   const loserRow = tableByName[match.loserName];
   winnerRow.won += 1;
@@ -708,6 +756,7 @@ function snapshotTable(rows) {
     played: r.played,
     won: r.won,
     lost: r.lost,
+    tied: r.tied || 0,
     nr: r.nr || 0,
     points: r.points,
     nrr: Number(r.nrr.toFixed(3)),
@@ -917,6 +966,7 @@ function simulateTournament(franchises, seed, opts = {}) {
       nrr: row ? row.nrr : 0,
       won: row ? row.won : 0,
       lost: row ? row.lost : 0,
+      tied: row ? row.tied : 0,
       nr: row ? row.nr : 0,
       formPct: team.formPct != null ? team.formPct : (row && row.formPct != null ? row.formPct : null),
     });
@@ -977,6 +1027,10 @@ module.exports = {
   teamStrength,
   playMatch,
   decideMatchOutcome,
+  applyMatchToTable,
+  emptyRow,
+  computeNrr,
+  snapshotTable,
   simulateTournament,
   pickCaptainIfMissing,
   overallForAwards: awards,

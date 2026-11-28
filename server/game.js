@@ -2421,6 +2421,7 @@ class GameRoom extends EventEmitter {
         if (pos.played == null) pos.played = row.played;
         if (pos.won == null) pos.won = row.won;
         if (pos.lost == null) pos.lost = row.lost;
+        if (pos.tied == null) pos.tied = row.tied;
         if (pos.nr == null) pos.nr = row.nr;
         if (pos.points == null) pos.points = row.points;
       }
@@ -2575,6 +2576,7 @@ class GameRoom extends EventEmitter {
         played: row ? row.played : 0,
         won: row ? row.won : 0,
         lost: row ? row.lost : 0,
+        tied: row ? row.tied : 0,
         nr: row ? row.nr : 0,
         points: row ? row.points : 0,
         nrr: row ? row.nrr : 0,

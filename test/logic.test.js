@@ -15,7 +15,7 @@ const {
   getMode,
 } = require("../server/rules");
 const { GameRoom } = require("../server/game");
-const { simulateTournament, decideMatchOutcome, teamStrength, squadStrengthScore, squadStrengthBreakdown, STRENGTH_WEIGHTS, PILLAR_RAW_CAP, SCORE_SCALE, matchStrength, formMultiplier, FORM_EFFECT } = require("../server/simulate");
+const { simulateTournament, decideMatchOutcome, applyMatchToTable, emptyRow, computeNrr, snapshotTable, teamStrength, squadStrengthScore, squadStrengthBreakdown, STRENGTH_WEIGHTS, PILLAR_RAW_CAP, SCORE_SCALE, matchStrength, formMultiplier, FORM_EFFECT } = require("../server/simulate");
 const { findFinalMatch, buildFinalTimeline, snapshotAtElapsed, snapshotAtUnit, COIN_TOSS_MS } = require("../server/final-timeline");
 const { battingOrder, squadInBattingOrder } = require("../server/match-sim");
 
@@ -816,7 +816,7 @@ describe("tournament simulation", () => {
     for (const row of result.table) {
       assert.equal(typeof row.nrr, "number");
       assert.equal(row.played, 2);
-      assert.equal(row.points, row.won * 2);
+      assert.equal(row.points, row.won * 2 + (row.tied || 0) + (row.nr || 0));
     }
   });
 });
@@ -1125,7 +1125,7 @@ describe("booster shop", () => {
     const table = room.tournament.table;
     for (const row of table) {
       assert.ok("nr" in row);
-      assert.equal(row.points, row.won * 2 + (row.nr || 0));
+      assert.equal(row.points, row.won * 2 + (row.tied || 0) + (row.nr || 0));
     }
   });
 });
@@ -3967,8 +3967,15 @@ describe("ball-by-ball match consistency", () => {
     }
     assert.doesNotMatch(String(match.resultText || ""), /won by 0\b/i, `${label} result text`);
     if (!match.noResult && match.firstInnings.score === match.secondInnings.score) {
-      assert.equal(match.coinToss, true, `${label} tie should be a coin toss`);
-      assert.match(String(match.resultText || ""), /won on a coin toss/, `${label} toss wording`);
+      if (match.label === "League") {
+        assert.equal(match.tied, true, `${label} league tie`);
+        assert.equal(match.coinToss, false, `${label} league ties have no toss`);
+        assert.equal(match.winnerName, null, `${label} league tie has no winner`);
+        assert.match(String(match.resultText || ""), /Match tied, 1 point each/, `${label} league tie wording`);
+      } else {
+        assert.equal(match.coinToss, true, `${label} knockout tie should be a coin toss`);
+        assert.match(String(match.resultText || ""), /won on a coin toss/, `${label} toss wording`);
+      }
     }
   }
 
@@ -4126,22 +4133,82 @@ describe("results squads follow batting order", () => {
   });
 });
 
-describe("tied matches are settled by a coin toss", () => {
+describe("tied matches", () => {
   const side = (name) => ({ name, franchise: { color: "#000" } });
-  const inn = (score, wickets = 5) => ({ score, wickets, chased: false });
+  const inn = (score, wickets = 5, balls = 120) => ({ score, wickets, balls, chased: false });
 
-  test("equal scores pick a server-side toss winner and never say won by 0", () => {
+  test("a league tie shares a point each, has no toss or winner, and never says won by 0", () => {
     const first = side("Ashutosh");
     const second = side("Priya");
-    const a = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.2 });
-    const b = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.8 });
-    assert.equal(a.coinToss, true);
-    assert.equal(a.winner.name, "Ashutosh");
-    assert.equal(a.resultText, "Ashutosh won on a coin toss");
-    assert.equal(b.winner.name, "Priya");
-    assert.equal(b.resultText, "Priya won on a coin toss");
-    for (const o of [a, b]) {
-      assert.doesNotMatch(o.resultText, /won by 0/);
+    const o = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.2, label: "League" });
+    assert.equal(o.tied, true);
+    assert.equal(o.coinToss, false);
+    assert.equal(o.winner, null);
+    assert.equal(o.loser, null);
+    assert.equal(o.resultText, "Match tied, 1 point each");
+    assert.doesNotMatch(o.resultText, /won by 0/);
+
+    const tableByName = { Ashutosh: emptyRow(first), Priya: emptyRow(second) };
+    const match = {
+      firstInnings: inn(140, 5, 120),
+      secondInnings: inn(140, 6, 114),
+      noResult: false,
+      tied: true,
+      winnerName: null,
+      loserName: null,
+    };
+    match.firstInnings.name = "Ashutosh";
+    match.secondInnings.name = "Priya";
+    applyMatchToTable(tableByName, match);
+    computeNrr(tableByName.Ashutosh);
+    computeNrr(tableByName.Priya);
+    assert.equal(tableByName.Ashutosh.tied, 1);
+    assert.equal(tableByName.Priya.tied, 1);
+    assert.equal(tableByName.Ashutosh.won, 0);
+    assert.equal(tableByName.Priya.lost, 0);
+    assert.equal(tableByName.Ashutosh.nr, 0);
+    assert.equal(tableByName.Ashutosh.points, 1);
+    assert.equal(tableByName.Priya.points, 1);
+    // Completed ties still count toward NRR (unlike rain NR).
+    assert.equal(tableByName.Ashutosh.runsFor, 140);
+    assert.notEqual(tableByName.Ashutosh.nrr, 0);
+    const table = snapshotTable(Object.values(tableByName));
+    assert.equal(table[0].tied, 1);
+    assert.equal(table[0].points, 1);
+  });
+
+  test("a rain no-result still shares a point but does not move NRR", () => {
+    const first = side("Ashutosh");
+    const second = side("Priya");
+    const tableByName = { Ashutosh: emptyRow(first), Priya: emptyRow(second) };
+    applyMatchToTable(tableByName, {
+      firstInnings: { name: "Ashutosh", score: 140, balls: 120 },
+      secondInnings: { name: "Priya", score: 80, balls: 60 },
+      noResult: true,
+    });
+    computeNrr(tableByName.Ashutosh);
+    assert.equal(tableByName.Ashutosh.nr, 1);
+    assert.equal(tableByName.Ashutosh.tied, 0);
+    assert.equal(tableByName.Ashutosh.points, 1);
+    assert.equal(tableByName.Ashutosh.runsFor, 0);
+    assert.equal(tableByName.Ashutosh.nrr, 0);
+  });
+
+  test("a final or playoff tie picks a server-side toss winner and never says won by 0", () => {
+    const first = side("Ashutosh");
+    const second = side("Priya");
+    for (const label of ["Final", "Qualifier 1", "Qualifier 2", "Eliminator"]) {
+      const a = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.2, label });
+      const b = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.8, label });
+      assert.equal(a.coinToss, true, label);
+      assert.equal(a.tied, false, label);
+      assert.equal(a.winner.name, "Ashutosh");
+      assert.equal(a.resultText, "Ashutosh won on a coin toss");
+      assert.equal(b.winner.name, "Priya");
+      assert.equal(b.resultText, "Priya won on a coin toss");
+      for (const o of [a, b]) {
+        assert.doesNotMatch(o.resultText, /won by 0/);
+      }
     }
   });
 
