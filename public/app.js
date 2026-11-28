@@ -3057,7 +3057,6 @@ function standingsRevealHtml(pending) {
   const kicker = pending
     ? `Revealing ${shown.length} of ${Math.max(0, total - 2)}`
     : "The rest of the field";
-  const leagueTable = !pending && t.table && t.table.length ? tableHtml(t.table) : "";
   return `
     <div class="panel results-reveal${pending ? "" : " is-complete"}">
       <div class="results-reveal-head">
@@ -3067,7 +3066,6 @@ function standingsRevealHtml(pending) {
         </div>
       </div>
       <div class="results-reveal-stage">
-        ${leagueTable}
         <div class="results-reveal-list" id="results-reveal-list">${cards || `<p class="lede">The last teams are about to appear…</p>`}</div>
       </div>
       ${skip}

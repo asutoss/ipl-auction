@@ -1996,9 +1996,6 @@ th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transfor
 .results-reveal-actions { display: flex; justify-content: center; padding-bottom: 8px; }
 .results, #main { overflow-x: hidden; max-width: 100%; box-sizing: border-box; }
 .results .table-wrap, .results .team-reports { max-width: 100%; overflow-x: auto; }
-.results .table-wrap table { width: 100%; border-collapse: collapse; font-size: 11px; }
-.results .table-wrap th, .results .table-wrap td { padding: 6px 4px; text-align: center; white-space: nowrap; }
-.results .table-wrap th:nth-child(2), .results .table-wrap td:nth-child(2) { text-align: left; }
 @media (max-width: 700px) {
   .results-reveal { min-height: 0; max-width: 100%; gap: 8px; overflow-x: hidden; }
   .results-reveal-head h2 { font-size: 32px; }
