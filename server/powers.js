@@ -326,24 +326,33 @@ definePower({
 definePower({
   id: "lock_kiya_jaaye",
   name: "Lock Kiya Jaaye",
-  description: "Coin flip on the current lot: half price or double.",
-  canUse(room) {
+  description: "The winner of this lot pays double. You sit out of bidding for this player.",
+  canUse(room, team) {
     if (!room.auction || !room.auction.nominee) {
       return { ok: false, error: "No player is on the block." };
+    }
+    const leader = room.auction.currentBidderKey || room.auction.defaultBidderKey;
+    if (team && leader === team.key) {
+      return { ok: false, error: "You cannot lock this lot while you have the leading bid." };
     }
     return { ok: true };
   },
   apply(room, team) {
-    const win = room.rng.int(2) === 0;
-    room.auction.lockFlip = { result: win ? "win" : "lose", byKey: team.key, byName: team.name };
-    const detail = win
-      ? "won the flip — if they win the player they pay half"
-      : "lost the flip — whoever wins the player pays double";
+    if (!room.auction || !room.auction.nominee) {
+      return { ok: false, error: "No player is on the block." };
+    }
+    const leader = room.auction.currentBidderKey || room.auction.defaultBidderKey;
+    if (leader === team.key) {
+      return { ok: false, error: "You cannot lock this lot while you have the leading bid." };
+    }
+    room.auction.lockFlip = { byKey: team.key, byName: team.name };
+    if (room.auction.optedOut) room.auction.optedOut.add(team.key);
+    const sellNow = typeof room.lotWouldResolveNow === "function" && room.lotWouldResolveNow();
     return {
       ok: true,
       effect: "lock_kiya_jaaye",
-      flip: room.auction.lockFlip.result,
-      message: `${displayName(team)} used Lock Kiya Jaaye and ${detail}`,
+      sellNow,
+      message: `${displayName(team)} used Lock Kiya Jaaye — the winner pays double, and ${team.name} is out of this lot`,
     };
   },
 });

@@ -710,12 +710,7 @@ html.is-auction .btn-rules {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lot-effect-chip.is-lock-win {
-  background: rgba(62, 224, 160, 0.16);
-  color: #8ff3c4;
-  border: 1px solid rgba(62, 224, 160, 0.35);
-}
-.lot-effect-chip.is-lock-lose {
+.lot-effect-chip.is-lock-double {
   background: rgba(255, 180, 168, 0.14);
   color: #ffb4a8;
   border: 1px solid rgba(255, 180, 168, 0.35);

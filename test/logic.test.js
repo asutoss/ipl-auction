@@ -1691,7 +1691,7 @@ describe("team names and character catalog", () => {
       "prabhas": "Only you can see the next player.",
       "orry": "Copy a random valid power right now.",
       "dolly-chaiwala": "Pause the auction until you end it.",
-      "amitabh-bachchan": "A coin flip halves or doubles the price.",
+      "amitabh-bachchan": "Winner pays double; you sit out this lot.",
       "jay-shah": "Rivals pay you 1 point per bid next lot.",
       "samay-raina": "Privately see the next 3 players.",
       "elvish-yadav": "Nobody can bid against you this lot.",

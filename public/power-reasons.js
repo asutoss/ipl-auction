@@ -27,6 +27,7 @@
     { re: /no player is on the block/i, short: "No player on the block" },
     { re: /no other power is valid|no recently sold|no team has|no rival|no other team|no upcoming|not available|too small to wipe|at least two/i, short: "No valid target" },
     { re: /blocked from bidding/i, short: "Can't bid this lot" },
+    { re: /cannot lock this lot while you have the leading bid/i, short: "Can't lock while you're leading" },
     { re: /no valid target/i, short: "No valid target" },
   ];
 

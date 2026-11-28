@@ -115,19 +115,17 @@ function defaultTimers() {
 }
 
 /**
- * Price after Lock Kiya Jaaye. A lose flip tries to double, but never
- * charges more than the winner can pay while leaving the 1-pt-per-remaining-
- * slot reserve. If even that is below the agreed bid, fall back to
- * min(agreed, purse) so the flip cannot over-charge.
+ * Price after Lock Kiya Jaaye. The winner is charged double when that
+ * fits purse and the 1-pt-per-remaining-slot reserve; otherwise the
+ * price clamps to the reserve ceiling, or falls back to min(agreed, purse).
+ * Never over-charges, and a doubled sale never triggers a match-fixing ban.
  */
-function lockFlipSalePrice(agreed, flip, winner, player, mode) {
+function lockFlipSalePrice(agreed, lock, winner, player, mode) {
   const base = Number(agreed) || 0;
+  const purse = Math.max(0, Number(winner && winner.purseLakhs) || 0);
   let price = base;
-  if (flip && flip.result === "win" && winner && winner.key === flip.byKey) {
-    price = Math.ceil(base / 2);
-  } else if (flip && flip.result === "lose") {
+  if (lock) {
     const doubled = base * 2;
-    const purse = Math.max(0, Number(winner && winner.purseLakhs) || 0);
     const after = neededAfterPurchase((winner && winner.squad) || [], player, mode);
     const reserve = after
       ? ROLES.reduce((sum, role) => sum + (after.needed[role] || 0), 0) * BASE_PRICE_POINTS
@@ -137,10 +135,14 @@ function lockFlipSalePrice(agreed, flip, winner, player, mode) {
     else if (maxKeepReserve >= base) price = Math.min(doubled, maxKeepReserve);
     else price = Math.min(base, purse);
   }
-  const purse = Math.max(0, Number(winner && winner.purseLakhs) || 0);
   if (price > purse) price = purse;
   if (price < 0) price = 0;
   return price;
+}
+
+function lockOverPurse(lock, winner, agreed) {
+  if (!lock || !winner) return false;
+  return (Number(agreed) * 2) > Math.max(0, Number(winner.purseLakhs) || 0);
 }
 
 class GameRoom extends EventEmitter {
@@ -425,7 +427,6 @@ class GameRoom extends EventEmitter {
     if (!flip) return null;
     const by = flip.byKey ? this.findByKey(flip.byKey) : null;
     return {
-      result: flip.result,
       byKey: flip.byKey || null,
       byName: flip.byName || (by && by.name) || null,
     };
@@ -445,6 +446,7 @@ class GameRoom extends EventEmitter {
       lockFlip: this.packLockFlip(),
       broadcastActive: Boolean(this.auction && this.auction.broadcastKey),
       broadcastHostName: this.broadcastHostName(),
+      stillIn: this.auction ? this.packStillIn() : undefined,
       wipedPlayerIds: (this.soldLog || []).filter((e) => e.wiped && e.player).map((e) => e.player.id),
       soldLogUpdates: (this.soldLog || []).filter((e) => e && e.player).map((e) => ({
         playerId: e.player.id,
@@ -1782,8 +1784,7 @@ class GameRoom extends EventEmitter {
       return;
     }
     const flip = this.auction.lockFlip;
-    const purseBefore = Math.max(0, Number(winner.purseLakhs) || 0);
-    const flipOverPurse = Boolean(flip && flip.result === "lose" && (Number(agreed) * 2) > purseBefore);
+    const flipOverPurse = lockOverPurse(flip, winner, agreed);
     const price = lockFlipSalePrice(agreed, flip, winner, player, this.mode);
     const added = addToSquad(winner, player, price, this.mode);
     if (!added.ok) {

@@ -111,9 +111,9 @@
     "power": {
       "id": "lock_kiya_jaaye",
       "name": "Lock Kiya Jaaye",
-      "description": "A 50-50 coin flip on the current lot. Win the flip: if you win the player, you pay half. Lose the flip: whoever wins pays double.",
-      "shortDesc": "A coin flip halves or doubles the price.",
-      "funnyDesc": "It's KBC time. Lock it in and a coin flip either halves or doubles the price. Computer ji, toss kijiye.",
+      "description": "The winner of this lot pays double. You sit out of bidding for this player.",
+      "shortDesc": "Winner pays double; you sit out this lot.",
+      "funnyDesc": "It's KBC time. Lock it in: whoever wins this player pays double, and you're out of the bidding.",
       "uses": 1,
       "params": {}
     },

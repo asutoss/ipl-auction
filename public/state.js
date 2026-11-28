@@ -93,11 +93,11 @@
     } else if (!mine) {
       a.youCanBid = false;
       a.youCanOptOut = false;
+      const lockedSelf = Boolean(a.lockFlip && (a.lockFlip.byName === you.name || a.lockFlip.byKey === you.key));
       const blocked = bidBlockReason(you, a, a.minBidLakhs);
-      if (blocked && !/leading bid/i.test(blocked)) a.youReason = blocked;
-      else if (!a.youReason || a.youReason === "You have the leading bid.") {
-        a.youReason = "You are not in the running for this player.";
-      }
+      if (lockedSelf) a.youReason = "You locked this lot and are out of bidding.";
+      else if (blocked && !/leading bid/i.test(blocked)) a.youReason = blocked;
+      else a.youReason = "You are not in the running for this player.";
     } else {
       const amount = a.minBidLakhs != null ? a.minBidLakhs : (Number(a.currentBidLakhs) || 0) + 1;
       const blocked = bidBlockReason(you, a, amount);
@@ -666,11 +666,8 @@
   function lotEffectLines(auction) {
     const lines = [];
     const flip = auction && auction.lockFlip;
-    if (flip && flip.result === "win") {
-      const who = flip.byName || "The flip winner";
-      lines.push({ kind: "lock-win", text: `${who} pays half if they win` });
-    } else if (flip && flip.result === "lose") {
-      lines.push({ kind: "lock-lose", text: "Winner pays double" });
+    if (flip) {
+      lines.push({ kind: "lock-double", text: "Winner pays double" });
     }
     if (auction && auction.broadcastActive) {
       const host = auction.broadcastHostName;
