@@ -2092,6 +2092,7 @@ describe("game modes", () => {
 describe("auction list", () => {
   const {
     roleBuffer,
+    rolePickCount,
     expectedAuctionComposition,
     buildAuctionList,
   } = require("../server/auction-pool");
@@ -2146,8 +2147,11 @@ describe("auction list", () => {
       assert.deepEqual(roleCounts(list), expect.counts, `${mode} x ${n} roles`);
       assert.equal(new Set(listIds(list)).size, list.length, `${mode} x ${n} unique`);
       if (mode === "rapid" || mode === "bullet") {
-        assert.equal(expect.counts.AR, 0);
-        assert.equal(roleCounts(list).AR, 0);
+        // Small modes now auction a few all-rounders (each team may own at most one).
+        assert.equal(expect.counts.AR, Math.max(2, Math.ceil(n * 0.75)));
+        assert.equal(roleCounts(list).AR, expect.counts.AR);
+      } else {
+        assert.equal(expect.counts.AR, rolePickCount(2, n));
       }
     }
   });

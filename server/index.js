@@ -222,6 +222,9 @@ io.on("connection", (socket) => {
       if (payload.testTimers.soldRevealMs != null && Number.isFinite(Number(payload.testTimers.soldRevealMs))) {
         timers.soldRevealMs = Math.max(0, Number(payload.testTimers.soldRevealMs));
       }
+      if (payload.testTimers.slotChoiceMs != null && Number.isFinite(Number(payload.testTimers.slotChoiceMs))) {
+        timers.slotChoiceMs = Math.max(0, Number(payload.testTimers.slotChoiceMs));
+      }
       if (payload.testTimers.powerRevealMs != null && Number.isFinite(Number(payload.testTimers.powerRevealMs))) {
         timers.powerRevealMs = Math.max(0, Number(payload.testTimers.powerRevealMs));
       }
@@ -378,6 +381,15 @@ io.on("connection", (socket) => {
     const room = getRoom(socket.data.code);
     if (!room) return cb && cb({ ok: false, error: "Join a room first." });
     const result = room.continueReveal(socket.data.name);
+    cb && cb(result);
+  });
+
+  // The winner of an all-rounder (Rapid, Bullet) taps the open batting or bowling spot to place him in.
+  socket.on("chooseSlot", (payload, cb) => {
+    const room = getRoom(socket.data.code);
+    if (!room) return cb && cb({ ok: false, error: "Join a room first." });
+    const slot = payload && typeof payload.slot === "string" ? payload.slot.toUpperCase() : "";
+    const result = room.chooseSlot(socket.data.name, slot);
     cb && cb(result);
   });
 

@@ -93,6 +93,8 @@
         const left = Math.max(0, Number(v) || 0);
         n += role && k === role ? Math.max(0, left - 1) : left;
       }
+      // Rapid/Bullet all-rounder: he fills one open batting or bowling spot (AR has no quota of its own).
+      if (role === "AR" && team.arOpen !== undefined) n = Math.max(0, n - (team.arOpen ? 1 : 0));
       return n;
     }
     const need = slotsNeeded(team);
@@ -199,6 +201,7 @@
         purseLakhs: live.purseLakhs != null ? live.purseLakhs : (inLot.purseLakhs != null ? inLot.purseLakhs : row.purseLakhs),
         pending,
         remainingQuota,
+        arOpen: live.arOpen,
         complete,
         banned,
         eliminated,

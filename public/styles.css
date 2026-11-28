@@ -2705,3 +2705,44 @@ html.is-bidding .ring-logo-pin.is-leader .ring-logo-bob {
   html.is-auction .bid-box .power-btn { min-height: 40px; margin-bottom: 6px; }
   html.is-auction .bid-box .why { margin-bottom: 6px; }
 }
+
+/* ---- All-rounder slot picker inside the sold card (Rapid, Bullet) ---- */
+.sold-slot { margin: 12px 0 0; text-align: left; }
+.sold-slot[hidden] { display: none !important; }
+.sold-card.is-choosing { padding: 18px 16px 34px; }
+.sold-card.is-choosing #sold-continue { display: none; }
+.sold-card.is-choosing .sold-claps { display: none; }
+.sold-card.is-choosing #sold-shot { --ph-size: 56px; margin: 0 auto 6px; }
+.sold-card.is-choosing h2 { font-size: clamp(22px, 6.4vw, 30px); margin-bottom: 4px; }
+.sold-card.is-choosing .kicker { margin-bottom: 6px; }
+.sold-card.is-choosing #sold-line { font-size: 14px; }
+.pick-title { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: var(--text); text-align: center; }
+.pick-sub { margin: 0 0 10px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.35; }
+.pick-squad { display: grid; gap: 8px; }
+.pick-squad.is-busy { opacity: 0.6; pointer-events: none; }
+.pick-group { display: grid; gap: 5px; }
+.pick-group-title { margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.pick-slot {
+  display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; align-items: center;
+  width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 12px;
+  background: #0c1324; border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text); font: inherit; font-size: 14px; text-align: left;
+}
+.pick-slot .r { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.pick-slot .pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-slot.is-filled { opacity: 0.9; }
+.pick-slot.is-locked { opacity: 0.4; border-style: dashed; }
+.pick-slot.is-open {
+  cursor: pointer; border: 2px dashed var(--c, var(--gold));
+  background: color-mix(in srgb, var(--c, var(--gold)) 12%, #0c1324);
+  font-weight: 700; -webkit-tap-highlight-color: transparent;
+}
+.pick-slot.is-open:active { transform: scale(0.985); }
+.pick-slot.is-open.is-default { border-style: solid; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c, var(--gold)) 45%, transparent); }
+.pick-slot.is-open .pick-name { color: var(--ct, var(--c, var(--gold))); }
+.pick-hint { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pick-wait { margin: 12px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+.pick-wait strong { color: var(--ct, var(--c, var(--gold))); }
+.pick-dots::after { content: "…"; animation: pick-blink 1.2s steps(3, end) infinite; }
+@keyframes pick-blink { 0% { opacity: 0.2; } 50% { opacity: 1; } 100% { opacity: 0.2; } }
+.slot-sfx { font-weight: 600; opacity: 0.8; font-size: 0.85em; }

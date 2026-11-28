@@ -53,6 +53,8 @@ const MODES = {
     expectedBatters: 3, // 2 BAT + 1 WK
     expectedBowlers: 2,
     maxOversPerBowler: 5,
+    // One all-rounder may be bought and slotted into a batting or bowling spot.
+    flexAR: { max: 1, slots: ["BAT", "BOWL"] },
   },
   bullet: {
     id: "bullet",
@@ -66,6 +68,7 @@ const MODES = {
     expectedBatters: 2, // 1 BAT + 1 WK
     expectedBowlers: 1,
     maxOversPerBowler: 2,
+    flexAR: { max: 1, slots: ["BAT", "BOWL"] },
   },
 };
 const DEFAULT_MODE = "classical";
@@ -76,6 +79,17 @@ function compositionLabel(mode) {
     .filter((r) => (m.quota[r] || 0) > 0)
     .map((r) => `${m.quota[r]} ${r}`)
     .join(" · ");
+}
+
+/**
+ * Small modes (Rapid, Bullet) let each team own one all-rounder, who fills
+ * either a batting (BAT) or a bowling (BOWL) spot. Classical keeps its fixed
+ * AR quota and returns null here.
+ */
+function flexAROf(mode) {
+  const m = resolveMode(mode);
+  if (!m || !m.flexAR || !(Number(m.flexAR.max) > 0)) return null;
+  return { max: Math.floor(Number(m.flexAR.max)), slots: [...(m.flexAR.slots || ["BAT", "BOWL"])] };
 }
 
 function getMode(id) {
@@ -108,6 +122,7 @@ function publicMode(mode) {
     purseOptions: [...m.purseOptions],
     overs: matchShapeForSquadSize(m.squadSize).overs,
     compositionLabel: compositionLabel(m),
+    flexAR: flexAROf(m),
     summary: `${m.name} · ${m.squadSize}-player squad`,
   };
 }
@@ -181,13 +196,58 @@ function inningsFormat(mode) {
 const { IDENTITIES } = require("../public/identities");
 const FRANCHISES = IDENTITIES;
 
-function roleCounts(squad) {
+/**
+ * Role counts for a squad. In a flex-AR mode (Rapid, Bullet) an all-rounder
+ * counts toward the BAT or BOWL spot he was slotted into (`entry.slot`), and
+ * also shows up in `AR` as an informational count (AR has no quota there).
+ */
+function roleCounts(squad, mode) {
   const counts = { BAT: 0, WK: 0, AR: 0, BOWL: 0 };
-  for (const slot of squad) {
+  const flex = mode != null ? flexAROf(mode) : null;
+  for (const slot of squad || []) {
     const role = slot.player.role;
     if (counts[role] != null) counts[role] += 1;
+    if (flex && role === "AR" && counts[slot.slot] != null && flex.slots.includes(slot.slot)) {
+      counts[slot.slot] += 1;
+    }
   }
   return counts;
+}
+
+/** The all-rounder state of a squad in a flex-AR mode: has one already, which spots are open, and whether another can be added. */
+function arStateOf(squad, mode) {
+  const flex = flexAROf(mode);
+  if (!flex) return { flex: false, has: false, count: 0, open: [], canTake: false };
+  const count = (squad || []).filter((s) => s.player && s.player.role === "AR").length;
+  const left = remainingQuota(squad, mode);
+  const open = flex.slots.filter((r) => (left[r] || 0) > 0);
+  return { flex: true, has: count > 0, count, open, canTake: count < flex.max && open.length > 0 };
+}
+
+/**
+ * Which spot an all-rounder takes when his buyer has not chosen (or timed
+ * out): the only open one, otherwise the discipline he is better at, then the
+ * one with more spots still to fill, then bowling.
+ */
+function defaultArSlot(squad, player, mode, open) {
+  const options = open || arStateOf(squad, mode).open;
+  if (options.length <= 1) return options[0] || null;
+  const bat = Number(player && player.batting) || 0;
+  const bowl = Number(player && player.bowling) || 0;
+  if (bat !== bowl) return bowl > bat ? "BOWL" : "BAT";
+  const left = remainingQuota(squad, mode);
+  if ((left.BAT || 0) !== (left.BOWL || 0)) return (left.BAT || 0) > (left.BOWL || 0) ? "BAT" : "BOWL";
+  return "BOWL";
+}
+
+/**
+ * How many more players of `role` this squad can still take. For an
+ * all-rounder in a flex-AR mode that is 1 when he fits (no AR yet and a free
+ * BAT or BOWL spot), else 0; everywhere else it is the plain role quota left.
+ */
+function roleStillNeeded(squad, mode, role) {
+  if (role === "AR" && flexAROf(mode)) return arStateOf(squad, mode).canTake ? 1 : 0;
+  return remainingQuota(squad, mode)[role] || 0;
 }
 
 function overseasCount(squad) {
@@ -195,7 +255,7 @@ function overseasCount(squad) {
 }
 
 function remainingQuota(squad, mode) {
-  const have = roleCounts(squad);
+  const have = roleCounts(squad, mode);
   const left = {};
   const quota = resolveMode(mode).quota;
   for (const role of ROLES) left[role] = Math.max(0, (quota[role] || 0) - have[role]);
@@ -211,7 +271,7 @@ function slotsLeft(squad, mode) {
 }
 
 function isSquadComplete(squad, mode) {
-  const have = roleCounts(squad || []);
+  const have = roleCounts(squad || [], mode);
   const quota = resolveMode(mode).quota;
   return ROLES.every((r) => (have[r] || 0) >= (quota[r] || 0));
 }
@@ -336,6 +396,13 @@ function minCostBestEffort(needed, overseasLeft, available) {
 
 function neededAfterPurchase(squad, player, mode) {
   const needed = remainingQuota(squad, mode);
+  if (player.role === "AR" && flexAROf(mode)) {
+    const ar = arStateOf(squad, mode);
+    if (!ar.canTake) return null;
+    const slot = defaultArSlot(squad, player, mode, ar.open);
+    needed[slot] -= 1;
+    return { needed, slot };
+  }
   if ((needed[player.role] || 0) <= 0) return null;
   needed[player.role] -= 1;
   return { needed };
@@ -375,18 +442,43 @@ function canAddToSquad(squad, player, mode) {
     return { ok: false, reason: "Your squad is already full." };
   }
   if (!canTakeRole(squad, player, mode)) {
+    if (player.role === "AR" && flexAROf(mode)) {
+      const ar = arStateOf(squad, mode);
+      if (ar.has) return { ok: false, reason: "You already have your one all-rounder." };
+      return { ok: false, reason: "No batting or bowling spot is free for an all-rounder." };
+    }
     return { ok: false, reason: `Your ${player.role} quota is full.` };
   }
   return { ok: true };
 }
 
-function addToSquad(team, player, priceLakhs, mode) {
+/**
+ * A squad entry for `player`. In a flex-AR mode an all-rounder is slotted
+ * into `opts.slot` when that spot is open, otherwise into the default spot.
+ * `choice` is true when both spots were open, i.e. his buyer could pick.
+ */
+function makeSquadEntry(squad, player, priceLakhs, mode, opts = {}) {
+  const entry = { player, priceLakhs };
+  let choice = false;
+  let open = [];
+  if (player && player.role === "AR" && flexAROf(mode)) {
+    const ar = arStateOf(squad, mode);
+    open = ar.open;
+    choice = open.length > 1;
+    const wanted = opts.slot && open.includes(opts.slot) ? opts.slot : null;
+    entry.slot = wanted || defaultArSlot(squad, player, mode, open);
+  }
+  return { entry, choice, open };
+}
+
+function addToSquad(team, player, priceLakhs, mode, opts = {}) {
   if (!team) return { ok: false, reason: "You are not in this room." };
   const check = canAddToSquad(team.squad, player, mode);
   if (!check.ok) return check;
   if (!Array.isArray(team.squad)) team.squad = [];
-  team.squad.push({ player, priceLakhs });
-  return { ok: true };
+  const made = makeSquadEntry(team.squad, player, priceLakhs, mode, opts);
+  team.squad.push(made.entry);
+  return { ok: true, slot: made.entry.slot || null, choice: made.choice, open: made.open };
 }
 
 /**
@@ -455,6 +547,11 @@ module.exports = {
   publicMode,
   listModes,
   compositionLabel,
+  flexAROf,
+  arStateOf,
+  defaultArSlot,
+  roleStillNeeded,
+  makeSquadEntry,
   inningsFormat,
   matchFormatForSquadSize,
   SQUAD_MATCH_FORMATS,

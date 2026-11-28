@@ -1,4 +1,4 @@
-const { ROLES, resolveMode, remainingQuota } = require("./rules");
+const { ROLES, resolveMode, remainingQuota, flexAROf, arStateOf } = require("./rules");
 const { shuffle, resolveRng } = require("./random");
 
 const MARQUEE_WINDOW = 10;
@@ -141,13 +141,26 @@ function rolePickCount(roleSlots, numTeams) {
   return numTeams * slots + roleBuffer(numTeams);
 }
 
+/**
+ * All-rounders on the block in a flex-AR mode (Rapid, Bullet). Each team can
+ * own at most one and none is required, so a few more than half the teams is
+ * enough to make them a regular treat without padding the auction.
+ */
+function flexARPickCount(mode, numTeams) {
+  const m = resolveMode(mode);
+  if (!flexAROf(m)) return 0;
+  const n = Math.max(0, Math.floor(Number(numTeams) || 0));
+  if (n <= 0) return 0;
+  return Math.max(2, Math.ceil(n * 0.75));
+}
+
 function expectedAuctionComposition(mode, numTeams) {
   const m = resolveMode(mode);
   const n = Math.max(0, Math.floor(Number(numTeams) || 0));
   const counts = {};
   let total = 0;
   for (const role of ROLES) {
-    const c = rolePickCount(m.quota[role] || 0, n);
+    const c = role === "AR" && flexAROf(m) ? flexARPickCount(m, n) : rolePickCount(m.quota[role] || 0, n);
     counts[role] = c;
     total += c;
   }
@@ -174,7 +187,8 @@ function usedPlayerIds(lists) {
 /**
  * Randomly pick `numTeams × roleSlots + buffer` players per role from the
  * full database, then shuffle the combined list once. Roles with no slots
- * in this mode (e.g. AR in Rapid/Bullet) are omitted. If a role has fewer
+ * in this mode are omitted. Rapid and Bullet add a few all-rounders, who
+ * each team may own at most one of (see flexARPickCount). If a role has fewer
  * players than requested, every available player of that role is taken.
  */
 function buildAuctionList(allPlayers, mode, numTeams, rng) {
@@ -188,7 +202,7 @@ function buildAuctionList(allPlayers, mode, numTeams, rng) {
   const picked = [];
   const used = new Set();
   for (const role of ROLES) {
-    const need = rolePickCount(m.quota[role] || 0, n);
+    const need = role === "AR" && flexAROf(m) ? flexARPickCount(m, n) : rolePickCount(m.quota[role] || 0, n);
     if (need <= 0) continue;
     const pool = shuffle(byRole[role], r).filter((p) => p && !used.has(p.id));
     const take = pool.slice(0, need);
@@ -217,6 +231,7 @@ function extraPlayersForNeeds({ allPlayers, mode, teams, usedIds, rng, prefix })
   const extras = [];
   for (const role of ROLES) {
     const slotsLeft = needy.reduce((sum, team) => {
+      if (role === "AR" && flexAROf(m)) return sum + (arStateOf(team.squad || [], m).canTake ? 1 : 0);
       const left = remainingQuota(team.squad || [], m);
       return sum + (left[role] || 0);
     }, 0);
@@ -269,6 +284,7 @@ function nextAuctionBatch({ allPlayers, usedIds, neededRoles, rng, size = TOP_UP
 module.exports = {
   roleBuffer,
   rolePickCount,
+  flexARPickCount,
   expectedAuctionComposition,
   buildAuctionList,
   extraPlayersForNeeds,

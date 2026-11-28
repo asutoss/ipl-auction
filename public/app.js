@@ -494,7 +494,92 @@ function hideSoldModal(force) {
     modal.hidden = true;
     modal.classList.remove("is-in", "is-unsold");
   }
+  renderSlotPicker();
   if (force) soldModalKey = null;
+}
+
+/* ---- All-rounder slot picker (Rapid, Bullet) ---------------------------------
+   The winner sees their squad laid out by position and taps an open batting or
+   bowling spot for the all-rounder. Everyone else sees "X is choosing a slot". */
+let slotPickerSig = null;
+let slotPickerBusy = false;
+
+function activeSlotChoice() {
+  const sc = state && state.slotChoice;
+  const evt = state && state.lastEvent;
+  if (!sc || !evt || evt.type !== "sold" || !evt.player || evt.player.id !== sc.playerId) return null;
+  if (!isSoldRevealActive()) return null;
+  return sc;
+}
+
+function slotLabel(slot) {
+  return slot === "BOWL" ? "bowling" : "batting";
+}
+
+function slotPickerRows(you, sc) {
+  const quota = modeInfo().quota || {};
+  const others = (you.squad || []).filter((e) => e.player && e.player.id !== sc.playerId);
+  const groups = [["BAT", "Batting"], ["WK", "Wicketkeeper"], ["BOWL", "Bowling"]].filter(([role]) => (quota[role] || 0) > 0);
+  return groups.map(([role, title]) => {
+    const have = others.filter((e) => e.player.role === role);
+    const n = Math.max(quota[role] || 0, have.length);
+    const rows = [];
+    let suggested = false;
+    for (let i = 0; i < n; i++) {
+      const e = have[i];
+      if (e) {
+        rows.push(`<div class="pick-slot is-filled" data-role="${esc(role)}"><span class="r">${esc(role)}</span><span class="pick-name">${esc(e.player.name)}</span></div>`);
+      } else if (sc.openSlots.includes(role)) {
+        const def = sc.defaultSlot === role && !suggested;
+        if (def) suggested = true;
+        rows.push(`<button type="button" class="pick-slot is-open${def ? " is-default" : ""}" data-slot="${esc(role)}" data-role="${esc(role)}"><span class="r">${esc(role)}</span><span class="pick-name">Open · tap to place</span>${def ? '<span class="pick-hint">Suggested</span>' : ""}</button>`);
+      } else {
+        rows.push(`<div class="pick-slot is-locked" data-role="${esc(role)}"><span class="r">${esc(role)}</span><span class="pick-name">Open · keeper only</span></div>`);
+      }
+    }
+    return `<div class="pick-group"><p class="pick-group-title">${esc(title)}</p>${rows.join("")}</div>`;
+  }).join("");
+}
+
+function renderSlotPicker() {
+  const host = document.getElementById("sold-slot");
+  const card = document.getElementById("sold-card");
+  if (!host) return;
+  const sc = activeSlotChoice();
+  if (card) card.classList.toggle("is-choosing", Boolean(sc));
+  if (!sc) {
+    host.hidden = true;
+    host.innerHTML = "";
+    slotPickerSig = null;
+    slotPickerBusy = false;
+    return;
+  }
+  const mine = Boolean(state.you && state.you.name === sc.teamName);
+  const sig = [mine ? 1 : 0, sc.playerId, sc.openSlots.join(","), sc.defaultSlot, slotPickerBusy ? 1 : 0,
+    mine ? (state.you.squad || []).map((e) => `${e.player.id}${e.slot || ""}`).join(",") : ""].join("|");
+  host.hidden = false;
+  if (sig === slotPickerSig) return;
+  slotPickerSig = sig;
+  if (!mine) {
+    host.innerHTML = `<p class="pick-wait"><strong>${esc(sc.teamName)}</strong> is choosing a slot for ${esc(sc.playerName)}<span class="pick-dots" aria-hidden="true"></span></p>`;
+    return;
+  }
+  host.innerHTML = `<p class="pick-title">Place ${esc(sc.playerName)} in your squad</p>
+    <p class="pick-sub">He counts as a batter and a bowler, but fills one spot. Tap an open spot.</p>
+    <div class="pick-squad${slotPickerBusy ? " is-busy" : ""}">${slotPickerRows(state.you, sc)}</div>`;
+}
+
+async function chooseSlotFromPicker(btn) {
+  if (slotPickerBusy || !btn) return;
+  const slot = btn.getAttribute("data-slot");
+  if (!slot) return;
+  slotPickerBusy = true;
+  renderSlotPicker();
+  const res = await emitOrToast("chooseSlot", { slot }, "Could not place him there.");
+  if (!res || !res.ok) {
+    slotPickerBusy = false;
+    renderSlotPicker();
+  }
 }
 
 function soldRevealLeftMs() {
@@ -506,7 +591,8 @@ function soldRevealLeftMs() {
 function updateSoldRevealUi() {
   const modal = document.getElementById("sold-modal");
   if (!modal || modal.hidden) return;
-  const total = Number(state && state.lastEvent && state.lastEvent.revealMs) || 5000;
+  const choice = activeSlotChoice();
+  const total = Number(choice ? choice.ms : (state && state.lastEvent && state.lastEvent.revealMs)) || 5000;
   const left = soldRevealLeftMs();
   const bar = document.getElementById("sold-progress-bar");
   if (bar) {
@@ -516,7 +602,13 @@ function updateSoldRevealUi() {
   const count = document.getElementById("sold-countdown");
   if (count) {
     if (state && state.paused) count.textContent = "Paused";
-    else {
+    else if (choice) {
+      const secs = Math.ceil(left / 1000);
+      const mine = Boolean(state.you && state.you.name === choice.teamName);
+      count.textContent = mine
+        ? (secs > 0 ? `Auto-placing in the ${slotLabel(choice.defaultSlot)} spot in ${secs}s` : "Placing…")
+        : (secs > 0 ? `Waiting for ${choice.teamName} · ${secs}s` : "Next lot…");
+    } else {
       const secs = Math.ceil(left / 1000);
       const auto = state.lastEvent && state.lastEvent.auto;
       const more = Number(state.lastEvent && state.lastEvent.autoFillRemaining) || 0;
@@ -637,6 +729,7 @@ function syncSoldModal() {
   if (isSoldRevealActive()) {
     const evt = state.lastEvent;
     showSoldModal({ ...evt, revealUntil: state.soldRevealUntil });
+    renderSlotPicker();
     return;
   }
   hideSoldModal();
@@ -975,7 +1068,7 @@ function fillPlayerIntro() {
   if (meta) {
     meta.innerHTML = hidden
       ? `<span class="tag vfx-tag">VFX</span><span class="tag">???</span>`
-      : `${roleTag(p.role)}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`;
+      : `${roleTag(p.role)}${p.role === "AR" && modeInfo().flexAR ? `<span class="tag">Bat or bowl spot</span>` : ""}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`;
   }
   const stats = document.getElementById("player-intro-stats");
   if (stats) {
@@ -1049,6 +1142,15 @@ function meter(value) {
 
 function roleTag(role) {
   return `<span class="tag role-${esc(role)}">${esc(role)}</span>`;
+}
+
+/** Role tag for a squad entry; a Rapid/Bullet all-rounder also shows which spot he fills. */
+function roleTagFor(entry) {
+  const role = entry && entry.player && entry.player.role;
+  if (role === "AR" && entry.slot) {
+    return `<span class="tag role-AR" title="Fills a ${entry.slot === "BOWL" ? "bowling" : "batting"} spot">AR <span class="slot-sfx">· ${entry.slot === "BOWL" ? "bowl" : "bat"}</span></span>`;
+  }
+  return roleTag(role);
 }
 
 function formPctOf(src) {
@@ -1368,7 +1470,7 @@ function lobbyView() {
         </div>
       </div>
       <div class="lobby-settings">
-        <p class="lobby-mode">${esc(mode.name)} · ${esc(mode.compositionLabel)}</p>
+        <p class="lobby-mode">${esc(mode.name)} · ${esc(mode.compositionLabel)}${mode.flexAR ? " · 1 AR may fill a BAT or BOWL spot" : ""}</p>
         ${purseSelect}
         ${timerSelect}
       </div>
@@ -1391,27 +1493,37 @@ function lobbyView() {
   `;
 }
 
+/** The quota role a squad entry fills: a Rapid/Bullet all-rounder fills the spot he was slotted into. */
+function effectiveSlotRole(entry, flex) {
+  const role = entry.player.role;
+  if (flex && role === "AR" && flex.slots.includes(entry.slot)) return entry.slot;
+  return role;
+}
+
 function slotRows(franchise) {
   const quota = (modeInfo().quota) || { BAT: 4, WK: 1, AR: 2, BOWL: 4 };
+  const flex = modeInfo().flexAR || null;
   const groups = ["BAT", "WK", "AR", "BOWL"]
     .map((role) => [role, quota[role] || 0])
     .filter(([, n]) => n > 0);
   const rows = [];
   for (const [role, minCount] of groups) {
-    const matches = (franchise.squad || []).filter((s) => s.player.role === role);
+    const matches = (franchise.squad || []).filter((s) => effectiveSlotRole(s, flex) === role);
     const count = Math.max(minCount, matches.length);
     for (let i = 0; i < count; i++) {
       const slot = matches[i];
       if (slot) {
+        const isAr = Boolean(flex && slot.player.role === "AR");
         rows.push({
           role,
+          label: isAr ? "AR" : role,
           filled: true,
           name: slot.player.name,
           cap: Boolean(slot.isCaptain),
           price: money(slot.priceLakhs),
         });
       } else {
-        rows.push({ role, filled: false, name: "Open slot", cap: false, price: "—" });
+        rows.push({ role, label: role, filled: false, name: "Open slot", cap: false, price: "—" });
       }
     }
   }
@@ -1421,12 +1533,12 @@ function slotRows(franchise) {
 function slotHtml(row) {
   if (row.filled) {
     return `<div class="slot" data-role="${esc(row.role)}" data-filled="1">
-            <span class="r">${esc(row.role)}</span>
+            <span class="r">${esc(row.label || row.role)}</span>
             <span class="slot-name">${esc(row.name)}${row.cap ? ' <span class="cap">CAP</span>' : ""}</span>
             <span class="slot-price">${esc(row.price)}</span>
           </div>`;
   }
-  return `<div class="slot empty" data-role="${esc(row.role)}" data-filled="0"><span class="r">${esc(row.role)}</span><span class="slot-name">Open slot</span><span class="slot-price">—</span></div>`;
+  return `<div class="slot empty" data-role="${esc(row.role)}" data-filled="0"><span class="r">${esc(row.label || row.role)}</span><span class="slot-name">Open slot</span><span class="slot-price">—</span></div>`;
 }
 
 function squadSlots(franchise) {
@@ -2234,7 +2346,7 @@ function syncSideSlots(you) {
     el.classList.toggle("empty", !row.filled);
     el.setAttribute("data-filled", row.filled ? "1" : "0");
     const role = el.querySelector(".r");
-    if (role) role.textContent = row.role;
+    if (role) role.textContent = row.label || row.role;
     let name = el.querySelector(".slot-name") || el.children[1];
     if (name) {
       if (row.filled) name.innerHTML = `${esc(row.name)}${row.cap ? ' <span class="cap">CAP</span>' : ""}`;
@@ -3103,7 +3215,7 @@ function teamReportCard(team) {
       const bat = st.innings ? `${st.runs} runs (${st.innings} inn${st.notOuts ? `, ${st.notOuts} n.o.` : ""}${st.highest ? `, HS ${st.highest}` : ""})` : "—";
       return `<tr>
         <td>${s.isCaptain ? '<span class="cap">CAP</span> ' : ""}${esc(s.player.name)}</td>
-        <td>${roleTag(s.player.role)}</td>
+        <td>${roleTagFor(s)}</td>
         <td>${money(s.priceLakhs)}</td>
         <td>${esc(bat)}</td>
         <td>${esc(bowl)}</td>
@@ -3194,7 +3306,7 @@ function fillResultsTeamSheet(name) {
       <div class="sheet-shot" id="${shotId}"></div>
       <div class="sheet-player-body">
         <p class="sheet-player-name">${s.isCaptain ? '<span class="cap">CAP</span> ' : ""}${esc(s.isCaptain ? captainRevealText(p.name || "", team) : (p.name || ""))}${top ? ' <span class="sheet-top-tag">Top performer</span>' : ""}</p>
-        <p class="sheet-player-meta">${roleTag(p.role)} · ${money(s.priceLakhs)}</p>
+        <p class="sheet-player-meta">${roleTagFor(s)} · ${money(s.priceLakhs)}</p>
         <p class="sheet-player-stats">${lines}</p>
       </div>
     </li>`;
@@ -3777,6 +3889,11 @@ function wireGlobal() {
     }
     if (e.target.closest("#resume")) {
       await emitOrToast("resume", {}, "Could not resume.");
+      return;
+    }
+    const pickBtn = e.target.closest("#sold-slot .pick-slot.is-open[data-slot]");
+    if (pickBtn) {
+      await chooseSlotFromPicker(pickBtn);
       return;
     }
     if (e.target.closest("#sold-continue") || e.target.closest("#last-team-fill-continue")) {

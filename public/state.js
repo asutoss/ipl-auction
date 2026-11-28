@@ -4,9 +4,22 @@
 })(typeof self !== "undefined" ? self : this, function () {
   const DEFAULT_QUOTA = { BAT: 4, WK: 1, AR: 2, BOWL: 4 };
 
+  /** Rapid and Bullet: one all-rounder can fill a batting or bowling spot (server sends arOpen for those modes only). */
+  function isFlexAR(you) {
+    return Boolean(you && you.arOpen !== undefined);
+  }
+
+  function flexOf(state) {
+    const f = state && state.mode && state.mode.flexAR;
+    return f && Array.isArray(f.slots) && f.slots.length ? f : null;
+  }
+
   function slotCounts(you, role) {
     const have = (you && you.roleCounts && role) ? (you.roleCounts[role] || 0) : 0;
-    const remaining = (you && you.remainingQuota && role) ? (you.remainingQuota[role] || 0) : 0;
+    const flexAr = role === "AR" && isFlexAR(you);
+    const remaining = flexAr
+      ? (you.arOpen ? 1 : 0)
+      : ((you && you.remainingQuota && role) ? (you.remainingQuota[role] || 0) : 0);
     const cap = have + remaining;
     const squadHave = you && you.squad ? you.squad.length : 0;
     const squadLeft = you && you.remainingQuota
@@ -35,7 +48,10 @@
   function reserveAfter(you, auction) {
     const needed = { BAT: 0, WK: 0, AR: 0, BOWL: 0, ...((you && you.remainingQuota) || {}) };
     const role = knownRole(auction);
-    if (role) needed[role] = Math.max(0, (needed[role] || 0) - 1);
+    if (role === "AR" && isFlexAR(you)) {
+      const open = (you.arSlots || []).find((r) => (needed[r] || 0) > 0);
+      if (open) needed[open] -= 1;
+    } else if (role) needed[role] = Math.max(0, (needed[role] || 0) - 1);
     const total = ["BAT", "WK", "AR", "BOWL"].reduce((sum, r) => sum + Math.max(0, needed[r] || 0), 0);
     return role ? total : Math.max(0, total - 1);
   }
@@ -48,6 +64,9 @@
     const slots = slotCounts(you, role);
     if (you.complete || slots.squadLeft <= 0) {
       return `Squad full (${slots.squadHave}/${slots.squadCap} spots)`;
+    }
+    if (role === "AR" && isFlexAR(you) && slots.remaining <= 0) {
+      return you.hasAR ? "You already have your one all-rounder." : "No batting or bowling spot is free for an all-rounder.";
     }
     if (role && slots.remaining <= 0) {
       return `Squad full (${slots.have}/${slots.cap} ${role} spots)`;
@@ -109,15 +128,45 @@
     }
   }
 
-  function recomputeTeam(team, quotas, squadSize) {
+  function recomputeTeam(team, quotas, squadSize, flex) {
     if (!team) return team;
     const q = quotas || DEFAULT_QUOTA;
     const have = { BAT: 0, WK: 0, AR: 0, BOWL: 0 };
     let overseas = 0;
+    const loose = [];
     for (const s of team.squad || []) {
       if (have[s.player.role] != null) have[s.player.role] += 1;
+      if (flex && s.player.role === "AR") {
+        if (flex.slots.includes(s.slot)) have[s.slot] += 1;
+        else loose.push(s);
+      }
       if (s.player.overseas) overseas += 1;
       s.isCaptain = team.captainId && s.player.id === team.captainId;
+    }
+    // An all-rounder with no slot yet (older delta) takes the default spot, as the server does.
+    for (const s of loose) {
+      const open = flex.slots.filter((r) => (q[r] || 0) - (have[r] || 0) > 0);
+      if (!open.length) continue;
+      let slot = open[0];
+      if (open.length > 1) {
+        const bat = Number(s.player.batting) || 0;
+        const bowl = Number(s.player.bowling) || 0;
+        if (bat !== bowl) slot = bowl > bat ? "BOWL" : "BAT";
+        else {
+          const lb = (q.BAT || 0) - (have.BAT || 0);
+          const lw = (q.BOWL || 0) - (have.BOWL || 0);
+          slot = lb !== lw ? (lb > lw ? "BAT" : "BOWL") : "BOWL";
+        }
+      }
+      s.slot = slot;
+      have[slot] += 1;
+    }
+    if (flex) {
+      const hasAR = have.AR > 0;
+      const open = flex.slots.filter((r) => (q[r] || 0) - (have[r] || 0) > 0);
+      team.hasAR = hasAR;
+      team.arSlots = open;
+      team.arOpen = have.AR < (flex.max || 1) && open.length > 0;
     }
     team.roleCounts = have;
     team.overseasCount = overseas;
@@ -156,6 +205,7 @@
     if (!you || !auction) return false;
     if (you.eliminated || you.complete) return false;
     const role = knownRole(auction);
+    if (role === "AR" && isFlexAR(you)) return Boolean(you.arOpen);
     if (role && you.remainingQuota && (you.remainingQuota[role] || 0) <= 0) return false;
     return true;
   }
@@ -211,9 +261,12 @@
         if (Object.prototype.hasOwnProperty.call(patch, "formPct")) team.formPct = patch.formPct;
         if (patch.eliminated != null) team.eliminated = Boolean(patch.eliminated);
         if (patch.banned != null) team.banned = Boolean(patch.banned);
-        recomputeTeam(team, quotas, squadSize);
+        recomputeTeam(team, quotas, squadSize, flexOf(state));
         if (patch.roleCounts) team.roleCounts = patch.roleCounts;
         if (patch.remainingQuota) team.remainingQuota = patch.remainingQuota;
+        if (patch.arOpen !== undefined) team.arOpen = Boolean(patch.arOpen);
+        if (patch.arSlots) team.arSlots = patch.arSlots;
+        if (patch.hasAR !== undefined) team.hasAR = Boolean(patch.hasAR);
         if (patch.complete != null) team.complete = Boolean(patch.complete);
         if (patch.overseasCount != null) team.overseasCount = patch.overseasCount;
       }
@@ -322,8 +375,8 @@
           team.purseLakhs = evt.purseLakhs;
           team.squad = team.squad || [];
           const already = evt.player && team.squad.some((s) => s.player && s.player.id === evt.player.id);
-          if (!already) team.squad.push({ player: evt.player, priceLakhs: evt.priceLakhs, isCaptain: false });
-          recomputeTeam(team, quotas, squadSize);
+          if (!already) team.squad.push({ player: evt.player, priceLakhs: evt.priceLakhs, isCaptain: false, ...(evt.slot ? { slot: evt.slot } : {}) });
+          recomputeTeam(team, quotas, squadSize, flexOf(state));
         }
         syncYou(state);
         state.lastEvent = evt;
@@ -331,6 +384,7 @@
         state.playerIntro = null;
         state.playerIntroUntil = null;
         state.soldRevealUntil = evt.revealUntil || null;
+        state.slotChoice = evt.slotChoice || null;
         state.soldLog = state.soldLog || [];
         state.soldLog.push(evt);
         break;
@@ -365,7 +419,7 @@
           if (Object.prototype.hasOwnProperty.call(evt, "captainBonus")) team.captainBonus = evt.captainBonus;
           if (Object.prototype.hasOwnProperty.call(evt, "captainBonusPct")) team.captainBonusPct = evt.captainBonusPct;
           if (Object.prototype.hasOwnProperty.call(evt, "captainBonusLabel")) team.captainBonusLabel = evt.captainBonusLabel;
-          recomputeTeam(team, quotas, squadSize);
+          recomputeTeam(team, quotas, squadSize, flexOf(state));
         }
         syncYou(state);
         state.captainsPending = (state.captainsPending || []).filter((p) => p.name !== evt.name);
@@ -398,6 +452,13 @@
         state.paused = true;
         state.pausedBy = evt.byName;
         state.pauseRemainingMs = evt.remainingMs;
+        break;
+      }
+      case "slotChosen": {
+        // The all-rounder's buyer placed him (or the default applied): the squad patch carries the final slot.
+        state.slotChoice = null;
+        state.soldRevealUntil = evt.soldRevealUntil || null;
+        applyTeamPatches(state, evt);
         break;
       }
       case "revealContinued": {
@@ -571,7 +632,7 @@
             }
           }
           if (evt.purseLakhs != null) team.purseLakhs = evt.purseLakhs;
-          recomputeTeam(team, quotas, squadSize);
+          recomputeTeam(team, quotas, squadSize, flexOf(state));
         }
         state.soldLog = state.soldLog || [];
         for (const row of evt.entries || []) {
@@ -694,6 +755,6 @@
     if (evt.isDefaultBidLeading != null) state.auction.isDefaultBidLeading = Boolean(evt.isDefaultBidLeading);
   }
 
-  return { applyDelta, decorateAuctionYou, recomputeTeam, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, lotEffectLines, applyLotEffects, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };
+  return { applyDelta, decorateAuctionYou, recomputeTeam, flexOf, isFlexAR, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, lotEffectLines, applyLotEffects, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };
 
 });

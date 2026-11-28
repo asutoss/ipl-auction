@@ -1,6 +1,6 @@
 const { overallRating, derivedFielding } = require("./players");
 const { captainBonus, captainMatchesOf } = require("./captaincy");
-const { ROLES, QUOTA, formatPoints, resolveMode, inningsFormat } = require("./rules");
+const { ROLES, QUOTA, formatPoints, resolveMode, inningsFormat, flexAROf } = require("./rules");
 const { hasBooster } = require("./boosters");
 const { playInnings, applyResultFlip } = require("./match-sim");
 
@@ -69,6 +69,9 @@ function teamUnits(franchise, modeArg) {
   let wkN = 0;
   let restFieldSum = 0;
   let restFieldN = 0;
+  const flex = Boolean(flexAROf(mode));
+  const batRatings = [];
+  const bowlRatings = [];
   for (const slot of squad) {
     const isCap = slot.player.id === captainId;
     const r = playerRatings(slot, isCap);
@@ -76,14 +79,18 @@ function teamUnits(franchise, modeArg) {
     if (role === "BAT" || role === "WK") {
       batSum += r.batting;
       batN += 1;
+      batRatings.push(r.batting);
     } else if (role === "AR") {
       batSum += r.batting;
       batN += 1;
       bowlSum += r.bowling;
       bowlN += 1;
+      batRatings.push(r.batting);
+      bowlRatings.push(r.bowling);
     } else if (role === "BOWL") {
       bowlSum += r.bowling;
       bowlN += 1;
+      bowlRatings.push(r.bowling);
     }
     if (role === "WK") {
       wkSum += r.fielding;
@@ -93,8 +100,16 @@ function teamUnits(franchise, modeArg) {
       restFieldN += 1;
     }
   }
-  const batting = batSum / Math.max(batN, mode.expectedBatters);
-  const bowling = bowlSum / Math.max(bowlN, mode.expectedBowlers);
+  let batting = batSum / Math.max(batN, mode.expectedBatters);
+  let bowling = bowlSum / Math.max(bowlN, mode.expectedBowlers);
+  if (flex) {
+    // Rapid and Bullet: the one all-rounder counts in both units with both of his
+    // ratings, but must not dilute the average of a side that already has its
+    // expected batters and bowlers, so rate each unit by its best N.
+    const topAvg = (list, n) => list.sort((a, b) => b - a).slice(0, n).reduce((x, y) => x + y, 0) / Math.max(1, n);
+    batting = topAvg(batRatings, mode.expectedBatters);
+    bowling = topAvg(bowlRatings, mode.expectedBowlers);
+  }
   const wkExpected = Math.max(1, mode.quota.WK || 1);
   const restExpected = Math.max(1, mode.squadSize - wkExpected);
   const wk = wkSum / Math.max(wkN, wkExpected);

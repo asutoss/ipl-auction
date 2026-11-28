@@ -685,7 +685,8 @@ definePower({
     if (!add.ok) return { ok: false, error: add.reason };
     const rival = found.team;
     const taken = removePlayerFromSquad(rival, choice.playerId) || found.slot;
-    addToSquad(team, taken.player, price, room.mode);
+    const added = addToSquad(team, taken.player, price, room.mode);
+    const slotNote = added && added.slot ? ` (placed in the ${added.slot === "BOWL" ? "bowling" : "batting"} spot)` : "";
     const paid = debit(room, team, price);
     credit(room, rival, paid);
     if (team.spentLakhs != null) team.spentLakhs += paid;
@@ -698,7 +699,7 @@ definePower({
     return {
       ok: true,
       effect: "kala_hiran",
-      message: `${displayName(team)} used Kala Hiran and took ${found.slot.player.name} from ${rival.name} for ${paid} points`,
+      message: `${displayName(team)} used Kala Hiran and took ${found.slot.player.name} from ${rival.name} for ${paid} points${slotNote}`,
     };
   },
 });
@@ -856,8 +857,9 @@ definePower({
     const mySlot = removePlayerFromSquad(team, mine.player.id) || mine;
     team.squad = team.squad || [];
     rival.squad = rival.squad || [];
-    team.squad.push({ player: theirSlot.player, priceLakhs: theirSlot.priceLakhs });
-    rival.squad.push({ player: mySlot.player, priceLakhs: mySlot.priceLakhs });
+    // An all-rounder (Rapid, Bullet) takes over the batting or bowling spot of the player he replaces.
+    team.squad.push({ player: theirSlot.player, priceLakhs: theirSlot.priceLakhs, ...(mySlot.slot ? { slot: mySlot.slot } : {}) });
+    rival.squad.push({ player: mySlot.player, priceLakhs: mySlot.priceLakhs, ...(theirSlot.slot ? { slot: theirSlot.slot } : {}) });
     retagSoldLog(room, theirSlot.player.id, { buyerName: team.name, short: team.name, characterId: characterIdOf(team.franchise) });
     retagSoldLog(room, mySlot.player.id, { buyerName: rival.name, short: rival.name, characterId: characterIdOf(rival.franchise) });
     return {

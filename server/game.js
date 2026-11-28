@@ -28,6 +28,10 @@ const {
   isSquadComplete,
   canAddToSquad,
   addToSquad,
+  makeSquadEntry,
+  flexAROf,
+  arStateOf,
+  roleStillNeeded,
   pendingSlots,
   resolveMode,
   publicMode,
@@ -106,6 +110,7 @@ function defaultTimers() {
     captainMs: Number(process.env.CAPTAIN_TIMER_MS) || 90000,
     formBoostRevealMs: envMs("FORM_BOOST_REVEAL_MS", 6000),
     soldRevealMs: envMs("SOLD_REVEAL_MS", 5000),
+    slotChoiceMs: envMs("SLOT_CHOICE_MS", 10000),
     powerRevealMs: envMs("POWER_REVEAL_MS", POWER_REVEAL_MS),
     lastTeamFillMs: envMs("LAST_TEAM_FILL_MS", 3000),
     autofillRevealMs: envMs("AUTOFILL_REVEAL_MS", 2000),
@@ -162,6 +167,7 @@ class GameRoom extends EventEmitter {
     this.forcedStartBid = null;
     this.startBidFn = null;
     this.revealUntil = null;
+    this.slotChoice = null;
     this.unaffordableIds = new Set();
     this.powerReveal = null;
     this.powerFreeze = null;
@@ -374,6 +380,27 @@ class GameRoom extends EventEmitter {
     }));
   }
 
+  /** Flex-AR fields for a franchise (empty outside Rapid and Bullet). */
+  arFlags(f) {
+    if (!flexAROf(this.mode)) return {};
+    const ar = arStateOf(f.squad || [], this.mode);
+    return { arOpen: ar.canTake, arSlots: ar.open, hasAR: ar.has };
+  }
+
+  packSlotChoice() {
+    const sc = this.slotChoice;
+    if (!sc) return null;
+    return {
+      teamName: sc.teamName,
+      playerId: sc.playerId,
+      playerName: sc.playerName,
+      openSlots: sc.openSlots.slice(),
+      defaultSlot: sc.defaultSlot,
+      ms: sc.ms,
+      endsAt: this.revealUntil,
+    };
+  }
+
   packTeamDelta(f) {
     if (!f) return null;
     return {
@@ -383,8 +410,10 @@ class GameRoom extends EventEmitter {
         player: s.player,
         priceLakhs: s.priceLakhs,
         isCaptain: f.captainId === (s.player && s.player.id),
+        ...(s.slot ? { slot: s.slot } : {}),
       })),
-      roleCounts: roleCounts(f.squad),
+      roleCounts: roleCounts(f.squad, this.mode),
+      ...this.arFlags(f),
       overseasCount: overseasCount(f.squad),
       remainingQuota: remainingQuota(f.squad, this.mode),
       complete: isSquadComplete(f.squad, this.mode),
@@ -654,6 +683,17 @@ class GameRoom extends EventEmitter {
     if (f.key === this.hostKey) {
       const next = this.franchises.find((x) => x.connected && x.key !== f.key);
       if (next) this.hostKey = next.key;
+    }
+    if (this.slotChoice && this.slotChoice.teamKey === f.key) {
+      // The winner left mid-choice: use the default so the auction never stalls.
+      if (this.paused) {
+        this.settleSlotChoice(null, { auto: true, reason: "disconnect", keepReveal: true });
+      } else {
+        this.clearTimer();
+        this.revealUntil = null;
+        this.settleSlotChoice(null, { auto: true, reason: "disconnect" });
+        this.nominateNext();
+      }
     }
     if (this.phase === "lobby") this.bump("lobby");
     else {
@@ -959,9 +999,8 @@ class GameRoom extends EventEmitter {
   neededRoles() {
     const roles = new Set();
     for (const f of this.incompleteTeams()) {
-      const left = remainingQuota(f.squad, this.mode);
       for (const role of ROLES) {
-        if ((left[role] || 0) > 0) roles.add(role);
+        if (roleStillNeeded(f.squad, this.mode, role) > 0) roles.add(role);
       }
     }
     return roles;
@@ -979,7 +1018,7 @@ class GameRoom extends EventEmitter {
     const cost = startBid != null ? startBid : MIN_START_BID;
     const needing = this.activeFranchises().filter((f) => {
       if (isSquadComplete(f.squad, this.mode)) return false;
-      return (remainingQuota(f.squad, this.mode)[role] || 0) > 0;
+      return roleStillNeeded(f.squad, this.mode, role) > 0;
     });
     const withSpot = needing.filter((f) => canAddToSquad(f.squad, player, this.mode).ok);
     if (withSpot.length === 0) {
@@ -1336,6 +1375,7 @@ class GameRoom extends EventEmitter {
   }
 
   nominateNext() {
+    if (this.slotChoice) this.settleSlotChoice(null, { auto: true });
     this.clearTimer();
     this.revealUntil = null;
     banBrokeIncompleteTeams(this);
@@ -1685,12 +1725,67 @@ class GameRoom extends EventEmitter {
     this.armTimer(() => this.finishReveal(), ms);
   }
 
+  slotChoiceDelayMs() {
+    const n = Number(this.timers.slotChoiceMs);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  /**
+   * Close a pending all-rounder slot choice. `slot` is the winner's pick; with
+   * none (timeout, disconnect) the default applies. The pick must still be a
+   * legal open spot once the all-rounder himself is set aside.
+   */
+  settleSlotChoice(slot, opts = {}) {
+    const sc = this.slotChoice;
+    if (!sc) return null;
+    const team = this.findByKey(sc.teamKey);
+    const entry = team && (team.squad || []).find((e) => e.player && e.player.id === sc.playerId);
+    this.slotChoice = null;
+    if (!entry) return null;
+    if (slot && slot !== entry.slot) {
+      const without = (team.squad || []).filter((e) => e !== entry);
+      if (arStateOf(without, this.mode).open.includes(slot)) entry.slot = slot;
+    }
+    this.emitDelta({
+      type: "slotChosen",
+      teamName: team.name,
+      playerId: sc.playerId,
+      playerName: sc.playerName,
+      slot: entry.slot,
+      auto: Boolean(opts.auto),
+      reason: opts.reason || null,
+      slotChoice: null,
+      teams: [this.packTeamDelta(team)],
+      soldRevealUntil: opts.keepReveal ? this.revealUntil : null,
+    });
+    return entry.slot;
+  }
+
+  chooseSlot(byName, slot) {
+    const gate = this.requireUnpaused();
+    if (!gate.ok) return gate;
+    const team = this.findByName(byName);
+    if (!team) return { ok: false, error: "You are not in this room." };
+    const sc = this.slotChoice;
+    if (!sc) return { ok: true, already: true };
+    if (sc.teamKey !== team.key) return { ok: false, error: `Only ${sc.teamName} can place ${sc.playerName}.` };
+    if (!sc.openSlots.includes(slot)) {
+      return { ok: false, error: "Pick an open batting or bowling spot." };
+    }
+    this.clearTimer();
+    this.revealUntil = null;
+    this.settleSlotChoice(slot);
+    this.nominateNext();
+    return { ok: true, slot };
+  }
+
   finishReveal() {
     if (this.paused || this.ended) return;
     if (this.phase !== "auction") return;
     if (this.auction || !this.revealUntil) return;
     this.clearTimer();
     this.revealUntil = null;
+    if (this.slotChoice) this.settleSlotChoice(null, { auto: true, reason: "timeout" });
     if (this.hasAutoFillPending()) {
       this.advanceAutoFillReveal();
       return;
@@ -1716,6 +1811,7 @@ class GameRoom extends EventEmitter {
     if (this.phase !== "auction" || this.auction || !this.revealUntil) {
       return { ok: true, already: true };
     }
+    if (this.slotChoice) return { ok: true, already: true };
     this.clearTimer();
     this.revealUntil = null;
     this.emitDelta({ type: "revealContinued", byName: team.name, soldRevealUntil: null });
@@ -1760,8 +1856,10 @@ class GameRoom extends EventEmitter {
 
 
   soldPack(winner, player, price) {
+    const entry = (winner.squad || []).find((e) => e.player && e.player.id === player.id);
     return {
       type: "sold",
+      ...(entry && entry.slot ? { slot: entry.slot } : {}),
       player,
       priceLakhs: price,
       buyerName: winner.name,
@@ -1806,14 +1904,31 @@ class GameRoom extends EventEmitter {
     }
     const paid = debit(this, winner, price, { skipBan: Boolean(this.auction.lockSkipBrokeBan) });
     winner.spentLakhs = (Number(winner.spentLakhs) || 0) + paid;
-    const slot = (winner.squad || [])[(winner.squad || []).length - 1];
-    if (slot && slot.player && slot.player.id === player.id) slot.priceLakhs = paid;
+    const lastEntry = (winner.squad || [])[(winner.squad || []).length - 1];
+    if (lastEntry && lastEntry.player && lastEntry.player.id === player.id) lastEntry.priceLakhs = paid;
     this.soldIds.add(player.id);
     const packed = this.soldPack(winner, player, paid);
     // revealUntil is filled in after schedule sets it; compute now so the delta carries it
     const revealMs = this.revealDelayMs();
     packed.revealMs = revealMs;
     packed.revealUntil = revealMs > 0 ? Date.now() + revealMs : null;
+    // An all-rounder bought while both a batting and a bowling spot are open:
+    // the winner picks which one (default is applied if they do not).
+    const choiceMs = this.slotChoiceDelayMs();
+    this.slotChoice = null;
+    if (added.choice && revealMs > 0 && choiceMs > 0 && winner.connected !== false) {
+      this.slotChoice = {
+        teamKey: winner.key,
+        teamName: winner.name,
+        playerId: player.id,
+        playerName: player.name,
+        openSlots: (added.open || []).slice(),
+        defaultSlot: added.slot,
+        ms: choiceMs,
+      };
+      packed.revealMs = choiceMs;
+      packed.revealUntil = Date.now() + choiceMs;
+    }
     this.soldLog.push({
       player,
       priceLakhs: paid,
@@ -1831,8 +1946,14 @@ class GameRoom extends EventEmitter {
     this.playerIntro = null;
     this.auction = null;
     this.revealUntil = packed.revealUntil;
+    packed.slotChoice = this.packSlotChoice();
     this.emitDelta(packed);
     this.maybeRevealForm(winner);
+    if (this.slotChoice) {
+      this.clearTimer();
+      this.armTimer(() => this.finishReveal(), packed.revealMs);
+      return;
+    }
     this.scheduleNominateNext();
   }
 
@@ -2014,11 +2135,10 @@ class GameRoom extends EventEmitter {
       if (needy.length === 0) break;
       for (const team of needy) {
         const sh = shadows.get(team.key);
-        const left = remainingQuota(sh.squad, this.mode);
-        const pick = leftover.find((p) => (left[p.role] || 0) > 0 && sh.purseLakhs >= fillPrice);
+        const pick = leftover.find((p) => roleStillNeeded(sh.squad, this.mode, p.role) > 0 && sh.purseLakhs >= fillPrice);
         if (!pick) continue;
         if (!canAddToSquad(sh.squad, pick, this.mode).ok) continue;
-        sh.squad = sh.squad.concat([{ player: pick, priceLakhs: fillPrice }]);
+        sh.squad = sh.squad.concat([makeSquadEntry(sh.squad, pick, fillPrice, this.mode).entry]);
         sh.purseLakhs -= fillPrice;
         leftover.splice(leftover.indexOf(pick), 1);
         entries.push({
@@ -2047,7 +2167,7 @@ class GameRoom extends EventEmitter {
       const player = this.queue.shift();
       if (!player || this.soldIds.has(player.id) || this.unaffordableIds.has(player.id) || this.isRetired(player.id)) continue;
       if (this.pendingAutoFillIds && this.pendingAutoFillIds.has(player.id)) continue;
-      if (!this.neededRoles().has(player.role) && !remainingQuota(shadowSquad, this.mode)[player.role]) {
+      if (!this.neededRoles().has(player.role) && !roleStillNeeded(shadowSquad, this.mode, player.role)) {
         kept.push(player);
         continue;
       }
@@ -2065,7 +2185,7 @@ class GameRoom extends EventEmitter {
         auto: true,
         lastTeamFill: true,
       });
-      shadowSquad.push({ player, priceLakhs: startBid });
+      shadowSquad.push(makeSquadEntry(shadowSquad, player, startBid, this.mode).entry);
       shadowPurse -= startBid;
     }
     this.queue = kept.concat(this.queue);
@@ -2463,8 +2583,10 @@ class GameRoom extends EventEmitter {
         player: s.player,
         priceLakhs: s.priceLakhs,
         isCaptain: f.captainId === s.player.id,
+        ...(s.slot ? { slot: s.slot } : {}),
       })),
-      roleCounts: roleCounts(f.squad),
+      roleCounts: roleCounts(f.squad, this.mode),
+      ...this.arFlags(f),
       overseasCount: overseasCount(f.squad),
       remainingQuota: remainingQuota(f.squad, this.mode),
       complete: isSquadComplete(f.squad, this.mode),
@@ -2610,6 +2732,7 @@ class GameRoom extends EventEmitter {
         squad: squadInBattingOrder(f).map((s) => ({
           player: s.player,
           priceLakhs: s.priceLakhs,
+          ...(s.slot ? { slot: s.slot } : {}),
           isCaptain: f.captainId === s.player.id,
           stats: statMap.get(s.player.id) || null,
           isTopPerformer: s.player.id === topPerformerId,
@@ -2847,6 +2970,7 @@ class GameRoom extends EventEmitter {
         squad: (f.squad || []).map((s) => ({
           name: s.player.name,
           role: s.player.role,
+          ...(s.slot ? { slot: s.slot } : {}),
           priceLakhs: s.priceLakhs,
         })),
         filledRoles: (f.squad || []).map((s) => s.player.role),
@@ -3455,6 +3579,7 @@ class GameRoom extends EventEmitter {
         : [],
       eliminationLog: this.eliminationLog,
       tournament: this.summarizeTournament(includeMatches),
+      slotChoice: this.packSlotChoice(),
       mode: publicMode(this.mode),
       quotas: this.mode.quota,
       squadSize: this.mode.squadSize,
