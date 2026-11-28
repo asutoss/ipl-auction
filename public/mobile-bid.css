@@ -683,3 +683,54 @@ html.is-auction .btn-rules {
     left: auto !important;
   }
 }
+
+
+/* Lot-effect HUD: lock flip and broadcast fee, kept slim so the compact dock still fits. */
+.lot-effect-banner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.lot-effect-banner[hidden] { display: none; }
+.lot-effect-chip {
+  display: inline-block;
+  flex: 0 1 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lot-effect-chip.is-lock-win {
+  background: rgba(62, 224, 160, 0.16);
+  color: #8ff3c4;
+  border: 1px solid rgba(62, 224, 160, 0.35);
+}
+.lot-effect-chip.is-lock-lose {
+  background: rgba(255, 180, 168, 0.14);
+  color: #ffb4a8;
+  border: 1px solid rgba(255, 180, 168, 0.35);
+}
+.lot-effect-chip.is-broadcast {
+  background: rgba(245, 197, 24, 0.14);
+  color: var(--gold-2, var(--gold));
+  border: 1px solid rgba(245, 197, 24, 0.35);
+}
+@media (max-width: 700px) {
+  html.is-auction .lot-effect-banner { margin: 0 0 3px; gap: 3px; }
+  html.is-auction .lot-effect-chip { font-size: 10px; padding: 1px 6px; }
+  /* The power button already says "Power used"; drop the extra why line so the banner can fit. */
+  html.is-auction .bid-box:has(.lot-effect-banner:not([hidden])) .power-btn.is-used + .power-why,
+  html.is-auction .bid-box:has(.lot-effect-banner:not([hidden])) #power-why {
+    display: none;
+  }
+}

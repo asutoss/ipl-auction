@@ -35,6 +35,7 @@ const {
   isLegalRaise,
   canBidFor,
   availablePlayers,
+  neededAfterPurchase,
   BID_STEPS,
   BASE_PRICE_POINTS,
   MIN_START_BID,
@@ -111,6 +112,35 @@ function defaultTimers() {
     resultsRevealStepMs: envMs("RESULTS_REVEAL_STEP_MS", 2800),
     finalMatchMs: envMs("FINAL_MATCH_MS", 45000),
   };
+}
+
+/**
+ * Price after Lock Kiya Jaaye. A lose flip tries to double, but never
+ * charges more than the winner can pay while leaving the 1-pt-per-remaining-
+ * slot reserve. If even that is below the agreed bid, fall back to
+ * min(agreed, purse) so the flip cannot over-charge.
+ */
+function lockFlipSalePrice(agreed, flip, winner, player, mode) {
+  const base = Number(agreed) || 0;
+  let price = base;
+  if (flip && flip.result === "win" && winner && winner.key === flip.byKey) {
+    price = Math.ceil(base / 2);
+  } else if (flip && flip.result === "lose") {
+    const doubled = base * 2;
+    const purse = Math.max(0, Number(winner && winner.purseLakhs) || 0);
+    const after = neededAfterPurchase((winner && winner.squad) || [], player, mode);
+    const reserve = after
+      ? ROLES.reduce((sum, role) => sum + (after.needed[role] || 0), 0) * BASE_PRICE_POINTS
+      : 0;
+    const maxKeepReserve = purse - reserve;
+    if (doubled <= purse && doubled <= maxKeepReserve) price = doubled;
+    else if (maxKeepReserve >= base) price = Math.min(doubled, maxKeepReserve);
+    else price = Math.min(base, purse);
+  }
+  const purse = Math.max(0, Number(winner && winner.purseLakhs) || 0);
+  if (price > purse) price = purse;
+  if (price < 0) price = 0;
+  return price;
 }
 
 class GameRoom extends EventEmitter {
@@ -390,10 +420,31 @@ class GameRoom extends EventEmitter {
     };
   }
 
+  packLockFlip() {
+    const flip = this.auction && this.auction.lockFlip;
+    if (!flip) return null;
+    const by = flip.byKey ? this.findByKey(flip.byKey) : null;
+    return {
+      result: flip.result,
+      byKey: flip.byKey || null,
+      byName: flip.byName || (by && by.name) || null,
+    };
+  }
+
+  broadcastHostName() {
+    const key = this.auction && this.auction.broadcastKey;
+    const host = key ? this.findByKey(key) : null;
+    if (!host || isOut(host)) return null;
+    return host.name;
+  }
+
   packPowerAftermath() {
     return {
       teams: this.franchises.map((f) => this.packTeamDelta(f)),
       lotSnapshot: this.auction ? this.packLotSnapshot() : null,
+      lockFlip: this.packLockFlip(),
+      broadcastActive: Boolean(this.auction && this.auction.broadcastKey),
+      broadcastHostName: this.broadcastHostName(),
       wipedPlayerIds: (this.soldLog || []).filter((e) => e.wiped && e.player).map((e) => e.player.id),
       soldLogUpdates: (this.soldLog || []).filter((e) => e && e.player).map((e) => ({
         playerId: e.player.id,
@@ -477,8 +528,9 @@ class GameRoom extends EventEmitter {
       vfxHidden: Boolean(this.auction.vfxHidden),
       vfxSeerKey: this.auction.vfxSeerKey || null,
       broadcastActive: Boolean(this.auction.broadcastKey),
+      broadcastHostName: this.broadcastHostName(),
       muteByKey: this.auction.muteByKey || null,
-      lockFlip: this.auction.lockFlip || null,
+      lockFlip: this.packLockFlip(),
       playerIntro: this.packPlayerIntro(),
       nextHeadshot: officialHeadshotUrl(this.queue && this.queue[0] && this.queue[0].headshot),
     };
@@ -1691,6 +1743,7 @@ class GameRoom extends EventEmitter {
     return n;
   }
 
+
   soldPack(winner, player, price) {
     return {
       type: "sold",
@@ -1723,17 +1776,15 @@ class GameRoom extends EventEmitter {
     }
     const player = this.auction.nominee;
     const winner = this.findByKey(key);
-    let price = this.auction.currentBidLakhs != null ? this.auction.currentBidLakhs : this.auction.startBidLakhs;
+    const agreed = this.auction.currentBidLakhs != null ? this.auction.currentBidLakhs : this.auction.startBidLakhs;
     if (!winner) {
       this.unsoldCurrent();
       return;
     }
     const flip = this.auction.lockFlip;
-    if (flip && flip.result === "win" && winner.key === flip.byKey) {
-      price = Math.ceil(Number(price) / 2);
-    } else if (flip && flip.result === "lose") {
-      price = Number(price) * 2;
-    }
+    const purseBefore = Math.max(0, Number(winner.purseLakhs) || 0);
+    const flipOverPurse = Boolean(flip && flip.result === "lose" && (Number(agreed) * 2) > purseBefore);
+    const price = lockFlipSalePrice(agreed, flip, winner, player, this.mode);
     const added = addToSquad(winner, player, price, this.mode);
     if (!added.ok) {
       this.auction.currentBidderKey = null;
@@ -1741,17 +1792,19 @@ class GameRoom extends EventEmitter {
       this.unsoldCurrent();
       return;
     }
-    const paid = debit(this, winner, price);
+    const paid = debit(this, winner, price, { skipBan: flipOverPurse });
     winner.spentLakhs = (Number(winner.spentLakhs) || 0) + paid;
+    const slot = (winner.squad || [])[(winner.squad || []).length - 1];
+    if (slot && slot.player && slot.player.id === player.id) slot.priceLakhs = paid;
     this.soldIds.add(player.id);
-    const packed = this.soldPack(winner, player, price);
+    const packed = this.soldPack(winner, player, paid);
     // revealUntil is filled in after schedule sets it; compute now so the delta carries it
     const revealMs = this.revealDelayMs();
     packed.revealMs = revealMs;
     packed.revealUntil = revealMs > 0 ? Date.now() + revealMs : null;
     this.soldLog.push({
       player,
-      priceLakhs: price,
+      priceLakhs: paid,
       buyerName: winner.name,
       short: winner.name,
       color: winner.franchise.color,

@@ -865,11 +865,14 @@ function syncWaitModal() {
     }
   } else if (wait.kind === "rakhi_choices") {
     if (wait.youMustChoose) {
+      const purse = Number(state.you && state.you.purseLakhs) || 0;
+      const canPay = purse >= 3;
+      const payWhy = canPay ? "" : "You need 3 points to pay — refuse and sit out the next lot instead.";
       html += `<div class="wait-actions">
-        <button type="button" class="btn" id="rakhi-pay" data-rakhi-choice="pay">Pay 3 points</button>
+        <button type="button" class="btn ${canPay ? "" : "is-disabled"}" id="rakhi-pay" data-rakhi-choice="pay" ${canPay ? "" : 'aria-disabled="true"'} title="${esc(payWhy || "Pay 3 points")}" ${payWhy ? `aria-describedby="rakhi-pay-why"` : ""}>Pay 3 points</button>
         <button type="button" class="btn secondary" id="rakhi-refuse" data-rakhi-choice="refuse">Refuse (sit out next lot)</button>
       </div>
-      <p class="hint">Timeout = refuse.</p>`;
+      ${canPay ? `<p class="hint">Timeout = refuse.</p>` : `<p class="hint" id="rakhi-pay-why">${esc(payWhy)}</p>`}`;
     } else {
       html += `<p class="lede">${wait.youChoice ? `You chose to ${wait.youChoice}.` : "Waiting for rivals."}</p>`;
     }
@@ -1955,9 +1958,10 @@ function auctionView() {
         ${you ? `<div id="side-slots">${squadSlots(you)}</div>` : ""}
         ${boosterPreviewHtml()}
         <div class="bid-box" id="bid-box">
+          ${lotEffectBannerHtml(a)}
           <div id="power-btn-wrap">${powerButtonHtml()}</div>
           <div class="bid-cta">
-            ${a.youReason ? `<p class="why" id="bid-why">${esc(a.youReason)}</p>` : `<p class="why" id="bid-why" hidden></p>`}
+            ${a.youReason && !bidWhyShouldHide(a) ? `<p class="why" id="bid-why">${esc(a.youReason)}</p>` : `<p class="why" id="bid-why" hidden></p>`}
             <p class="bid-label">Your bid</p>
             <div class="bid-bar" id="bid-actions">${bidButtonsHtml(a)}</div>
           </div>
@@ -2235,6 +2239,36 @@ function setBiddingClass() {
   document.documentElement.classList.toggle("is-inroom", Boolean(state && state.code && state.phase && state.phase !== "ended"));
 }
 
+
+function bidWhyShouldHide(a) {
+  if (!a || !a.youReason) return true;
+  const lines = (window.IplState && IplState.lotEffectLines ? IplState.lotEffectLines(a) : []);
+  return lines.length > 0 && /leading bid/i.test(a.youReason);
+}
+
+function lotEffectBannerHtml(a) {
+  const lines = (window.IplState && IplState.lotEffectLines ? IplState.lotEffectLines(a) : []);
+  if (!lines.length) return `<div class="lot-effect-banner" id="lot-effect-banner" hidden></div>`;
+  const chips = lines.map((l) => `<span class="lot-effect-chip is-${esc(l.kind)}">${esc(l.text)}</span>`).join("");
+  return `<div class="lot-effect-banner" id="lot-effect-banner" role="status">${chips}</div>`;
+}
+
+function syncLotEffectBanner(a) {
+  const html = lotEffectBannerHtml(a);
+  let el = document.getElementById("lot-effect-banner");
+  const box = document.getElementById("bid-box");
+  if (!el && box) {
+    box.insertAdjacentHTML("afterbegin", html);
+    el = document.getElementById("lot-effect-banner");
+    return;
+  }
+  if (!el) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  const next = tmp.firstElementChild;
+  if (next) el.replaceWith(next);
+}
+
 function patchAuction() {
   const a = state && state.auction;
   if (!a) return;
@@ -2259,12 +2293,13 @@ function patchAuction() {
   syncBidActions(a);
   const why = document.getElementById("bid-why");
   if (why) {
-    why.hidden = !a.youReason;
+    why.hidden = !a.youReason || bidWhyShouldHide(a);
     why.textContent = a.youReason || "";
   }
   const err = document.querySelector(".bid-box .error");
   if (err) err.textContent = lastError || "";
   syncPowerButton();
+  syncLotEffectBanner(a);
   syncPowerConfirm();
   const purse = document.querySelector(".side .purse");
   if (purse && state.you) purse.textContent = money(state.you.purseLakhs);
@@ -3611,6 +3646,12 @@ function wireGlobal() {
     const rakhi = e.target.closest("[data-rakhi-choice]");
     if (rakhi) {
       e.preventDefault();
+      if (rakhi.getAttribute("aria-disabled") === "true" || rakhi.classList.contains("is-disabled")) {
+        const why = rakhi.getAttribute("title") || "You need 3 points to pay.";
+        if (typeof openActionReason === "function") openActionReason(why, "Can't pay 3 points");
+        else toast(why);
+        return;
+      }
       await emitOrToast("resolvePowerChoice", { choice: rakhi.getAttribute("data-rakhi-choice") }, "Could not send your choice.");
       return;
     }

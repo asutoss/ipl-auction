@@ -4,7 +4,7 @@ const { loadPlayers } = require("../server/players");
 const { GameRoom } = require("../server/game");
 const { CHARACTERS, characterLines, publicCharacter } = require("../public/characters");
 const { POWERS, applyPower, listValidCopyPowers } = require("../server/powers");
-const { applyDelta } = require("../public/state");
+const { applyDelta, lotEffectLines } = require("../public/state");
 const { shortenPowerReason } = require("../public/power-reasons");
 /** Rejoin the way a real browser does: with the team's private rejoin key. */
 const keyOf = (room, name) => ({ rejoinKey: room.findByName(name).rejoinKey });
@@ -397,6 +397,68 @@ describe("Amitabh — Lock Kiya Jaaye", () => {
     assert.equal(got.priceLakhs, agreed * 2);
     assert.equal(room.findByName("B").purseLakhs, purse - agreed * 2);
   });
+
+  test("an unaffordable lose flip falls back to the agreed bid, does not ban, and soldLog matches spent", () => {
+    const room = roomWith(["A", "B"], null, { rng: { random: () => 0, int: () => 1 } });
+    setChar(room, "A", IDS.amitabh);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    const winner = room.findByName("B");
+    room.auction.currentBidLakhs = 6;
+    room.auction.currentBidderKey = winner.key;
+    const agreed = room.auction.currentBidLakhs;
+    assert.equal(agreed, 6);
+    const spentBefore = Number(winner.spentLakhs) || 0;
+    winner.purseLakhs = 6;
+    const playerId = room.auction.nominee.id;
+    assert.equal(room.usePower("A").ok, true);
+    assert.equal(room.auction.lockFlip.result, "lose");
+    room.sellCurrent();
+    const after = room.findByName("B");
+    const sold = room.soldLog.find((e) => e.player && e.player.id === playerId);
+    const slot = after.squad.find((s) => s.player && s.player.id === playerId);
+    const paid = (Number(after.spentLakhs) || 0) - spentBefore;
+    assert.equal(Boolean(after.banned), false);
+    assert.notEqual(after.eliminatedReason, "match_fixing");
+    assert.equal(paid, 6, "fallback is the agreed bid, not the doubled 12");
+    assert.equal(sold.priceLakhs, paid);
+    assert.equal(slot.priceLakhs, paid);
+    assert.equal(after.purseLakhs, 0);
+    assert.equal(sold.buyerName, "B");
+    assert.ok(slot.player);
+  });
+
+  test("a lose flip clamps to the squad-reserve ceiling when 2x would break it", () => {
+    const room = roomWith(["A", "B"], null, { rng: { random: () => 0, int: () => 1 } });
+    setChar(room, "A", IDS.amitabh);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    const nomineeRole = room.auction.nominee.role;
+    const fillRole = nomineeRole === "BOWL" ? "BAT" : "BOWL";
+    const fillers = players.filter((p) => p.role === fillRole && p.id !== room.auction.nominee.id).slice(0, 4);
+    assert.equal(fillers.length, 4);
+    for (const p of fillers) givePlayer(room, "B", p, 4);
+    const winner = room.findByName("B");
+    room.auction.currentBidLakhs = 6;
+    room.auction.currentBidderKey = winner.key;
+    const agreed = room.auction.currentBidLakhs;
+    assert.equal(agreed, 6);
+    const spentBefore = Number(winner.spentLakhs) || 0;
+    winner.purseLakhs = 16;
+    assert.equal(room.usePower("A").ok, true);
+    assert.equal(room.auction.lockFlip.result, "lose");
+    room.sellCurrent();
+    const after = room.findByName("B");
+    const sold = room.soldLog[room.soldLog.length - 1];
+    const slot = after.squad.find((s) => s.player && s.player.id === sold.player.id);
+    const paid = (Number(after.spentLakhs) || 0) - spentBefore;
+    // Remaining after this purchase: 11 - (4 fillers + 1) = 6, reserve 6, maxKeepReserve 10.
+    assert.equal(Boolean(after.banned), false);
+    assert.equal(paid, 10);
+    assert.equal(sold.priceLakhs, paid);
+    assert.equal(slot.priceLakhs, paid);
+    assert.equal(after.purseLakhs, 6);
+  });
 });
 
 describe("Jay Shah — Broadcast Rights", () => {
@@ -480,6 +542,35 @@ describe("Elvish — Mute the Room", () => {
     assert.equal(sold.priceLakhs, price + 1);
     assert.equal(room.findByName("A").purseLakhs, purse - (price + 1));
   });
+
+  test("canUse and apply reject a mute that would break the squad reserve", () => {
+    const room = roomWith(["A", "B"]);
+    setChar(room, "A", IDS.elvish);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    const elvish = room.findByName("A");
+    const price = (Number(room.auction.currentBidLakhs) || 0) + 1;
+    const agreed = room.auction.currentBidLakhs;
+    elvish.purseLakhs = price; // enough to pay, not enough to leave 10 pts of reserve
+    const hintState = room.getState("A");
+    assert.equal(hintState.you.canUsePower, false);
+    assert.equal(hintState.you.canUsePowerHint, "Need reserve to fill squad");
+    const denied = room.usePower("A");
+    assert.equal(denied.ok, false);
+    assert.match(denied.error, /too little purse|remaining slot/i);
+    assert.equal(elvish.powerUsesLeft, 1);
+    assert.equal(Boolean(elvish.banned), false);
+    assert.ok(room.auction, "lot should still be live");
+    assert.ok(!room.auction.muteByKey);
+
+    const applyDenied = applyPower(room, elvish);
+    assert.equal(applyDenied.ok, false);
+    assert.match(applyDenied.error, /too little purse|remaining slot/i);
+    assert.equal(applyDenied.sellNow, undefined);
+    assert.ok(room.auction);
+    assert.notEqual(room.auction.muteByKey, elvish.key);
+    assert.equal(room.auction.currentBidLakhs, agreed);
+  });
 });
 
 describe("Ranveer — Parents Wala Sawaal", () => {
@@ -541,6 +632,40 @@ describe("Salman — Kala Hiran", () => {
     assert.equal(room.findByName("B").spentLakhs, bSpent - 8);
     assert.match(room.powerToast.message, /Kala Hiran/);
   });
+
+  test("canUse rejects before consuming the power when no rival target is affordable", () => {
+    const room = roomWith(["A", "B"]);
+    setChar(room, "A", IDS.salman);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    const bat = firstOfRole("BAT");
+    givePlayer(room, "B", bat, 80);
+    room.findByName("A").purseLakhs = 10;
+    const denied = room.usePower("A");
+    assert.equal(denied.ok, false);
+    assert.match(denied.error, /cannot afford any recently sold rival/i);
+    assert.equal(room.findByName("A").powerUsesLeft, 1);
+    assert.equal(room.powerWait, null);
+  });
+
+  test("apply only offers targets the thief can afford", () => {
+    const room = roomWith(["A", "B", "C"]);
+    setChar(room, "A", IDS.salman);
+    setChar(room, "B", IDS.ravi);
+    setChar(room, "C", IDS.modi);
+    start(room);
+    const used = new Set();
+    const cheap = firstOfRole("BAT", used); used.add(cheap.id);
+    const dear = firstOfRole("BOWL", used);
+    givePlayer(room, "B", cheap, 8);
+    givePlayer(room, "C", dear, 40);
+    room.findByName("A").purseLakhs = 10;
+    assert.equal(room.usePower("A").ok, true);
+    const ids = (room.powerWait.options || []).map((o) => o.playerId || (o.player && o.player.id));
+    assert.ok(ids.includes(cheap.id));
+    assert.ok(!ids.includes(dear.id));
+    room.timeoutPowerWait();
+  });
 });
 
 describe("Ravi — Ghamand Tax", () => {
@@ -591,6 +716,27 @@ describe("Rakhi — Rakhi Ka Swayamvar", () => {
       assert.equal(next.ok, false);
       assert.match(next.error, /blocked/i);
     }
+  });
+
+  test("Pay 3 with fewer than 3 points falls through to refuse and does not ban", () => {
+    const room = roomWith(["A", "B"]);
+    setChar(room, "A", IDS.rakhi);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    const lot = room.lotId;
+    const rakhi = room.findByName("A");
+    const rival = room.findByName("B");
+    const a0 = rakhi.purseLakhs;
+    rival.purseLakhs = 2;
+    assert.equal(room.usePower("A").ok, true);
+    const paid = room.resolvePowerChoice("B", { choice: "pay" });
+    assert.equal(paid.ok, true, paid.error);
+    assert.equal(room.powerWait, null);
+    assert.equal(rakhi.purseLakhs, a0);
+    assert.equal(rival.purseLakhs, 2);
+    assert.equal(rival.rakhiBlockLot, lot + 1);
+    assert.equal(Boolean(rival.banned), false);
+    assert.notEqual(rival.eliminatedReason, "match_fixing");
   });
 });
 
@@ -838,6 +984,7 @@ describe("disabled power reasons", () => {
       ["Game is paused by Priya.", "Paused"],
       ["Wait until the next player is on the block.", "Lot sold"],
       ["You cannot afford 12 points.", "Can't afford"],
+      ["Bid would leave too little purse to complete your squad (1 point per remaining slot).", "Need reserve to fill squad"],
       ["Banned teams cannot use a power.", "Banned"],
       ["Your squad is already complete.", "Squad full"],
       ["The next lot's power slot is already taken.", "Wait for the next lot"],
@@ -874,6 +1021,74 @@ describe("disabled power reasons", () => {
       assert.equal(personalized.youPower.canUsePower, false);
       assert.equal(personalized.youPower.canUsePowerHint, "One power per lot, already used");
     }
+  });
+});
+
+
+describe("lot-effect HUD state", () => {
+  test("powerApplied aftermath and applyDelta expose lockFlip, including byName", () => {
+    const room = roomWith(["A", "B"], null, { rng: { random: () => 0, int: () => 1 } });
+    setChar(room, "A", IDS.amitabh);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    const client = JSON.parse(JSON.stringify(room.getState("B")));
+    assert.equal(client.auction.lockFlip, null);
+    const events = [];
+    room.on("delta", (evt) => events.push(evt));
+    assert.equal(room.usePower("A").ok, true);
+    const applied = events.find((e) => e.type === "powerApplied");
+    assert.ok(applied, "expected a powerApplied delta");
+    assert.ok(applied.lockFlip);
+    assert.equal(applied.lockFlip.result, "lose");
+    assert.equal(applied.lockFlip.byKey, room.findByName("A").key);
+    assert.equal(applied.lockFlip.byName, "A");
+    assert.equal(typeof applied.broadcastActive, "boolean");
+    const packed = room.packPowerAftermath();
+    assert.deepEqual(packed.lockFlip, applied.lockFlip);
+    applyDelta(client, room.personalizeDelta(applied, "B"));
+    assert.ok(client.auction.lockFlip);
+    assert.equal(client.auction.lockFlip.result, "lose");
+    assert.equal(client.auction.lockFlip.byKey, room.findByName("A").key);
+    assert.equal(client.auction.lockFlip.byName, "A");
+    const lines = lotEffectLines(client.auction);
+    assert.ok(lines.some((l) => l.kind === "lock-lose"));
+    assert.match(lines.find((l) => l.kind === "lock-lose").text, /double/i);
+  });
+
+  test("lotStart and getState carry broadcast fee plus a later lock flip", () => {
+    const room = roomWith(["A", "B"], { soldRevealMs: 0 }, { rng: { random: () => 0, int: () => 0 } });
+    setChar(room, "A", IDS.jay);
+    setChar(room, "B", IDS.amitabh);
+    start(room);
+    const events = [];
+    room.on("delta", (evt) => events.push(evt));
+    assert.equal(room.usePower("A").ok, true);
+    room.sellCurrent();
+    const lotStart = [...events].reverse().find((e) => e.type === "lotStart");
+    assert.ok(lotStart, "expected the next lotStart after Broadcast Rights");
+    assert.equal(lotStart.broadcastActive, true);
+    assert.equal(lotStart.broadcastHostName, "A");
+    const snap = room.getState("B");
+    assert.equal(snap.auction.broadcastActive, true);
+    assert.equal(snap.auction.broadcastHostName, "A");
+    const client = JSON.parse(JSON.stringify(snap));
+    const from = events.length;
+    assert.equal(room.usePower("B").ok, true);
+    const applied = events.slice(from).find((e) => e.type === "powerApplied");
+    assert.ok(applied.lockFlip);
+    assert.equal(applied.lockFlip.result, "win");
+    assert.equal(applied.broadcastActive, true);
+    assert.equal(applied.broadcastHostName, "A");
+    applyDelta(client, room.personalizeDelta(applied, "B"));
+    assert.equal(client.auction.broadcastActive, true);
+    assert.equal(client.auction.broadcastHostName, "A");
+    assert.equal(client.auction.lockFlip.result, "win");
+    assert.equal(client.auction.lockFlip.byName, "B");
+    const lines = lotEffectLines(client.auction);
+    assert.ok(lines.some((l) => l.kind === "lock-win"));
+    assert.ok(lines.some((l) => l.kind === "broadcast"));
+    assert.match(lines.find((l) => l.kind === "broadcast").text, /\+1\/bid to A/);
+    assert.match(lines.find((l) => l.kind === "lock-win").text, /B pays half/);
   });
 });
 

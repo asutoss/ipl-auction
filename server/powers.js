@@ -67,13 +67,18 @@ function credit(room, team, amount) {
   const n = Math.max(0, Math.round(Number(amount) || 0));
   if (!team || n <= 0) return 0;
   team.purseLakhs = (Number(team.purseLakhs) || 0) + n;
+  if (team.purseLakhs > 0) team.skipBrokeBan = false;
   return n;
 }
 
 function maybeBanBrokeIncomplete(room, team) {
   if (!room || !team) return false;
   if (isOut(team)) return false;
-  if ((Number(team.purseLakhs) || 0) > 0) return false;
+  if ((Number(team.purseLakhs) || 0) > 0) {
+    team.skipBrokeBan = false;
+    return false;
+  }
+  if (team.skipBrokeBan) return false;
   if (isSquadComplete(team.squad, room.mode)) return false;
   if (typeof room.banForMatchFixing === "function") room.banForMatchFixing(team);
   return true;
@@ -88,13 +93,14 @@ function banBrokeIncompleteTeams(room) {
   return n;
 }
 
-function debit(room, team, amount) {
+function debit(room, team, amount, opts = {}) {
   const want = Math.max(0, Math.round(Number(amount) || 0));
   if (!team || want <= 0) return 0;
   const have = Math.max(0, Number(team.purseLakhs) || 0);
   const paid = Math.min(have, want);
   team.purseLakhs = have - paid;
-  maybeBanBrokeIncomplete(room, team);
+  if (opts.skipBan) team.skipBrokeBan = true;
+  else maybeBanBrokeIncomplete(room, team);
   return paid;
 }
 
@@ -170,6 +176,12 @@ function lastSoldRivalTargets(room, actor, opts = {}) {
     });
   }
   return out;
+}
+
+function affordableStealTargets(room, team) {
+  const purse = Math.max(0, Number(team && team.purseLakhs) || 0);
+  return lastSoldRivalTargets(room, team, { requireOpenSlot: true })
+    .filter((t) => purse >= (Number(t.priceLakhs) || 0));
 }
 
 function peekNextPlayers(room, n = 3) {
@@ -323,7 +335,7 @@ definePower({
   },
   apply(room, team) {
     const win = room.rng.int(2) === 0;
-    room.auction.lockFlip = { result: win ? "win" : "lose", byKey: team.key };
+    room.auction.lockFlip = { result: win ? "win" : "lose", byKey: team.key, byName: team.name };
     const detail = win
       ? "won the flip — if they win the player they pay half"
       : "lost the flip — whoever wins the player pays double";
@@ -402,19 +414,23 @@ definePower({
     if (isBidBlocked(room, team)) {
       return { ok: false, error: "You are blocked from bidding, so you cannot mute the room." };
     }
-    if (isSquadComplete(team.squad, room.mode)) {
-      return { ok: false, error: "Your squad is already complete." };
-    }
-    const add = canAddToSquad(team.squad, room.auction.nominee, room.mode);
-    if (!add.ok) return { ok: false, error: add.reason };
     const price = (Number(room.auction.currentBidLakhs) || 0) + 1;
-    if ((Number(team.purseLakhs) || 0) < price) {
-      return { ok: false, error: `You cannot afford ${price} points.` };
-    }
+    const pool = typeof room.remainingPool === "function" ? room.remainingPool(room.auction.nominee.id) : [];
+    const check = canBidFor(team, room.auction.nominee, price, pool, { mode: room.mode });
+    if (!check.ok) return { ok: false, error: check.reason };
     return { ok: true };
   },
   apply(room, team) {
+    if (!room.auction || !room.auction.nominee) {
+      return { ok: false, error: "No player is on the block." };
+    }
+    if (isBidBlocked(room, team)) {
+      return { ok: false, error: "You are blocked from bidding, so you cannot mute the room." };
+    }
     const price = (Number(room.auction.currentBidLakhs) || 0) + 1;
+    const pool = typeof room.remainingPool === "function" ? room.remainingPool(room.auction.nominee.id) : [];
+    const check = canBidFor(team, room.auction.nominee, price, pool, { mode: room.mode });
+    if (!check.ok) return { ok: false, error: check.reason };
     room.auction.currentBidLakhs = price;
     room.auction.currentBidderKey = team.key;
     room.auction.muteByKey = team.key;
@@ -487,14 +503,18 @@ definePower({
   name: "Kala Hiran",
   description: "Steal a recently sold rival player at the sold price.",
   canUse(room, team) {
-    const targets = lastSoldRivalTargets(room, team, { requireOpenSlot: true });
-    if (!targets.length) {
+    const open = lastSoldRivalTargets(room, team, { requireOpenSlot: true });
+    if (!open.length) {
       return { ok: false, error: "No recently sold rival player fits an open role slot." };
+    }
+    const targets = affordableStealTargets(room, team);
+    if (!targets.length) {
+      return { ok: false, error: "You cannot afford any recently sold rival player." };
     }
     return { ok: true };
   },
   apply(room, team) {
-    const options = lastSoldRivalTargets(room, team, { requireOpenSlot: true });
+    const options = affordableStealTargets(room, team);
     return {
       ok: true,
       effect: "kala_hiran",
@@ -612,11 +632,13 @@ definePower({
     const refusedNames = [];
     for (const f of rivals(room, team)) {
       const choice = choosers[f.key] || "refuse";
-      if (choice === "pay") {
-        const paid = transfer(room, f, team, 3);
+      const canPay = (Number(f.purseLakhs) || 0) >= 3;
+      if (choice === "pay" && canPay) {
+        transfer(room, f, team, 3);
         paidNames.push(f.name);
       } else {
-        // Timeout and explicit refuse both default to sitting out the NEXT lot only.
+        // Timeout, explicit refuse, and "pay" with fewer than 3 points
+        // all sit out the NEXT lot only (never a match-fixing ban).
         f.rakhiBlockLot = (room.lotId || 0) + 1;
         refusedNames.push(f.name);
       }

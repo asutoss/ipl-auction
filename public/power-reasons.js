@@ -13,6 +13,7 @@
     { re: /paused/i, short: "Paused" },
     { re: /next player is on the block|sold reveal|wait until the next player/i, short: "Lot sold" },
     { re: /cannot afford|can't afford/i, short: "Can't afford" },
+    { re: /too little purse|remaining slot/i, short: "Need reserve to fill squad" },
     { re: /banned/i, short: "Banned" },
     { re: /eliminated/i, short: "Eliminated" },
     { re: /squad is already complete/i, short: "Squad full" },

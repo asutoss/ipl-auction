@@ -468,6 +468,7 @@
       case "powerApplied": {
         state.powerReveal = null;
         applyTeamPatches(state, evt);
+        applyLotEffects(state, evt);
         const appliedTeam = findTeam(state, evt.name) || findTeam(state, evt.teamId);
         if (appliedTeam) {
           if (evt.purseLakhs != null) appliedTeam.purseLakhs = evt.purseLakhs;
@@ -525,6 +526,7 @@
         state.powerWait = null;
         state.chaiBreak = false;
         applyTeamPatches(state, evt);
+        applyLotEffects(state, evt);
         if (evt.type === "chaiEnded") {
           state.paused = false;
           state.pausedBy = null;
@@ -661,6 +663,32 @@
     return purse <= Math.max(LOW_BUDGET_FLOOR_PTS, left * MIN_START_BID_PTS);
   }
 
-  return { applyDelta, decorateAuctionYou, recomputeTeam, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };
+  function lotEffectLines(auction) {
+    const lines = [];
+    const flip = auction && auction.lockFlip;
+    if (flip && flip.result === "win") {
+      const who = flip.byName || "The flip winner";
+      lines.push({ kind: "lock-win", text: `${who} pays half if they win` });
+    } else if (flip && flip.result === "lose") {
+      lines.push({ kind: "lock-lose", text: "Winner pays double" });
+    }
+    if (auction && auction.broadcastActive) {
+      const host = auction.broadcastHostName;
+      lines.push({
+        kind: "broadcast",
+        text: host ? `+1/bid to ${host}` : "+1/bid broadcast fee",
+      });
+    }
+    return lines;
+  }
+
+  function applyLotEffects(state, evt) {
+    if (!state || !state.auction || !evt) return;
+    if (Object.prototype.hasOwnProperty.call(evt, "lockFlip")) state.auction.lockFlip = evt.lockFlip || null;
+    if (Object.prototype.hasOwnProperty.call(evt, "broadcastActive")) state.auction.broadcastActive = Boolean(evt.broadcastActive);
+    if (Object.prototype.hasOwnProperty.call(evt, "broadcastHostName")) state.auction.broadcastHostName = evt.broadcastHostName || null;
+  }
+
+  return { applyDelta, decorateAuctionYou, recomputeTeam, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, lotEffectLines, applyLotEffects, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };
 
 });
