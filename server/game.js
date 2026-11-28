@@ -1911,7 +1911,7 @@ class GameRoom extends EventEmitter {
     const taxHost = this.auction.broadcastKey ? this.findByKey(this.auction.broadcastKey) : null;
     const jayTax = Boolean(taxHost && !isOut(taxHost) && team.key !== taxHost.key);
     if (jayTax && (Number(team.purseLakhs) || 0) < amount + 1) {
-      return { ok: false, error: `You need ${amount + 1} points to cover the broadcast fee.` };
+      return { ok: false, error: `You need ${amount + 1} points to cover the script fee.` };
     }
 
     this.auction.currentBidLakhs = amount;
@@ -1945,7 +1945,7 @@ class GameRoom extends EventEmitter {
         currentBidderShort: team.name,
         currentBidderColor: team.franchise.text || team.franchise.color,
         hasBidder: true,
-        // Purses changed by Jay Shah's broadcast fee, so every client stays in sync.
+        // Purses changed by Jay Shah's script fee, so every client stays in sync.
         teams: jayTax ? [team, taxHost].map((f) => ({ name: f.name, purseLakhs: f.purseLakhs })) : undefined,
       });
     }

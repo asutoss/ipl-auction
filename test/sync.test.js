@@ -1,7 +1,7 @@
 /**
  * Sync test: every player's state, built only from the deltas the server sends
  * (exactly what a browser does), must match a fresh server snapshot after every
- * action — including powers, Jay's broadcast fee, Prabhas's hidden lots, bans.
+ * action — including powers, Jay's script fee, Prabhas's hidden lots, bans.
  * When they drift, some players see stale bid buttons or "still in" rings while
  * others (e.g. anyone who refreshed) see the right ones.
  */

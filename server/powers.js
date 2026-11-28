@@ -470,7 +470,7 @@ definePower({
 definePower({
   id: "lock_kiya_jaaye",
   name: "Lock Kiya Jaaye",
-  description: "Double the standing bid and sit out of bidding for this player.",
+  description: "KBC prize ladder: the standing bid doubles, and you sit out of this lot. The host doesn't play.",
   canUse(room, team) {
     if (!room.auction || !room.auction.nominee) {
       return { ok: false, error: "No player is on the block." };
@@ -503,8 +503,8 @@ definePower({
 
 definePower({
   id: "broadcast_rights",
-  name: "Broadcast Rights",
-  description: "Rivals pay you 1 point on each bid for the next 2 lots.",
+  name: "It's Scripted",
+  description: "You wrote this auction. On the next 2 lots, each bid by a rival costs them 1 extra point, paid to you.",
   canUse(room, team) {
     if (!rivals(room, team).length) return { ok: false, error: "There is no rival to tax." };
     return { ok: true };
@@ -516,15 +516,15 @@ definePower({
     return {
       ok: true,
       effect: "broadcast_rights",
-      message: `${displayName(team)} used Broadcast Rights, rival bids on the next 2 lots will cost +1 point paid to them`,
+      message: `${displayName(team)} used It's Scripted, rival bids on the next 2 lots will cost +1 point paid to them`,
     };
   },
 });
 
 definePower({
   id: "chess_blundermaster",
-  name: "Chess Blundermaster",
-  description: "Privately see the next 3 players.",
+  name: "Guest List",
+  description: "Privately see the next 3 guests in auction order. A VFX-hidden player shows as ??? (VFX).",
   canUse(room) {
     const next = peekNextPlayers(room, 3);
     if (!next.length) return { ok: false, error: "There are no upcoming players to preview." };
@@ -538,7 +538,7 @@ definePower({
       effect: "chess_blundermaster",
       preview,
       privateTo: team.key,
-      message: `${displayName(team)} used Chess Blundermaster and peeked at the next ${preview.length} players`,
+      message: `${displayName(team)} used Guest List and peeked at the next ${preview.length} guests`,
     };
   },
 });
@@ -870,8 +870,8 @@ definePower({
 
 definePower({
   id: "kahan_hai_points",
-  name: "Kahan Hai Points?",
-  description: "The richest other team gives you 10 points.",
+  name: "Aap Points Dijiye",
+  description: "The richest rival (random tie-break) hands you 10 points.",
   canUse(room, team) {
     if (!rivals(room, team).length) return { ok: false, error: "There is no other team to ask." };
     return { ok: true };
@@ -888,7 +888,7 @@ definePower({
       effect: "kahan_hai_points",
       donorName: donor.name,
       paid,
-      message: `${displayName(team)} used Kahan Hai Points?, ${donor.name} gave them ${paid} points`,
+      message: `${displayName(team)} used Aap Points Dijiye, ${donor.name} gave them ${paid} points`,
     };
   },
 });

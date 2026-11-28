@@ -685,7 +685,7 @@ html.is-auction .btn-rules {
 }
 
 
-/* Lot-effect HUD: lock flip and broadcast fee, kept slim so the compact dock still fits. */
+/* Lot-effect HUD: lock flip and script fee, kept slim so the compact dock still fits. */
 .lot-effect-banner {
   display: flex;
   flex-wrap: nowrap;

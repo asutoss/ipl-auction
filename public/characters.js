@@ -121,9 +121,9 @@
       "power": {
         "id": "lock_kiya_jaaye",
         "name": "Lock Kiya Jaaye",
-        "description": "Double the standing bid and sit out of bidding for this player.",
-        "shortDesc": "Doubles the standing bid; you sit out this lot.",
-        "funnyDesc": "It's KBC time. Lock it in: the standing bid doubles, and you're out of the running.",
+        "description": "KBC prize ladder: the standing bid doubles, and you sit out of this lot. The host doesn't play.",
+        "shortDesc": "KBC prize ladder: bid doubles; host sits out.",
+        "funnyDesc": "It's KBC time. Lock it in: the bid doubles like the prize ladder, and the host sits out.",
         "uses": 1,
         "params": {}
       },
@@ -147,10 +147,10 @@
       "emotes": [],
       "power": {
         "id": "broadcast_rights",
-        "name": "Broadcast Rights",
-        "description": "On the next 2 lots, each bid by a rival costs them 1 extra point, paid to you.",
-        "shortDesc": "Rivals pay +1 per bid for 2 lots.",
-        "funnyDesc": "BCCI money logic: rivals pay you 1 point for every bid they make over the next 2 lots.",
+        "name": "It's Scripted",
+        "description": "You wrote this auction. On the next 2 lots, each bid by a rival costs them 1 extra point, paid to you.",
+        "shortDesc": "Rivals pay you +1 per bid for 2 lots.",
+        "funnyDesc": "You wrote this auction, so rivals pay you a 1-point script fee for every bid they make over the next 2 lots.",
         "uses": 1,
         "params": {}
       },
@@ -173,10 +173,10 @@
       "emotes": [],
       "power": {
         "id": "chess_blundermaster",
-        "name": "Chess Blundermaster",
-        "description": "Privately see the next 3 players in auction order. A VFX-hidden player shows as ??? (VFX).",
-        "shortDesc": "Privately see the next 3 players.",
-        "funnyDesc": "A chess streamer thinks 3 moves ahead, so you privately see the next 3 players. No guarantee you won't blunder anyway.",
+        "name": "Guest List",
+        "description": "Privately see the next 3 guests in auction order. A VFX-hidden player shows as ??? (VFX).",
+        "shortDesc": "Privately see the next 3 guests.",
+        "funnyDesc": "The Latent King gets the guest list early — you privately see the next 3 guests. No guarantee the episode won't still get deleted.",
         "uses": 1,
         "params": {}
       },
@@ -199,7 +199,7 @@
       "power": {
         "id": "mute_the_room",
         "name": "Elvish Bhai Ke Aage Koi Bol Sakta Hai Kya.. Elvish Bhaiiii",
-        "description": "Mute the room: nobody can bid against you on this lot. You win at the current bid plus 3. Exempt from Broadcast Rights fees.",
+        "description": "Mute the room: nobody can bid against you on this lot. You win at the current bid plus 3. Exempt from It's Scripted fees.",
         "shortDesc": "Win this lot at the current bid + 3.",
         "funnyDesc": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot, and you take it at the current bid plus 3.",
         "uses": 1,
@@ -349,10 +349,10 @@
       "emotes": [],
       "power": {
         "id": "kahan_hai_points",
-        "name": "Kahan Hai Points?",
-        "description": "The richest other team (random tie-break) gives you 10 points.",
-        "shortDesc": "The richest other team gives you 10 points.",
-        "funnyDesc": "The nation wants to know! The richest other team hands you 10 points just to make the shouting stop.",
+        "name": "Aap Points Dijiye",
+        "description": "The richest rival (random tie-break) hands you 10 points.",
+        "shortDesc": "The richest rival hands you 10 points.",
+        "funnyDesc": "The nation wants to know! The richest rival hands you 10 points just to make the shouting stop.",
         "uses": 1,
         "params": {}
       },

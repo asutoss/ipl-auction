@@ -110,16 +110,16 @@ describe("power confirm copy", () => {
       "prabhas": "Adipurush's VFX was so bad nobody could make anything out, so the next player is hidden from everyone but you.",
       "orry": "Nobody knows what Orry does, so he just copies someone else's power. Very on brand.",
       "dolly-chaiwala": "Bill Gates stopped for Dolly's chai, so the whole auction waits up to 90 seconds, or until Dolly says it's over. She also peeks at the next 5 in line.",
-      "amitabh-bachchan": "It's KBC time. Lock it in: the standing bid doubles, and you're out of the running.",
-      "jay-shah": "BCCI money logic: rivals pay you 1 point for every bid they make over the next 2 lots.",
-      "samay-raina": "A chess streamer thinks 3 moves ahead, so you privately see the next 3 players. No guarantee you won't blunder anyway.",
+      "amitabh-bachchan": "It's KBC time. Lock it in: the bid doubles like the prize ladder, and the host sits out.",
+      "jay-shah": "You wrote this auction, so rivals pay you a 1-point script fee for every bid they make over the next 2 lots.",
+      "samay-raina": "The Latent King gets the guest list early — you privately see the next 3 guests. No guarantee the episode won't still get deleted.",
       "elvish-yadav": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot, and you take it at the current bid plus 3.",
       "ranveer-allahbadia": "One question about parents and you're off every show. Pick a rival and they're banned from bidding this lot and the next.",
       "salman-khan": "Bhai has a history of hunting things that belong to someone else. Grab a rival's recent buy at the price they paid.",
       "ravi-kishan": "Zindagi jhand ba, fir bhi ghamand ba. Every team richer than you pays 5 points for its attitude, up to 15 points in total, richest first.",
       "rakhi-sawant": "Her swayamvar came with conditions. Rivals pay 3 points (capped at 15 points in total) or sit out the next lot.",
       "taylor-swift": "She swapped her ex for a football star. Swap one of your players for a rival's recent buy.",
-      "arnab-goswami": "The nation wants to know! The richest other team hands you 10 points just to make the shouting stop.",
+      "arnab-goswami": "The nation wants to know! The richest rival hands you 10 points just to make the shouting stop.",
       "kim-jong-un": "The button is always on his desk. Pick a rival and two of its players disappear at random.",
     };
     assert.equal(CHARACTERS.length, 15);
@@ -563,7 +563,7 @@ describe("Amitabh — Lock Kiya Jaaye", () => {
   });
 });
 
-describe("Jay Shah — Broadcast Rights", () => {
+describe("Jay Shah — It's Scripted", () => {
   test("rival bids on the next lot pay him 1 point; Elvish mute is exempt", () => {
     const room = roomWith(["A", "B", "C"]);
     setChar(room, "A", IDS.jay);
@@ -653,8 +653,8 @@ describe("Jay Shah — Broadcast Rights", () => {
   });
 });
 
-describe("Samay — Chess Blundermaster", () => {
-  test("privately shows the next 3 players and masks a VFX-reserved lot as ??? (VFX)", () => {
+describe("Samay — Guest List", () => {
+  test("privately shows the next 3 guests and masks a VFX-reserved lot as ??? (VFX)", () => {
     const room = roomWith(["A", "B"]);
     setChar(room, "A", IDS.samay);
     setChar(room, "B", IDS.prabhas);
@@ -964,8 +964,8 @@ describe("Taylor — Travis Kelce Trade", () => {
   });
 });
 
-describe("Arnab — Kahan Hai Points?", () => {
-  test("the richest other team, with a random tie-break, gives him 10", () => {
+describe("Arnab — Aap Points Dijiye", () => {
+  test("the richest rival, with a random tie-break, gives him 10", () => {
     const room = roomWith(["A", "B", "C"], null, { rng: { random: () => 0, int: () => 1 } });
     setChar(room, "A", IDS.arnab);
     setChar(room, "B", IDS.ravi);
@@ -1131,7 +1131,7 @@ describe("global power rules", () => {
     room.findByName("C").purseLakhs = 40;
     room.findByName("A").purseLakhs = 100;
     room.findByName("B").purseLakhs = 3;
-    assert.equal(room.usePower("C").ok, true); // Kahan Hai Points from the richest other (A)
+    assert.equal(room.usePower("C").ok, true); // Aap Points Dijiye from the richest rival (A)
     // B still alive. Force a tax that zeros B.
     room.lotPowerUsed = false;
     room.findByName("B").powerUsesLeft = 1;
@@ -1280,7 +1280,7 @@ describe("lot-effect HUD state", () => {
     assert.equal(lines.some((l) => l.kind === "lock-double"), false);
   });
 
-  test("lotStart and getState carry broadcast fee plus a later lock double", () => {
+  test("lotStart and getState carry script fee plus a later lock double", () => {
     const room = roomWith(["A", "B", "C"], { soldRevealMs: 0 });
     setChar(room, "A", IDS.jay);
     setChar(room, "B", IDS.amitabh);
@@ -1291,7 +1291,7 @@ describe("lot-effect HUD state", () => {
     assert.equal(room.usePower("A").ok, true);
     room.sellCurrent();
     const lotStart = [...events].reverse().find((e) => e.type === "lotStart");
-    assert.ok(lotStart, "expected the next lotStart after Broadcast Rights");
+    assert.ok(lotStart, "expected the next lotStart after It's Scripted");
     assert.equal(lotStart.broadcastActive, true);
     assert.equal(lotStart.broadcastHostName, "A");
     assert.equal(lotStart.broadcastLotsLeft, 2);

@@ -262,7 +262,7 @@
         if (evt.minBidLakhs != null) state.auction.minBidLakhs = evt.minBidLakhs;
         if (evt.incrementLakhs != null) state.auction.incrementLakhs = evt.incrementLakhs;
         state.auction.isDefaultBidLeading = Boolean(evt.isDefaultBidLeading);
-        // Jay Shah's broadcast fee moves a point between two purses on a bid.
+        // Jay Shah's script fee moves a point between two purses on a bid.
         if (Array.isArray(evt.teams)) {
           applyTeamPatches(state, evt);
           syncYou(state);
@@ -671,7 +671,7 @@
       const suffix = left > 1 ? ` (${left} lots)` : left === 1 ? " (last lot)" : "";
       lines.push({
         kind: "broadcast",
-        text: (host ? `+1/bid to ${host}` : "+1/bid broadcast fee") + suffix,
+        text: (host ? `+1/bid to ${host}` : "+1/bid script fee") + suffix,
       });
     }
     return lines;
