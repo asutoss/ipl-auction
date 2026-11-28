@@ -852,24 +852,39 @@ function syncWaitModal() {
   if (!body) return;
   let html = "";
   if (wait.kind === "chai") {
-    if (wait.youAreActor && wait.table) {
-      html += `<div class="chai-table-wrap"><table class="chai-table"><thead><tr><th>Team</th><th>Pts</th><th>Squad</th><th>Missing</th></tr></thead><tbody>`;
-      for (const row of wait.table) {
-        const squad = (row.squad || []).map((p) => `${p.name} (${p.role})`).join(", ") || "—";
-        html += `<tr class="${row.banned ? "is-banned" : ""}"><td>${esc(row.teamName || row.name)}${row.banned ? " · banned" : ""}</td><td>${row.purseLakhs}</td><td>${esc(squad)}</td><td>${esc(missingRolesLabel(row.missingRoles))}</td></tr>`;
+    if (wait.youAreActor) {
+      const peek = wait.preview || [];
+      if (peek.length) {
+        html += `<div class="chai-peek"><p class="hint">Next up (private)</p><ol class="chai-peek-list">`;
+        for (const pl of peek) {
+          if (pl.hidden) html += `<li class="is-vfx">${esc(pl.name)}</li>`;
+          else {
+            const ratings = [pl.batting != null ? `Bat ${pl.batting}` : null, pl.bowling != null ? `Bowl ${pl.bowling}` : null, pl.fielding != null ? `Field ${pl.fielding}` : null].filter(Boolean).join(" · ");
+            html += `<li><strong>${esc(pl.name)}</strong> · ${esc(pl.role || "")}${pl.overseas ? " · OS" : ""}${ratings ? ` · ${esc(ratings)}` : ""}</li>`;
+          }
+        }
+        html += `</ol></div>`;
       }
-      html += `</tbody></table></div>`;
+      if (wait.table) {
+        html += `<div class="chai-table-wrap"><table class="chai-table"><thead><tr><th>Team</th><th>Pts</th><th>Squad</th><th>Missing</th></tr></thead><tbody>`;
+        for (const row of wait.table) {
+          const squad = (row.squad || []).map((p) => `${p.name} (${p.role})`).join(", ") || "—";
+          html += `<tr class="${row.banned ? "is-banned" : ""}"><td>${esc(row.teamName || row.name)}${row.banned ? " · banned" : ""}</td><td>${row.purseLakhs}</td><td>${esc(squad)}</td><td>${esc(missingRolesLabel(row.missingRoles))}</td></tr>`;
+        }
+        html += `</tbody></table></div>`;
+      }
       html += `<button type="button" class="btn" id="chai-khatam">Chai khatam</button>`;
     } else {
-      html += `<p class="lede">Wait for Dolly.</p>`;
+      html += `<p class="lede">Wait for Dolly. The break ends in 90 seconds if she does not end it sooner.</p>`;
     }
   } else if (wait.kind === "rakhi_choices") {
     if (wait.youMustChoose) {
       const purse = Number(state.you && state.you.purseLakhs) || 0;
-      const canPay = purse >= 3;
-      const payWhy = canPay ? "" : "You need 3 points to pay — refuse and sit out the next lot instead.";
+      const payAmount = Number(wait.payAmount) || 3;
+      const canPay = purse >= payAmount;
+      const payWhy = canPay ? "" : `You need ${payAmount} points to pay — refuse and sit out the next lot instead.`;
       html += `<div class="wait-actions">
-        <button type="button" class="btn ${canPay ? "" : "is-disabled"}" id="rakhi-pay" data-rakhi-choice="pay" ${canPay ? "" : 'aria-disabled="true"'} title="${esc(payWhy || "Pay 3 points")}" ${payWhy ? `aria-describedby="rakhi-pay-why"` : ""}>Pay 3 points</button>
+        <button type="button" class="btn ${canPay ? "" : "is-disabled"}" id="rakhi-pay" data-rakhi-choice="pay" ${canPay ? "" : 'aria-disabled="true"'} title="${esc(payWhy || `Pay ${payAmount} points`)}" ${payWhy ? `aria-describedby="rakhi-pay-why"` : ""}>Pay ${payAmount} points</button>
         <button type="button" class="btn secondary" id="rakhi-refuse" data-rakhi-choice="refuse">Refuse (sit out next lot)</button>
       </div>
       ${canPay ? `<p class="hint">Timeout = refuse.</p>` : `<p class="hint" id="rakhi-pay-why">${esc(payWhy)}</p>`}`;

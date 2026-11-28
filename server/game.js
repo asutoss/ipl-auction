@@ -62,6 +62,7 @@ const {
   POWER_PICK_MS,
   RAKHI_CHOICE_MS,
   DOLLY_DISCONNECT_MS,
+  CHAI_BREAK_MS,
   publicPower,
   applyPower,
   canUsePower,
@@ -111,6 +112,7 @@ function defaultTimers() {
     playerIntroMs: envMs("PLAYER_INTRO_MS", 3000),
     resultsRevealStepMs: envMs("RESULTS_REVEAL_STEP_MS", 2800),
     finalMatchMs: envMs("FINAL_MATCH_MS", 45000),
+    chaiBreakMs: envMs("CHAI_BREAK_MS", CHAI_BREAK_MS),
   };
 }
 
@@ -170,6 +172,9 @@ class GameRoom extends EventEmitter {
     this.powerToast = null;
     this.chaiBreak = null;
     this.chaiDisconnectTimer = null;
+    this.chaiMaxTimer = null;
+    this.broadcastKey = null;
+    this.broadcastUntilLot = 0;
     this.lastTeamFill = null;
     this.autoFillQueue = [];
     this.autoFillFollowup = null;
@@ -408,6 +413,19 @@ class GameRoom extends EventEmitter {
     return host.name;
   }
 
+  broadcastLotsLeft() {
+    if (!this.auction || !this.auction.broadcastKey) return 0;
+    return Math.max(0, (Number(this.broadcastUntilLot) || 0) - this.lotId + 1);
+  }
+
+  packBroadcastFlags() {
+    return {
+      broadcastActive: Boolean(this.auction && this.auction.broadcastKey),
+      broadcastHostName: this.broadcastHostName(),
+      broadcastLotsLeft: this.broadcastLotsLeft(),
+    };
+  }
+
   packAuctionStanding() {
     if (!this.auction) return {};
     const hasBidder = Boolean(this.auction.currentBidderKey);
@@ -433,8 +451,7 @@ class GameRoom extends EventEmitter {
       teams: this.franchises.map((f) => this.packTeamDelta(f)),
       lotSnapshot: this.auction ? this.packLotSnapshot() : null,
       lockFlip: this.packLockFlip(),
-      broadcastActive: Boolean(this.auction && this.auction.broadcastKey),
-      broadcastHostName: this.broadcastHostName(),
+      ...this.packBroadcastFlags(),
       ...(this.auction ? this.packAuctionStanding() : { stillIn: undefined }),
       wipedPlayerIds: (this.soldLog || []).filter((e) => e.wiped && e.player).map((e) => e.player.id),
       soldLogUpdates: (this.soldLog || []).filter((e) => e && e.player).map((e) => ({
@@ -518,8 +535,7 @@ class GameRoom extends EventEmitter {
       lotSnapshot: this.auction.lotSnapshot || this.packLotSnapshot(),
       vfxHidden: Boolean(this.auction.vfxHidden),
       vfxSeerKey: this.auction.vfxSeerKey || null,
-      broadcastActive: Boolean(this.auction.broadcastKey),
-      broadcastHostName: this.broadcastHostName(),
+      ...this.packBroadcastFlags(),
       muteByKey: this.auction.muteByKey || null,
       lockFlip: this.packLockFlip(),
       playerIntro: this.packPlayerIntro(),
@@ -735,6 +751,9 @@ class GameRoom extends EventEmitter {
     this.chaiBreak = null;
     this.clearTimer();
     this.clearChaiDisconnectTimer();
+    this.clearChaiMaxTimer();
+    this.broadcastKey = null;
+    this.broadcastUntilLot = 0;
     this.phase = "ended";
     this.auction = null;
     const endedBy = team ? team.name : byName;
@@ -883,6 +902,9 @@ class GameRoom extends EventEmitter {
     this.powerToast = null;
     this.chaiBreak = null;
     this.clearChaiDisconnectTimer();
+    this.clearChaiMaxTimer();
+    this.broadcastKey = null;
+    this.broadcastUntilLot = 0;
     this.phase = "auction";
     this.queue = buildAuctionList(this.allPlayers, this.mode, this.franchises.length, this.rng);
     this.arrangeQueueMarquees();
@@ -2674,6 +2696,24 @@ class GameRoom extends EventEmitter {
     }
   }
 
+  clearChaiMaxTimer() {
+    if (this.chaiMaxTimer) {
+      clearTimeout(this.chaiMaxTimer);
+      this.chaiMaxTimer = null;
+    }
+  }
+
+  armChaiMaxTimer(ms) {
+    this.clearChaiMaxTimer();
+    const wait = Math.max(0, Number(ms) || CHAI_BREAK_MS);
+    this.chaiMaxTimer = setTimeout(() => {
+      this.chaiMaxTimer = null;
+      if (this.ended || !this.chaiBreak) return;
+      this.endChaiBreak(null, { auto: true, reason: "timeout" });
+    }, wait);
+    if (typeof this.chaiMaxTimer.unref === "function") this.chaiMaxTimer.unref();
+  }
+
   armChaiDisconnect() {
     this.clearChaiDisconnectTimer();
     const ms = Number(this.timers.dollyDisconnectMs) || DOLLY_DISCONNECT_MS;
@@ -2696,7 +2736,17 @@ class GameRoom extends EventEmitter {
     if (this.auction) {
       this.auction.vfxSeerKey = pending.vfxSeerKey || null;
       this.auction.vfxHidden = Boolean(pending.vfxSeerKey);
-      this.auction.broadcastKey = pending.broadcastKey || null;
+      if (pending.broadcastKey) {
+        const lots = Math.max(1, Math.round(Number(pending.broadcastLots) || 2));
+        this.broadcastKey = pending.broadcastKey;
+        this.broadcastUntilLot = this.lotId + lots - 1;
+      }
+      const active = Boolean(this.broadcastKey && this.lotId <= (Number(this.broadcastUntilLot) || 0));
+      if (!active) {
+        this.broadcastKey = null;
+        this.broadcastUntilLot = 0;
+      }
+      this.auction.broadcastKey = active ? this.broadcastKey : null;
     }
     this.pendingLotEffects = {};
   }
@@ -2773,9 +2823,13 @@ class GameRoom extends EventEmitter {
     };
     if (isActor && w.options) packed.options = w.options;
     if (isActor && w.own) packed.own = w.own;
+    if (w.kind === "rakhi_choices" && w.payAmount != null) packed.payAmount = Number(w.payAmount) || 3;
     if (w.kind === "chai") {
-      packed.prompt = packed.prompt || "Only Dolly can end this break.";
-      if (isActor) packed.table = this.packChaiTable();
+      packed.prompt = packed.prompt || "Only Dolly can end this break early. It auto-resumes after 90 seconds.";
+      if (isActor) {
+        packed.table = this.packChaiTable();
+        if (w.preview && w.preview.length) packed.preview = w.preview;
+      }
     }
     return packed;
   }
@@ -2891,11 +2945,16 @@ class GameRoom extends EventEmitter {
       endsAfterMs: wait.kind === "chai" ? null : ms,
     };
     if (wait.kind === "chai") {
-      this.chaiBreak = { actorKey: team.key, actorName: team.name, startedAt: Date.now() };
+      const chaiMs = Math.max(0, Number(this.timers.chaiBreakMs) || CHAI_BREAK_MS);
+      const chaiEndsAt = Date.now() + chaiMs;
+      this.powerWait.endsAt = chaiEndsAt;
+      this.powerWait.endsAfterMs = chaiMs;
+      this.chaiBreak = { actorKey: team.key, actorName: team.name, startedAt: Date.now(), endsAt: chaiEndsAt };
       this.paused = true;
       this.pausedBy = team.name;
       this.pauseTimerKind = "chai";
       this.pauseRemainingMs = this.powerFreeze ? this.powerFreeze.remainingMs : null;
+      this.armChaiMaxTimer(chaiMs);
     } else {
       this.armTimer(() => this.timeoutPowerWait(), ms);
     }
@@ -3026,6 +3085,7 @@ class GameRoom extends EventEmitter {
       }
     }
     this.clearChaiDisconnectTimer();
+    this.clearChaiMaxTimer();
     this.chaiBreak = null;
     this.paused = false;
     this.pausedBy = null;
@@ -3034,7 +3094,7 @@ class GameRoom extends EventEmitter {
     this.powerWait = null;
     const endsAt = this.thawPowerFreeze();
     const message = opts.auto
-      ? "Chai break ended after Dolly disconnected"
+      ? (opts.reason === "timeout" ? "Chai break ended — time's up" : "Chai break ended after Dolly disconnected")
       : "Chai khatam — the auction is back on";
     this.appendPowerLog(message, { powerId: "chai_break", auto: Boolean(opts.auto) });
     this.emitDelta({

@@ -11,6 +11,12 @@ const POWER_REVEAL_MS = 5000;
 const POWER_PICK_MS = 30000;
 const RAKHI_CHOICE_MS = 15000;
 const DOLLY_DISCONNECT_MS = 30000;
+const CHAI_BREAK_MS = 90000;
+const POWER_RIVAL_TAKE_CAP = 15;
+const MUTE_MARKUP = 3;
+const BROADCAST_LOTS = 2;
+const CHAI_PEEK_COUNT = 5;
+const BIG_RED_WIPE = 2;
 
 function characterIdOf(pack) {
   if (!pack) return null;
@@ -198,6 +204,89 @@ function peekNextPlayers(room, n = 3) {
   return out;
 }
 
+function maskPeekPreview(room, raw) {
+  const vfxNext = Boolean(room.pendingLotEffects && room.pendingLotEffects.vfxSeerKey);
+  return (raw || []).map((p, i) => {
+    if (i === 0 && vfxNext) {
+      return { hidden: true, name: "??? (VFX)", role: "???", id: "vfx-hidden" };
+    }
+    return {
+      id: p.id,
+      name: p.name,
+      role: p.role,
+      overseas: Boolean(p.overseas),
+      batting: p.batting,
+      bowling: p.bowling,
+      fielding: p.fielding,
+    };
+  });
+}
+
+function comparePurseDesc(a, b) {
+  const pa = Number(a && a.purseLakhs) || 0;
+  const pb = Number(b && b.purseLakhs) || 0;
+  if (pb !== pa) return pb - pa;
+  return String((a && a.name) || "").localeCompare(String((b && b.name) || ""));
+}
+
+/** Split `cap` across teams as evenly as possible, never more than `perMax` or purse. Remainder to richest first. */
+function allocateEvenShares(teams, cap, perMax) {
+  const list = [...(teams || [])].sort(comparePurseDesc);
+  const shares = new Map();
+  const n = list.length;
+  const want = Math.max(0, Math.round(Number(cap) || 0));
+  const maxEach = Math.max(0, Math.round(Number(perMax) || 0));
+  if (!n || want <= 0 || maxEach <= 0) return shares;
+  const roomFor = (f) => Math.min(maxEach, Math.max(0, Math.round(Number(f.purseLakhs) || 0)));
+  let left = Math.min(want, list.reduce((s, f) => s + roomFor(f), 0));
+  const baseline = Math.min(maxEach, Math.floor(want / n));
+  for (const f of list) {
+    const take = Math.min(baseline, roomFor(f), left);
+    shares.set(f.key, take);
+    left -= take;
+  }
+  let guard = 0;
+  while (left > 0 && guard++ < 1000) {
+    let progressed = false;
+    for (const f of list) {
+      if (left <= 0) break;
+      const have = shares.get(f.key) || 0;
+      if (have >= roomFor(f)) continue;
+      shares.set(f.key, have + 1);
+      left -= 1;
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  return shares;
+}
+
+/** Take up to `perMax` from each team, richest first, until `cap` is collected. */
+function allocateRichestFirst(teams, cap, perMax) {
+  const list = [...(teams || [])].sort(comparePurseDesc);
+  const shares = new Map();
+  let left = Math.max(0, Math.round(Number(cap) || 0));
+  const maxEach = Math.max(0, Math.round(Number(perMax) || 0));
+  for (const f of list) {
+    if (left <= 0) break;
+    const take = Math.min(maxEach, Math.max(0, Math.round(Number(f.purseLakhs) || 0)), left);
+    if (take > 0) {
+      shares.set(f.key, take);
+      left -= take;
+    }
+  }
+  return shares;
+}
+
+function rakhiPayAmount(nRivals) {
+  const n = Math.max(1, Math.round(Number(nRivals) || 1));
+  return Math.max(1, Math.min(3, Math.floor(POWER_RIVAL_TAKE_CAP / n)));
+}
+
+function mutePrice(room) {
+  return (Number(room && room.auction && room.auction.currentBidLakhs) || 0) + MUTE_MARKUP;
+}
+
 function catPowerDefs() {
   return CHARACTERS.map((c) => {
     const p = c.power || {};
@@ -257,24 +346,36 @@ function doubleStandingBid(room) {
 definePower({
   id: "demonetisation",
   name: "Demonetisation",
-  description: "You gain 5 points. Every other live team loses 5 points.",
+  description: "You gain 5 points. Every other live team loses 5 points, with the total taken from rivals capped at 15.",
   canUse(room, team) {
     if (!rivals(room, team).length) return { ok: false, error: "There is no other team to demonetise." };
     return { ok: true };
   },
   apply(room, team) {
+    const others = rivals(room, team);
+    const shares = allocateEvenShares(others, POWER_RIVAL_TAKE_CAP, 5);
     const hits = [];
     const gained = credit(room, team, 5);
-    for (const f of rivals(room, team)) {
-      const paid = debit(room, f, 5);
+    for (const f of others) {
+      const paid = debit(room, f, shares.get(f.key) || 0);
       hits.push({ name: f.name, lost: paid, purseLakhs: f.purseLakhs, banned: isBanned(f) });
     }
+    const taken = hits.reduce((s, h) => s + (Number(h.lost) || 0), 0);
+    const lostVals = hits.map((h) => Number(h.lost) || 0);
+    const same = hits.length && lostVals.every((n) => n === lostVals[0]);
+    // 2-4 teams (1-3 rivals): keep the classic toast even if a poor team paid less than 5.
+    const lossText = others.length <= 3
+      ? "everyone else lost 5"
+      : same
+        ? `everyone else lost ${lostVals[0]}`
+        : `others lost ${taken} in total`;
     return {
       ok: true,
       effect: "demonetisation",
-      message: `${displayName(team)} used Demonetisation, gained 5 points and everyone else lost 5`,
+      message: `${displayName(team)} used Demonetisation, gained 5 points and ${lossText}`,
       gained,
       hits,
+      taken,
     };
   },
 });
@@ -343,16 +444,25 @@ definePower({
 definePower({
   id: "chai_break",
   name: "Chai Break",
-  description: "Unlimited pause that only Dolly can end.",
+  description: "Pause the auction for up to 90 seconds. Only Dolly can end it early. During the break Dolly privately sees the next 5 players.",
   canUse() {
     return { ok: true };
   },
   apply(room, team) {
+    const preview = maskPeekPreview(room, peekNextPlayers(room, CHAI_PEEK_COUNT));
     return {
       ok: true,
       effect: "chai_break",
-      wait: { kind: "chai", actorKey: team.key, actorName: team.name },
-      message: `${displayName(team)} used Chai Break, the auction is paused for chai`,
+      wait: {
+        kind: "chai",
+        actorKey: team.key,
+        actorName: team.name,
+        powerId: "chai_break",
+        powerName: "Chai Break",
+        preview,
+        prompt: "Only Dolly can end this break early. It auto-resumes after 90 seconds.",
+      },
+      message: `${displayName(team)} used Chai Break, the auction is paused for chai (90 seconds, or until they end it)`,
     };
   },
 });
@@ -394,7 +504,7 @@ definePower({
 definePower({
   id: "broadcast_rights",
   name: "Broadcast Rights",
-  description: "Rivals pay you 1 point on each bid next lot.",
+  description: "Rivals pay you 1 point on each bid for the next 2 lots.",
   canUse(room, team) {
     if (!rivals(room, team).length) return { ok: false, error: "There is no rival to tax." };
     return { ok: true };
@@ -402,10 +512,11 @@ definePower({
   apply(room, team) {
     room.pendingLotEffects = room.pendingLotEffects || {};
     room.pendingLotEffects.broadcastKey = team.key;
+    room.pendingLotEffects.broadcastLots = BROADCAST_LOTS;
     return {
       ok: true,
       effect: "broadcast_rights",
-      message: `${displayName(team)} used Broadcast Rights, rival bids on the next lot will cost +1 point paid to them`,
+      message: `${displayName(team)} used Broadcast Rights, rival bids on the next 2 lots will cost +1 point paid to them`,
     };
   },
 });
@@ -420,21 +531,7 @@ definePower({
     return { ok: true };
   },
   apply(room, team) {
-    const raw = peekNextPlayers(room, 3);
-    const vfxNext = Boolean(room.pendingLotEffects && room.pendingLotEffects.vfxSeerKey);
-    const preview = raw.map((p, i) => {
-      if (i === 0 && vfxNext) {
-        return { hidden: true, name: "??? (VFX)", role: "???", id: "vfx-hidden" };
-      }
-      return {
-        id: p.id,
-        name: p.name,
-        role: p.role,
-        overseas: Boolean(p.overseas),
-        batting: p.batting,
-        bowling: p.bowling,
-      };
-    });
+    const preview = maskPeekPreview(room, peekNextPlayers(room, 3));
     team.samayPreview = preview;
     return {
       ok: true,
@@ -449,7 +546,7 @@ definePower({
 definePower({
   id: "mute_the_room",
   name: "Elvish Bhai Ke Aage Koi Bol Sakta Hai Kya.. Elvish Bhaiiii",
-  description: "Win the current lot at current bid + 1. Nobody can bid against you.",
+  description: "Win the current lot at current bid + 3. Nobody can bid against you.",
   canUse(room, team) {
     if (!room.auction || !room.auction.nominee) {
       return { ok: false, error: "No player is on the block." };
@@ -457,7 +554,7 @@ definePower({
     if (isBidBlocked(room, team)) {
       return { ok: false, error: "You are blocked from bidding, so you cannot mute the room." };
     }
-    const price = (Number(room.auction.currentBidLakhs) || 0) + 1;
+    const price = mutePrice(room);
     const pool = typeof room.remainingPool === "function" ? room.remainingPool(room.auction.nominee.id) : [];
     const check = canBidFor(team, room.auction.nominee, price, pool, { mode: room.mode });
     if (!check.ok) return { ok: false, error: check.reason };
@@ -470,7 +567,7 @@ definePower({
     if (isBidBlocked(room, team)) {
       return { ok: false, error: "You are blocked from bidding, so you cannot mute the room." };
     }
-    const price = (Number(room.auction.currentBidLakhs) || 0) + 1;
+    const price = mutePrice(room);
     const pool = typeof room.remainingPool === "function" ? room.remainingPool(room.auction.nominee.id) : [];
     const check = canBidFor(team, room.auction.nominee, price, pool, { mode: room.mode });
     if (!check.ok) return { ok: false, error: check.reason };
@@ -609,7 +706,7 @@ definePower({
 definePower({
   id: "ghamand_tax",
   name: "Ghamand Tax",
-  description: "Richer teams pay you 5 points.",
+  description: "Richer teams pay you 5 points, richest first, until 15 points have been collected.",
   canUse(room, team) {
     const mine = Number(team.purseLakhs) || 0;
     if (!rivals(room, team).some((f) => (Number(f.purseLakhs) || 0) > mine)) {
@@ -619,11 +716,13 @@ definePower({
   },
   apply(room, team) {
     const mine = Number(team.purseLakhs) || 0;
+    const richer = rivals(room, team).filter((f) => (Number(f.purseLakhs) || 0) > mine);
+    const shares = allocateRichestFirst(richer, POWER_RIVAL_TAKE_CAP, 5);
     const hits = [];
     let total = 0;
-    for (const f of rivals(room, team)) {
-      if ((Number(f.purseLakhs) || 0) > mine) {
-        const paid = transfer(room, f, team, 5);
+    for (const f of richer) {
+      const paid = transfer(room, f, team, shares.get(f.key) || 0);
+      if (paid > 0) {
         total += paid;
         hits.push({ name: f.name, paid, banned: isBanned(f) });
       }
@@ -641,13 +740,15 @@ definePower({
 definePower({
   id: "rakhi_ka_swayamvar",
   name: "Rakhi Ka Swayamvar",
-  description: "Rivals pay 3 or sit out the next lot. Timeout defaults to refuse.",
+  description: "Rivals pay 3 points (or less in bigger games, total asked at most 15) or sit out the next lot. Timeout defaults to refuse.",
   canUse(room, team) {
     if (!rivals(room, team).length) return { ok: false, error: "There is no rival to invite." };
     return { ok: true };
   },
   apply(room, team) {
-    const options = rivals(room, team).map((f) => ({
+    const others = rivals(room, team);
+    const payAmount = rakhiPayAmount(others.length);
+    const options = others.map((f) => ({
       key: f.key,
       name: f.name,
       character: displayName(f),
@@ -663,31 +764,34 @@ definePower({
         powerName: "Rakhi Ka Swayamvar",
         endsAfterMs: RAKHI_CHOICE_MS,
         options,
+        payAmount,
         defaultOnTimeout: "refuse",
-        prompt: "Pay 3 points, or refuse and sit out the next lot.",
+        prompt: `Pay ${payAmount} points, or refuse and sit out the next lot.`,
       },
-      message: `${displayName(team)} used Rakhi Ka Swayamvar, rivals must pay 3 points or refuse`,
+      message: `${displayName(team)} used Rakhi Ka Swayamvar, rivals must pay ${payAmount} points or refuse`,
     };
   },
   resolve(room, team, payload = {}) {
     const choosers = payload.choices || {};
     const paidNames = [];
     const refusedNames = [];
-    for (const f of rivals(room, team)) {
+    const others = rivals(room, team);
+    const payAmount = Number((room.powerWait && room.powerWait.payAmount) || payload.payAmount) || rakhiPayAmount(others.length);
+    for (const f of others) {
       const choice = choosers[f.key] || "refuse";
-      const canPay = (Number(f.purseLakhs) || 0) >= 3;
+      const canPay = (Number(f.purseLakhs) || 0) >= payAmount;
       if (choice === "pay" && canPay) {
-        transfer(room, f, team, 3);
+        transfer(room, f, team, payAmount);
         paidNames.push(f.name);
       } else {
-        // Timeout, explicit refuse, and "pay" with fewer than 3 points
+        // Timeout, explicit refuse, and "pay" with fewer than the asked points
         // all sit out the NEXT lot only (never a match-fixing ban).
         f.rakhiBlockLot = (room.lotId || 0) + 1;
         refusedNames.push(f.name);
       }
     }
     const bits = [];
-    if (paidNames.length) bits.push(`${paidNames.join(", ")} paid 3 points`);
+    if (paidNames.length) bits.push(`${paidNames.join(", ")} paid ${payAmount} points`);
     if (refusedNames.length) bits.push(`${refusedNames.join(", ")} refused and will miss the next lot`);
     return {
       ok: true,
@@ -792,22 +896,22 @@ definePower({
 definePower({
   id: "big_red_button",
   name: "Big Red Button",
-  description: "Wipe floor(half) of a team's squad and refund 1/4 of their lifetime spend.",
+  description: "Wipe 2 random players from a rival (or fewer if the squad is smaller) and refund half their purchase prices.",
   canUse(room, team) {
-    const opts = liveTeams(room).filter((f) => (f.squad || []).length >= 2);
-    if (!opts.length) return { ok: false, error: "No team has at least two players to wipe." };
+    const opts = rivals(room, team).filter((f) => (f.squad || []).length >= 1);
+    if (!opts.length) return { ok: false, error: "No rival has a player to wipe." };
     return { ok: true };
   },
   apply(room, team) {
-    const options = liveTeams(room)
-      .filter((f) => (f.squad || []).length >= 2)
+    const options = rivals(room, team)
+      .filter((f) => (f.squad || []).length >= 1)
       .map((f) => ({
         key: f.key,
         name: f.name,
         teamName: f.name,
         character: displayName(f),
         squadSize: (f.squad || []).length,
-        wipe: Math.floor((f.squad || []).length / 2),
+        wipe: Math.min(BIG_RED_WIPE, (f.squad || []).length),
       }));
     return {
       ok: true,
@@ -820,16 +924,16 @@ definePower({
         powerName: "Big Red Button",
         endsAfterMs: POWER_PICK_MS,
         options,
-        prompt: "Pick a team to wipe.",
+        prompt: "Pick a rival to wipe. Two random players (or fewer if the squad is smaller) will be removed.",
       },
       message: `${displayName(team)} used Big Red Button and is choosing a target`,
     };
   },
   resolve(room, team, payload = {}) {
     const target = room.findByKey(payload.targetKey || payload.targetId);
-    if (!target || isOut(target)) return { ok: false, error: "Pick a live team." };
+    if (!target || target.key === team.key || isOut(target)) return { ok: false, error: "Pick a live rival." };
     const squad = [...(target.squad || [])];
-    const wipeN = Math.floor(squad.length / 2);
+    const wipeN = Math.min(BIG_RED_WIPE, squad.length);
     if (wipeN <= 0) return { ok: false, error: "That squad is too small to wipe." };
     const shuffled = [...squad];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -854,8 +958,8 @@ definePower({
         room.queue = (room.queue || []).filter((p) => p && p.id !== slot.player.id);
       }
     }
-    const spent = Math.max(0, Number(target.spentLakhs) || 0);
-    const refund = Math.floor(spent / 4);
+    const wipedCost = wiped.reduce((s, slot) => s + (Number(slot.priceLakhs) || 0), 0);
+    const refund = Math.round(wipedCost / 2);
     credit(room, target, refund);
     return {
       ok: true,
@@ -950,6 +1054,15 @@ module.exports = {
   POWER_PICK_MS,
   RAKHI_CHOICE_MS,
   DOLLY_DISCONNECT_MS,
+  CHAI_BREAK_MS,
+  POWER_RIVAL_TAKE_CAP,
+  MUTE_MARKUP,
+  BROADCAST_LOTS,
+  CHAI_PEEK_COUNT,
+  BIG_RED_WIPE,
+  rakhiPayAmount,
+  mutePrice,
+  maskPeekPreview,
   POWERS,
   publicPower,
   getPowerImpl,

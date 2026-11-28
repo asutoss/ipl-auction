@@ -667,9 +667,11 @@
     const lines = [];
     if (auction && auction.broadcastActive) {
       const host = auction.broadcastHostName;
+      const left = Number(auction.broadcastLotsLeft) || 0;
+      const suffix = left > 1 ? ` (${left} lots)` : left === 1 ? " (last lot)" : "";
       lines.push({
         kind: "broadcast",
-        text: host ? `+1/bid to ${host}` : "+1/bid broadcast fee",
+        text: (host ? `+1/bid to ${host}` : "+1/bid broadcast fee") + suffix,
       });
     }
     return lines;
@@ -680,6 +682,7 @@
     if (Object.prototype.hasOwnProperty.call(evt, "lockFlip")) state.auction.lockFlip = evt.lockFlip || null;
     if (Object.prototype.hasOwnProperty.call(evt, "broadcastActive")) state.auction.broadcastActive = Boolean(evt.broadcastActive);
     if (Object.prototype.hasOwnProperty.call(evt, "broadcastHostName")) state.auction.broadcastHostName = evt.broadcastHostName || null;
+    if (Object.prototype.hasOwnProperty.call(evt, "broadcastLotsLeft")) state.auction.broadcastLotsLeft = Number(evt.broadcastLotsLeft) || 0;
     if (evt.currentBidLakhs != null) state.auction.currentBidLakhs = evt.currentBidLakhs;
     if (Object.prototype.hasOwnProperty.call(evt, "currentBidderName")) state.auction.currentBidderName = evt.currentBidderName || null;
     if (Object.prototype.hasOwnProperty.call(evt, "currentBidderShort")) state.auction.currentBidderShort = evt.currentBidderShort || null;

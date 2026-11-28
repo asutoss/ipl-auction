@@ -516,13 +516,13 @@ describe("e2e: Kim wipe updates every client's squad", () => {
       const team = state.you?.name === "Victim" ? state.you : (state.franchises || []).find((f) => f.name === "Victim");
       return (team && team.squad) || [];
     };
-    await waitState(victim, (s) => dropped(s).length === 2);
-    await waitState(kim, (s) => dropped(s).length === 2);
-    await waitState(spectator, (s) => dropped(s).length === 2);
+    await waitState(victim, (s) => dropped(s).length === 1);
+    await waitState(kim, (s) => dropped(s).length === 1);
+    await waitState(spectator, (s) => dropped(s).length === 1);
 
     const serverIds = room.findByName("Victim").squad.map((s) => s.player.id);
     const wiped = given.map((p) => p.id).filter((id) => !serverIds.includes(id));
-    assert.equal(wiped.length, 1);
+    assert.equal(wiped.length, 2);
     for (const s of [kim, victim, spectator]) {
       const ids = dropped(s.state).map((row) => row.player.id);
       assert.deepEqual(ids, serverIds, `${s.playerName} still shows a wiped player`);

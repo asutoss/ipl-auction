@@ -1688,21 +1688,21 @@ describe("team names and character catalog", () => {
       assert.deepEqual(t.lines.map((l) => l.text), EXPECTED_LINES[t.id], t.id);
     }
     const EXPECTED_SHORT = {
-      "narendra-modi": "You gain 5 points; others lose 5.",
+      "narendra-modi": "You gain 5; rivals lose 5, cap 15.",
       "prabhas": "Only you can see the next player.",
       "orry": "Copy a random valid power right now.",
-      "dolly-chaiwala": "Pause the auction until you end it.",
+      "dolly-chaiwala": "90s pause; peek at the next 5 players.",
       "amitabh-bachchan": "Doubles the standing bid; you sit out this lot.",
-      "jay-shah": "Rivals pay you 1 point per bid next lot.",
+      "jay-shah": "Rivals pay +1 per bid for 2 lots.",
       "samay-raina": "Privately see the next 3 players.",
-      "elvish-yadav": "Nobody can bid against you this lot.",
+      "elvish-yadav": "Win this lot at the current bid + 3.",
       "ranveer-allahbadia": "A rival cannot bid this lot or the next.",
       "salman-khan": "Buy a recently sold rival at their price.",
-      "ravi-kishan": "Richer teams each pay you 5 points.",
+      "ravi-kishan": "Richer teams pay 5, 15-point cap.",
       "rakhi-sawant": "Rivals pay 3 points or skip the next lot.",
       "taylor-swift": "Swap a recently sold rival with one of yours.",
       "arnab-goswami": "The richest other team gives you 10 points.",
-      "kim-jong-un": "Wipe half a chosen team's squad at random.",
+      "kim-jong-un": "Wipe 2 random players from a rival.",
     };
     for (const t of CHARACTERS) {
       assert.equal(t.power.shortDesc, EXPECTED_SHORT[t.id], t.id);

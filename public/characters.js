@@ -22,9 +22,9 @@
       "power": {
         "id": "demonetisation",
         "name": "Demonetisation",
-        "description": "You gain 5 points. Every other live team loses 5 points. A team that reaches 0 is banned for match fixing.",
-        "shortDesc": "You gain 5 points; others lose 5.",
-        "funnyDesc": "Just like the 8pm note ban in 2016, you pocket 5 points and every other team loses 5 overnight. Mitron, bas 50 din dijiye.",
+        "description": "You gain 5 points. Every other live team loses 5 points, but the total taken from rivals is capped at 15 (split as evenly as possible, richest first). A team that reaches 0 is banned for match fixing.",
+        "shortDesc": "You gain 5; rivals lose 5, cap 15.",
+        "funnyDesc": "Just like the 8pm note ban in 2016, you pocket 5 points and every other team loses 5 overnight — capped at 15 points taken in total. Mitron, bas 50 din dijiye.",
         "uses": 1,
         "params": {}
       },
@@ -97,9 +97,9 @@
       "power": {
         "id": "chai_break",
         "name": "Chai Break",
-        "description": "Unlimited pause. Only you can end it with Chai khatam. While it lasts you can read every team's squad and remaining points.",
-        "shortDesc": "Pause the auction until you end it.",
-        "funnyDesc": "Bill Gates stopped for Dolly's chai, so the whole auction waits too, until Dolly says it's over.",
+        "description": "Pause the auction for up to 90 seconds. Only you can end it early with Chai khatam. While it lasts you can read every team's squad and remaining points, and you privately see the next 5 players in the queue (with ratings; a VFX-hidden player shows as ??? (VFX)).",
+        "shortDesc": "90s pause; peek at the next 5 players.",
+        "funnyDesc": "Bill Gates stopped for Dolly's chai, so the whole auction waits up to 90 seconds, or until Dolly says it's over. She also peeks at the next 5 in line.",
         "uses": 1,
         "params": {}
       },
@@ -148,9 +148,9 @@
       "power": {
         "id": "broadcast_rights",
         "name": "Broadcast Rights",
-        "description": "On the next lot, each bid by a rival costs them 1 extra point, paid to you.",
-        "shortDesc": "Rivals pay you 1 point per bid next lot.",
-        "funnyDesc": "BCCI money logic: rivals pay you 1 point for every bid they make next lot.",
+        "description": "On the next 2 lots, each bid by a rival costs them 1 extra point, paid to you.",
+        "shortDesc": "Rivals pay +1 per bid for 2 lots.",
+        "funnyDesc": "BCCI money logic: rivals pay you 1 point for every bid they make over the next 2 lots.",
         "uses": 1,
         "params": {}
       },
@@ -199,9 +199,9 @@
       "power": {
         "id": "mute_the_room",
         "name": "Elvish Bhai Ke Aage Koi Bol Sakta Hai Kya.. Elvish Bhaiiii",
-        "description": "Mute the room: nobody can bid against you on this lot. You win at the current bid plus 1. Exempt from Broadcast Rights fees.",
-        "shortDesc": "Nobody can bid against you this lot.",
-        "funnyDesc": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot.",
+        "description": "Mute the room: nobody can bid against you on this lot. You win at the current bid plus 3. Exempt from Broadcast Rights fees.",
+        "shortDesc": "Win this lot at the current bid + 3.",
+        "funnyDesc": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot, and you take it at the current bid plus 3.",
         "uses": 1,
         "params": {}
       },
@@ -275,9 +275,9 @@
       "power": {
         "id": "ghamand_tax",
         "name": "Ghamand Tax",
-        "description": "Every team with more points than you pays you 5 points.",
-        "shortDesc": "Richer teams each pay you 5 points.",
-        "funnyDesc": "Zindagi jhand ba, fir bhi ghamand ba. Every team richer than you pays 5 points for its attitude.",
+        "description": "Every team with more points than you pays you 5 points, starting with the richest, until 15 points have been collected.",
+        "shortDesc": "Richer teams pay 5, 15-point cap.",
+        "funnyDesc": "Zindagi jhand ba, fir bhi ghamand ba. Every team richer than you pays 5 points for its attitude, up to 15 points in total, richest first.",
         "uses": 1,
         "params": {}
       },
@@ -301,9 +301,9 @@
       "power": {
         "id": "rakhi_ka_swayamvar",
         "name": "Rakhi Ka Swayamvar",
-        "description": "Each rival may pay you 3 points or refuse. Refusers cannot bid on the next lot. On timeout they refuse.",
+        "description": "Each rival may pay you 3 points (or less in bigger games, so the total asked is at most 15) or refuse. Refusers cannot bid on the next lot. On timeout they refuse.",
         "shortDesc": "Rivals pay 3 points or skip the next lot.",
-        "funnyDesc": "Her swayamvar came with conditions. Rivals pay 3 points or sit out the next lot.",
+        "funnyDesc": "Her swayamvar came with conditions. Rivals pay 3 points (capped at 15 points in total) or sit out the next lot.",
         "uses": 1,
         "params": {}
       },
@@ -375,9 +375,9 @@
       "power": {
         "id": "big_red_button",
         "name": "Big Red Button",
-        "description": "Choose a team. Half of its squad (rounded down) is wiped at random and returns to the pool. That team is refunded a quarter of the points it has spent so far.",
-        "shortDesc": "Wipe half a chosen team's squad at random.",
-        "funnyDesc": "The button is always on his desk. Pick a team and half its squad disappears at random.",
+        "description": "Choose a rival team. Two of its players (or fewer if the squad is smaller) are wiped at random and leave the auction. That team is refunded half the wiped players' purchase prices (rounded).",
+        "shortDesc": "Wipe 2 random players from a rival.",
+        "funnyDesc": "The button is always on his desk. Pick a rival and two of its players disappear at random.",
         "uses": 1,
         "params": {}
       },

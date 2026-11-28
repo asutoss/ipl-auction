@@ -106,21 +106,21 @@ describe("power registry", () => {
 describe("power confirm copy", () => {
   test("every power has the approved funny confirm description", () => {
     const EXPECTED_FUNNY = {
-      "narendra-modi": "Just like the 8pm note ban in 2016, you pocket 5 points and every other team loses 5 overnight. Mitron, bas 50 din dijiye.",
+      "narendra-modi": "Just like the 8pm note ban in 2016, you pocket 5 points and every other team loses 5 overnight — capped at 15 points taken in total. Mitron, bas 50 din dijiye.",
       "prabhas": "Adipurush's VFX was so bad nobody could make anything out, so the next player is hidden from everyone but you.",
       "orry": "Nobody knows what Orry does, so he just copies someone else's power. Very on brand.",
-      "dolly-chaiwala": "Bill Gates stopped for Dolly's chai, so the whole auction waits too, until Dolly says it's over.",
+      "dolly-chaiwala": "Bill Gates stopped for Dolly's chai, so the whole auction waits up to 90 seconds, or until Dolly says it's over. She also peeks at the next 5 in line.",
       "amitabh-bachchan": "It's KBC time. Lock it in: the standing bid doubles, and you're out of the running.",
-      "jay-shah": "BCCI money logic: rivals pay you 1 point for every bid they make next lot.",
+      "jay-shah": "BCCI money logic: rivals pay you 1 point for every bid they make over the next 2 lots.",
       "samay-raina": "A chess streamer thinks 3 moves ahead, so you privately see the next 3 players. No guarantee you won't blunder anyway.",
-      "elvish-yadav": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot.",
+      "elvish-yadav": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot, and you take it at the current bid plus 3.",
       "ranveer-allahbadia": "One question about parents and you're off every show. Pick a rival and they're banned from bidding this lot and the next.",
       "salman-khan": "Bhai has a history of hunting things that belong to someone else. Grab a rival's recent buy at the price they paid.",
-      "ravi-kishan": "Zindagi jhand ba, fir bhi ghamand ba. Every team richer than you pays 5 points for its attitude.",
-      "rakhi-sawant": "Her swayamvar came with conditions. Rivals pay 3 points or sit out the next lot.",
+      "ravi-kishan": "Zindagi jhand ba, fir bhi ghamand ba. Every team richer than you pays 5 points for its attitude, up to 15 points in total, richest first.",
+      "rakhi-sawant": "Her swayamvar came with conditions. Rivals pay 3 points (capped at 15 points in total) or sit out the next lot.",
       "taylor-swift": "She swapped her ex for a football star. Swap one of your players for a rival's recent buy.",
       "arnab-goswami": "The nation wants to know! The richest other team hands you 10 points just to make the shouting stop.",
-      "kim-jong-un": "The button is always on his desk. Pick a team and half its squad disappears at random.",
+      "kim-jong-un": "The button is always on his desk. Pick a rival and two of its players disappear at random.",
     };
     assert.equal(CHARACTERS.length, 15);
     assert.equal(Object.keys(EXPECTED_FUNNY).length, 15);
@@ -142,9 +142,9 @@ describe("power confirm copy", () => {
     setChar(room, "B", IDS.dolly);
     start(room);
     const you = room.getState("A").you;
-    assert.equal(you.power.shortDesc, "You gain 5 points; others lose 5.");
+    assert.equal(you.power.shortDesc, "You gain 5; rivals lose 5, cap 15.");
     const dolly = room.getState("B").you;
-    assert.equal(dolly.power.shortDesc, "Pause the auction until you end it.");
+    assert.equal(dolly.power.shortDesc, "90s pause; peek at the next 5 players.");
     assert.ok(you.power.shortDesc.trim().split(/\s+/).length <= 10);
   });
 
@@ -225,6 +225,28 @@ describe("Modi — Demonetisation", () => {
     assert.equal(room.usePower("A").ok, true);
     assert.equal(c.purseLakhs, 0);
     assert.equal(Boolean(c.banned), false);
+  });
+
+  test("at 6 teams, rivals share a 15-point deduction and the user still gains 5", () => {
+    const room = roomWith(["A", "B", "C", "D", "E", "F"]);
+    setChar(room, "A", IDS.modi);
+    setChar(room, "B", IDS.ravi);
+    setChar(room, "C", IDS.arnab);
+    setChar(room, "D", IDS.prabhas);
+    setChar(room, "E", IDS.samay);
+    setChar(room, "F", IDS.taylor);
+    start(room);
+    const a0 = room.findByName("A").purseLakhs;
+    const purses = Object.fromEntries(room.franchises.map((f) => [f.name, f.purseLakhs]));
+    assert.equal(room.usePower("A").ok, true);
+    assert.equal(room.findByName("A").purseLakhs, a0 + 5);
+    let taken = 0;
+    for (const name of ["B", "C", "D", "E", "F"]) {
+      const lost = purses[name] - room.findByName(name).purseLakhs;
+      assert.equal(lost, 3, name);
+      taken += lost;
+    }
+    assert.equal(taken, 15);
   });
 });
 
@@ -334,6 +356,12 @@ describe("Dolly — Chai Break", () => {
     assert.ok("missingRoles" in dolly.powerWait.table[0]);
     assert.equal(other.powerWait.table, undefined);
     assert.equal(other.you.chaiTable, undefined);
+    assert.ok(dolly.powerWait.endsAt);
+    assert.ok(dolly.powerWait.endsAt - Date.now() > 80000);
+    assert.ok(Array.isArray(dolly.powerWait.preview));
+    assert.ok(dolly.powerWait.preview.length <= 5);
+    assert.ok(dolly.powerWait.preview.length >= 1);
+    assert.equal(other.powerWait.preview, undefined);
     const end = room.endChaiBreak("B");
     assert.equal(end.ok, false);
     assert.equal(room.endChaiBreak("A").ok, true);
@@ -366,6 +394,48 @@ describe("Dolly — Chai Break", () => {
     await new Promise((r) => setTimeout(r, 100));
     assert.ok(room.chaiBreak);
     assert.equal(room.paused, true);
+  });
+
+  test("privately peeks at the next 5 players and masks a VFX-reserved lot", () => {
+    const room = roomWith(["A", "B", "C"]);
+    setChar(room, "A", IDS.dolly);
+    setChar(room, "B", IDS.prabhas);
+    setChar(room, "C", IDS.ravi);
+    start(room);
+    assert.equal(room.usePower("B").ok, true);
+    assert.equal(room.usePower("A").ok, true);
+    const dolly = room.getState("A");
+    const other = room.getState("C");
+    assert.ok(dolly.powerWait.preview);
+    assert.equal(dolly.powerWait.preview.length, 5);
+    assert.equal(dolly.powerWait.preview[0].name, "??? (VFX)");
+    assert.equal(dolly.powerWait.preview[0].hidden, true);
+    assert.ok(dolly.powerWait.preview[1].name && dolly.powerWait.preview[1].name !== "??? (VFX)");
+    assert.ok(dolly.powerWait.preview[1].batting != null);
+    assert.equal(other.powerWait.preview, undefined);
+  });
+
+  test("auto-resumes when the 90s cap expires, and Dolly can still end early", async () => {
+    const room = roomWith(["A", "B"], { chaiBreakMs: 40 });
+    setChar(room, "A", IDS.dolly);
+    setChar(room, "B", IDS.ravi);
+    start(room);
+    assert.equal(room.usePower("A").ok, true);
+    assert.ok(room.chaiMaxTimer);
+    assert.ok(room.powerWait.endsAt - Date.now() <= 40);
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(room.chaiBreak, null);
+    assert.equal(room.paused, false);
+    assert.match(room.powerToast.message, /time's up|time’s up/i);
+
+    const room2 = roomWith(["A", "B"], { chaiBreakMs: 5000 });
+    setChar(room2, "A", IDS.dolly);
+    setChar(room2, "B", IDS.ravi);
+    start(room2);
+    assert.equal(room2.usePower("A").ok, true);
+    assert.equal(room2.endChaiBreak("A").ok, true);
+    assert.equal(room2.chaiBreak, null);
+    assert.equal(room2.chaiMaxTimer, null);
   });
 });
 
@@ -528,9 +598,58 @@ describe("Jay Shah — Broadcast Rights", () => {
     // Mute sells immediately, then the next lot is nominated (soldRevealMs is 0).
     const sold = room2.soldLog[room2.soldLog.length - 1];
     assert.equal(sold.buyerName, "C");
-    assert.equal(sold.priceLakhs, bid + 1);
+    assert.equal(sold.priceLakhs, bid + 3);
     assert.equal(room2.findByName("A").purseLakhs, jayPurse);
-    assert.equal(room2.findByName("C").purseLakhs, elvishPurse - (bid + 1));
+    assert.equal(room2.findByName("C").purseLakhs, elvishPurse - (bid + 3));
+  });
+
+  test("taxes rival bids on the next two lots, then expires, and survives a VFX next-lot slot", () => {
+    const room = roomWith(["A", "B", "C"], { soldRevealMs: 0 });
+    setChar(room, "A", IDS.jay);
+    setChar(room, "B", IDS.prabhas);
+    setChar(room, "C", IDS.ravi);
+    start(room);
+    assert.equal(room.usePower("A").ok, true);
+    // Prabhas can still reserve the next-lot VFX slot after Broadcast is used.
+    assert.equal(room.usePower("B").ok, true);
+    room.sellCurrent();
+    assert.equal(room.auction.broadcastKey, room.findByName("A").key);
+    assert.equal(room.broadcastLotsLeft(), 2);
+    assert.equal(room.getState("C").auction.broadcastActive, true);
+    assert.equal(room.getState("C").auction.broadcastLotsLeft, 2);
+    assert.equal(room.auction.vfxHidden, true);
+
+    const bidOn = (who) => {
+      const amount = room.auction.currentBidLakhs + 1;
+      if (room.auction.currentBidderKey === room.findByName(who).key) return false;
+      const before = room.findByName(who).purseLakhs;
+      const jayBefore = room.findByName("A").purseLakhs;
+      const res = room.bid(who, amount);
+      assert.equal(res.ok, true, res.error);
+      assert.equal(room.findByName(who).purseLakhs, before - 1);
+      assert.equal(room.findByName("A").purseLakhs, jayBefore + 1);
+      return true;
+    };
+    bidOn(room.auction.currentBidderKey === room.findByName("C").key ? "B" : "C");
+    room.sellCurrent();
+    // Second taxed lot: VFX gone, broadcast still on.
+    assert.ok(room.auction);
+    assert.equal(room.auction.broadcastKey, room.findByName("A").key);
+    assert.equal(room.broadcastLotsLeft(), 1);
+    assert.equal(Boolean(room.auction.vfxHidden), false);
+    assert.equal(room.getState("C").auction.broadcastLotsLeft, 1);
+    bidOn(room.auction.currentBidderKey === room.findByName("C").key ? "B" : "C");
+    room.sellCurrent();
+    assert.ok(room.auction);
+    assert.equal(room.auction.broadcastKey, null);
+    assert.equal(room.broadcastLotsLeft(), 0);
+    assert.equal(room.getState("C").auction.broadcastActive, false);
+    const bidder = room.auction.currentBidderKey === room.findByName("C").key ? "B" : "C";
+    const before = room.findByName(bidder).purseLakhs;
+    const jayBefore = room.findByName("A").purseLakhs;
+    assert.equal(room.bid(bidder, room.auction.currentBidLakhs + 1).ok, true);
+    assert.equal(room.findByName(bidder).purseLakhs, before);
+    assert.equal(room.findByName("A").purseLakhs, jayBefore);
   });
 });
 
@@ -554,7 +673,7 @@ describe("Samay — Chess Blundermaster", () => {
 });
 
 describe("Elvish — Mute the Room", () => {
-  test("wins at current bid + 1 and blocks a bid-blocked team from using it", () => {
+  test("wins at current bid + 3 and blocks a bid-blocked team from using it", () => {
     const room = roomWith(["A", "B", "C"]);
     setChar(room, "A", IDS.elvish);
     setChar(room, "B", IDS.ranveer);
@@ -571,8 +690,8 @@ describe("Elvish — Mute the Room", () => {
     assert.equal(room.usePower("A").ok, true);
     const sold = room.soldLog[room.soldLog.length - 1];
     assert.equal(sold.buyerName, "A");
-    assert.equal(sold.priceLakhs, price + 1);
-    assert.equal(room.findByName("A").purseLakhs, purse - (price + 1));
+    assert.equal(sold.priceLakhs, price + 3);
+    assert.equal(room.findByName("A").purseLakhs, purse - (price + 3));
   });
 
   test("canUse and apply reject a mute that would break the squad reserve", () => {
@@ -581,7 +700,7 @@ describe("Elvish — Mute the Room", () => {
     setChar(room, "B", IDS.ravi);
     start(room);
     const elvish = room.findByName("A");
-    const price = (Number(room.auction.currentBidLakhs) || 0) + 1;
+    const price = (Number(room.auction.currentBidLakhs) || 0) + 3;
     const agreed = room.auction.currentBidLakhs;
     elvish.purseLakhs = price; // enough to pay, not enough to leave 10 pts of reserve
     const hintState = room.getState("A");
@@ -715,6 +834,33 @@ describe("Ravi — Ghamand Tax", () => {
     assert.equal(room.findByName("B").purseLakhs, 75);
     assert.equal(room.findByName("C").purseLakhs, 50);
   });
+
+  test("at 7 teams, total collected is capped at 15 and taken from the richest first", () => {
+    const room = roomWith(["A", "B", "C", "D", "E", "F", "G"]);
+    setChar(room, "A", IDS.ravi);
+    setChar(room, "B", IDS.modi);
+    setChar(room, "C", IDS.arnab);
+    setChar(room, "D", IDS.prabhas);
+    setChar(room, "E", IDS.samay);
+    setChar(room, "F", IDS.taylor);
+    setChar(room, "G", IDS.salman);
+    start(room);
+    room.findByName("A").purseLakhs = 40;
+    room.findByName("B").purseLakhs = 100;
+    room.findByName("C").purseLakhs = 90;
+    room.findByName("D").purseLakhs = 80;
+    room.findByName("E").purseLakhs = 70;
+    room.findByName("F").purseLakhs = 60;
+    room.findByName("G").purseLakhs = 50;
+    assert.equal(room.usePower("A").ok, true);
+    assert.equal(room.findByName("A").purseLakhs, 55);
+    assert.equal(room.findByName("B").purseLakhs, 95);
+    assert.equal(room.findByName("C").purseLakhs, 85);
+    assert.equal(room.findByName("D").purseLakhs, 75);
+    assert.equal(room.findByName("E").purseLakhs, 70);
+    assert.equal(room.findByName("F").purseLakhs, 60);
+    assert.equal(room.findByName("G").purseLakhs, 50);
+  });
 });
 
 describe("Rakhi — Rakhi Ka Swayamvar", () => {
@@ -770,6 +916,27 @@ describe("Rakhi — Rakhi Ka Swayamvar", () => {
     assert.equal(Boolean(rival.banned), false);
     assert.notEqual(rival.eliminatedReason, "match_fixing");
   });
+
+  test("in a 7-team game the pay price drops to 2 so the total asked is at most 15", () => {
+    const room = roomWith(["A", "B", "C", "D", "E", "F", "G"]);
+    setChar(room, "A", IDS.rakhi);
+    setChar(room, "B", IDS.ravi);
+    setChar(room, "C", IDS.arnab);
+    setChar(room, "D", IDS.prabhas);
+    setChar(room, "E", IDS.samay);
+    setChar(room, "F", IDS.taylor);
+    setChar(room, "G", IDS.salman);
+    start(room);
+    const a0 = room.findByName("A").purseLakhs;
+    const b0 = room.findByName("B").purseLakhs;
+    assert.equal(room.usePower("A").ok, true);
+    assert.equal(room.powerWait.payAmount, 2);
+    assert.match(room.powerWait.prompt, /Pay 2 points/);
+    assert.equal(room.resolvePowerChoice("B", { choice: "pay" }).ok, true);
+    room.timeoutPowerWait();
+    assert.equal(room.findByName("A").purseLakhs, a0 + 2);
+    assert.equal(room.findByName("B").purseLakhs, b0 - 2);
+  });
 });
 
 describe("Taylor — Travis Kelce Trade", () => {
@@ -817,7 +984,7 @@ describe("Arnab — Kahan Hai Points?", () => {
 });
 
 describe("Kim — Big Red Button", () => {
-  test("wipes floor(half) of a squad, retires them from the auction, and refunds 1/4 of spent", () => {
+  test("wipes 2 random players, retires them from the auction, and refunds half their purchase prices", () => {
     const room = roomWith(["A", "B"]);
     setChar(room, "A", IDS.kim);
     setChar(room, "B", IDS.ravi);
@@ -836,22 +1003,44 @@ describe("Kim — Big Red Button", () => {
     assert.equal(room.usePower("A").ok, true);
     const res = room.pickPowerTarget("A", { targetKey: room.findByName("B").key });
     assert.equal(res.ok, true, res.error);
-    assert.equal(room.findByName("B").squad.length, 2);
-    assert.equal(room.findByName("B").purseLakhs, purse + 6);
+    assert.equal(room.findByName("B").squad.length, 1);
+    // rng.int always 0: shuffle of [p1,p2,p3] yields [p2,p3,p1], first 2 wiped (8+8), refund 8
+    assert.equal(room.findByName("B").purseLakhs, purse + 8);
     const wiped = [p1, p2, p3].filter((p) => !room.findByName("B").squad.some((s) => s.player.id === p.id));
-    assert.equal(wiped.length, 1);
-    assert.ok(!room.queue.some((p) => p.id === wiped[0].id));
-    assert.ok(room.isRetired(wiped[0].id));
-    assert.ok(!room.soldIds.has(wiped[0].id));
-    // A 1-player squad cannot be targeted
+    assert.equal(wiped.length, 2);
+    for (const p of wiped) {
+      assert.ok(!room.queue.some((q) => q.id === p.id));
+      assert.ok(room.isRetired(p.id));
+      assert.ok(!room.soldIds.has(p.id));
+    }
+    // A 1-player squad can be targeted and loses that player, refund half price (4/2=2)
     const room2 = roomWith(["A", "B"]);
     setChar(room2, "A", IDS.kim);
     setChar(room2, "B", IDS.ravi);
     start(room2);
-    givePlayer(room2, "B", firstOfRole("BOWL"), 4);
-    const no = room2.usePower("A");
-    assert.equal(no.ok, false);
-    assert.match(no.error, /at least two/i);
+    const only = firstOfRole("BOWL");
+    givePlayer(room2, "B", only, 4);
+    const purse2 = room2.findByName("B").purseLakhs;
+    assert.equal(room2.usePower("A").ok, true);
+    const wipedOne = room2.pickPowerTarget("A", { targetKey: room2.findByName("B").key });
+    assert.equal(wipedOne.ok, true, wipedOne.error);
+    assert.equal(room2.findByName("B").squad.length, 0);
+    assert.equal(room2.findByName("B").purseLakhs, purse2 + 2);
+    assert.ok(room2.isRetired(only.id));
+    // Cannot target your own team; picker excludes self
+    const room3 = roomWith(["A", "B"]);
+    setChar(room3, "A", IDS.kim);
+    setChar(room3, "B", IDS.ravi);
+    start(room3);
+    givePlayer(room3, "A", firstOfRole("BAT"), 6);
+    givePlayer(room3, "A", firstOfRole("WK"), 6);
+    givePlayer(room3, "B", firstOfRole("AR"), 6);
+    assert.equal(room3.usePower("A").ok, true);
+    const opts = room3.powerWait.options;
+    assert.ok(opts.every((o) => o.key !== room3.findByName("A").key));
+    const self = room3.pickPowerTarget("A", { targetKey: room3.findByName("A").key });
+    assert.equal(self.ok, false);
+    assert.match(self.error, /rival/i);
   });
 
 // This fragment is appended into powers.test.js then deleted.
@@ -883,14 +1072,14 @@ describe("Kim — Big Red Button", () => {
     assert.equal(room.usePower("A").ok, true);
     const res = room.pickPowerTarget("A", { targetKey: room.findByName("B").key });
     assert.equal(res.ok, true, res.error);
-    assert.equal(room.findByName("B").squad.length, 2);
+    assert.equal(room.findByName("B").squad.length, 1);
 
     const ended = events.find((e) => e.type === "powerWaitEnded");
     assert.ok(ended, "expected a powerWaitEnded delta");
     assert.ok(Array.isArray(ended.teams) && ended.teams.length === 3, "delta must carry every team's squad");
     const patchB = ended.teams.find((f) => f.name === "B");
-    assert.equal(patchB.squad.length, 2);
-    assert.ok(Array.isArray(ended.wipedPlayerIds) && ended.wipedPlayerIds.length >= 1);
+    assert.equal(patchB.squad.length, 1);
+    assert.ok(Array.isArray(ended.wipedPlayerIds) && ended.wipedPlayerIds.length >= 2);
 
     applyDelta(clientA, room.personalizeDelta(ended, "A"));
     applyDelta(clientB, room.personalizeDelta(ended, "B"));
@@ -902,20 +1091,22 @@ describe("Kim — Big Red Button", () => {
     };
     const serverIds = room.findByName("B").squad.map((s) => s.player.id);
     const wipedIds = [p1, p2, p3].map((p) => p.id).filter((id) => !serverIds.includes(id));
-    assert.equal(wipedIds.length, 1);
+    assert.equal(wipedIds.length, 2);
     for (const [label, st] of [["Kim", clientA], ["victim", clientB], ["spectator", clientC]]) {
       const ids = idsOf(st, "B");
       assert.deepEqual(ids, serverIds, `${label} client still shows a wiped player`);
-      assert.equal(ids.length, 2, `${label} squad length`);
-      assert.ok(!ids.includes(wipedIds[0]), `${label} still has ${wipedIds[0]}`);
+      assert.equal(ids.length, 1, `${label} squad length`);
+      for (const id of wipedIds) assert.ok(!ids.includes(id), `${label} still has ${id}`);
     }
     const rejoin = room.getState("B");
     assert.deepEqual(rejoin.you.squad.map((s) => s.player.id), serverIds);
-    assert.ok(!room.queue.some((p) => p.id === wipedIds[0]));
-    assert.ok(room.isRetired(wipedIds[0]));
+    for (const id of wipedIds) {
+      assert.ok(!room.queue.some((p) => p.id === id));
+      assert.ok(room.isRetired(id));
+    }
     const snap = clientB.auction && clientB.auction.lotSnapshot && clientB.auction.lotSnapshot.find((r) => r.name === "B");
     assert.ok(snap);
-    assert.equal(snap.squadSize, 2);
+    assert.equal(snap.squadSize, 1);
     const need = Object.values(clientB.you.remainingQuota || {}).reduce((s, v) => s + v, 0);
     assert.ok(need >= 1, "victim should need slots again");
     assert.equal(clientB.you.complete, false);
@@ -1022,6 +1213,7 @@ describe("disabled power reasons", () => {
       ["Your squad is already complete.", "Squad full"],
       ["The next lot's power slot is already taken.", "Wait for the next lot"],
       ["Powers can only be used during the auction.", "Only during auction"],
+      ["No rival has a player to wipe.", "No valid target"],
       ["No team has at least two players to wipe.", "No valid target"],
       ["There is no rival to tax.", "No valid target"],
       ["Hidden lot (VFX)", "Hidden lot (VFX)"],
@@ -1102,9 +1294,11 @@ describe("lot-effect HUD state", () => {
     assert.ok(lotStart, "expected the next lotStart after Broadcast Rights");
     assert.equal(lotStart.broadcastActive, true);
     assert.equal(lotStart.broadcastHostName, "A");
+    assert.equal(lotStart.broadcastLotsLeft, 2);
     const snap = room.getState("B");
     assert.equal(snap.auction.broadcastActive, true);
     assert.equal(snap.auction.broadcastHostName, "A");
+    assert.equal(snap.auction.broadcastLotsLeft, 2);
     const client = JSON.parse(JSON.stringify(snap));
     const from = events.length;
     ensureRivalLeads(room, "B");

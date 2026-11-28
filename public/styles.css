@@ -1848,6 +1848,13 @@ th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transfor
 .chai-table th { color: #f0d38a; font-weight: 600; }
 .chai-table tr.is-banned td { color: #f3b4b4; }
 
+.chai-peek { margin: 0 0 12px; }
+.chai-peek .hint { margin: 0 0 6px; }
+.chai-peek-list { margin: 0; padding-left: 18px; font-size: 13px; }
+.chai-peek-list li { margin: 3px 0; }
+.chai-peek-list li.is-vfx { color: #7fffd4; font-style: italic; }
+.wait-timer { font-variant-numeric: tabular-nums; }
+
 .quick-chat-bar { margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px; }
 .quick-chat-label { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa; }
 .quick-chat-row { display: flex; flex-wrap: wrap; gap: 6px; }
