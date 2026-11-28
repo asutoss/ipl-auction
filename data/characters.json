@@ -111,9 +111,9 @@
     "power": {
       "id": "lock_kiya_jaaye",
       "name": "Lock Kiya Jaaye",
-      "description": "The winner of this lot pays double. You sit out of bidding for this player.",
-      "shortDesc": "Winner pays double; you sit out this lot.",
-      "funnyDesc": "It's KBC time. Lock it in: whoever wins this player pays double, and you're out of the bidding.",
+      "description": "Double the standing bid and sit out of bidding for this player.",
+      "shortDesc": "Doubles the standing bid; you sit out this lot.",
+      "funnyDesc": "It's KBC time. Lock it in: the standing bid doubles, and you're out of the running.",
       "uses": 1,
       "params": {}
     },

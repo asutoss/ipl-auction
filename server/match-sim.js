@@ -64,6 +64,34 @@ function battingOrder(team) {
   return ranked;
 }
 
+/** Original squad slots in the same order the match sim bats, so results lists match the lineup. */
+function squadInBattingOrder(team) {
+  const squad = (team && team.squad) || [];
+  const byId = new Map();
+  for (const slot of squad) {
+    const id = slot && slot.player && slot.player.id;
+    if (id != null && !byId.has(id)) byId.set(id, slot);
+  }
+  const ordered = [];
+  const used = new Set();
+  for (const row of battingOrder(team)) {
+    const id = row && row.playerId;
+    const slot = byId.get(id);
+    if (slot && !used.has(id)) {
+      used.add(id);
+      ordered.push(slot);
+    }
+  }
+  for (const slot of squad) {
+    const id = slot && slot.player && slot.player.id;
+    if (id != null && !used.has(id)) {
+      used.add(id);
+      ordered.push(slot);
+    }
+  }
+  return ordered;
+}
+
 function scheduleOvers(attack, format) {
   const fmt = format;
   const overs = fmt.overs;
@@ -436,6 +464,7 @@ module.exports = {
   isLegal,
   pickBowlingAttack,
   battingOrder,
+  squadInBattingOrder,
   scheduleOvers,
   playInnings,
   cardsFromDeliveries,

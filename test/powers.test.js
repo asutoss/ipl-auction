@@ -110,7 +110,7 @@ describe("power confirm copy", () => {
       "prabhas": "Adipurush's VFX was so bad nobody could make anything out, so the next player is hidden from everyone but you.",
       "orry": "Nobody knows what Orry does, so he just copies someone else's power. Very on brand.",
       "dolly-chaiwala": "Bill Gates stopped for Dolly's chai, so the whole auction waits too, until Dolly says it's over.",
-      "amitabh-bachchan": "It's KBC time. Lock it in: whoever wins this player pays double, and you're out of the bidding.",
+      "amitabh-bachchan": "It's KBC time. Lock it in: the standing bid doubles, and you're out of the running.",
       "jay-shah": "BCCI money logic: rivals pay you 1 point for every bid they make next lot.",
       "samay-raina": "A chess streamer thinks 3 moves ahead, so you privately see the next 3 players. No guarantee you won't blunder anyway.",
       "elvish-yadav": "Elvish bhai ke aage koi bol sakta hai kya? Nobody can bid against you this lot.",
@@ -393,41 +393,45 @@ describe("Amitabh — Lock Kiya Jaaye", () => {
     assert.ok(!room.auction.lockFlip);
   });
 
-  test("a rival winner pays double, and Amitabh cannot bid afterwards", () => {
+  test("immediately doubles the standing bid, opts Amitabh out, and later raises start from the doubled amount", () => {
     const room = roomWith(["A", "B", "C"]);
     setChar(room, "A", IDS.amitabh);
     setChar(room, "B", IDS.ravi);
     setChar(room, "C", IDS.arnab);
     start(room);
-    const min = room.auction.currentBidLakhs + 1;
-    if (room.auction.currentBidderKey !== room.findByName("B").key) {
-      assert.equal(room.bid("B", min).ok, true);
-    }
+    leadAs(room, "B", 4);
     const agreed = room.auction.currentBidLakhs;
+    assert.equal(agreed, 4);
     const purse = room.findByName("B").purseLakhs;
     const spentBefore = Number(room.findByName("B").spentLakhs) || 0;
     assert.equal(room.usePower("A").ok, true);
-    assert.ok(room.auction.lockFlip);
+    assert.ok(!room.auction.lockFlip);
+    assert.equal(room.auction.currentBidLakhs, 8);
+    assert.equal(room.auction.currentBidderKey, room.findByName("B").key);
     assert.ok(room.auction.optedOut.has(room.findByName("A").key));
     const afterUse = room.bid("A", room.auction.currentBidLakhs + 1);
     assert.equal(afterUse.ok, false);
     assert.match(afterUse.error, /opted out|not in the running|blocked/i);
     const snap = room.getState("A");
     assert.equal(snap.auction.youCanBid, false);
-    // 2-team room: opting out may sell immediately.
+    assert.equal(snap.auction.currentBidLakhs, 8);
+    const raiseTo = snap.auction.minBidLakhs;
+    assert.ok(raiseTo > 8);
+    assert.equal(room.bid("C", raiseTo).ok, true, "a later bid must raise from the doubled standing bid");
+    assert.equal(room.auction.currentBidLakhs, raiseTo);
+    assert.equal(room.auction.currentBidderKey, room.findByName("C").key);
     if (room.auction) room.sellCurrent();
-    const after = room.findByName("B");
-    const got = after.squad[0];
+    const after = room.findByName("C");
+    const got = after.squad.find((s) => s.player);
     const sold = room.soldLog.find((e) => e.player && e.player.id === got.player.id);
-    const paid = (Number(after.spentLakhs) || 0) - spentBefore;
-    assert.equal(got.priceLakhs, agreed * 2);
-    assert.equal(paid, agreed * 2);
-    assert.equal(sold.priceLakhs, agreed * 2);
-    assert.equal(after.purseLakhs, purse - agreed * 2);
+    assert.equal(got.priceLakhs, raiseTo);
+    assert.equal(sold.priceLakhs, raiseTo);
     assert.equal(Boolean(after.banned), false);
+    assert.equal(room.findByName("B").purseLakhs, purse);
+    assert.equal(Number(room.findByName("B").spentLakhs) || 0, spentBefore);
   });
 
-  test("an unaffordable rival double falls back to the agreed bid, does not ban, and soldLog matches spent", () => {
+  test("an unaffordable doubled bid stays at the standing bid, does not ban, and soldLog matches spent", () => {
     const room = roomWith(["A", "B"], { soldRevealMs: 60_000 });
     setChar(room, "A", IDS.amitabh);
     setChar(room, "B", IDS.ravi);
@@ -448,7 +452,7 @@ describe("Amitabh — Lock Kiya Jaaye", () => {
     const paid = (Number(after.spentLakhs) || 0) - spentBefore;
     assert.equal(Boolean(after.banned), false);
     assert.notEqual(after.eliminatedReason, "match_fixing");
-    assert.equal(paid, 6, "fallback is the agreed bid, not the doubled 12");
+    assert.equal(paid, 6, "unaffordable double is capped; sale stays at the standing bid, not 12");
     assert.equal(sold.priceLakhs, paid);
     assert.equal(slot.priceLakhs, paid);
     assert.equal(after.purseLakhs, 0);
@@ -456,7 +460,7 @@ describe("Amitabh — Lock Kiya Jaaye", () => {
     assert.ok(slot.player);
   });
 
-  test("a rival double clamps to the squad-reserve ceiling when 2x would break it", () => {
+  test("a doubled bid clamps to the squad-reserve ceiling when 2x would break it", () => {
     const room = roomWith(["A", "B"], { soldRevealMs: 60_000 });
     setChar(room, "A", IDS.amitabh);
     setChar(room, "B", IDS.ravi);
@@ -1055,13 +1059,15 @@ describe("disabled power reasons", () => {
 
 
 describe("lot-effect HUD state", () => {
-  test("powerApplied aftermath and applyDelta expose lockFlip, including byName", () => {
+  test("powerApplied aftermath and applyDelta expose the doubled standing bid, with no lock banner", () => {
     const room = roomWith(["A", "B", "C"]);
     setChar(room, "A", IDS.amitabh);
     setChar(room, "B", IDS.ravi);
     setChar(room, "C", IDS.arnab);
     start(room);
     ensureRivalLeads(room, "A");
+    const before = room.auction.currentBidLakhs;
+    const leaderKey = room.auction.currentBidderKey;
     const client = JSON.parse(JSON.stringify(room.getState("B")));
     assert.equal(client.auction.lockFlip, null);
     const events = [];
@@ -1069,20 +1075,17 @@ describe("lot-effect HUD state", () => {
     assert.equal(room.usePower("A").ok, true, "Amitabh should be able to lock once a rival is leading");
     const applied = events.find((e) => e.type === "powerApplied");
     assert.ok(applied, "expected a powerApplied delta");
-    assert.ok(applied.lockFlip);
-    assert.equal(applied.lockFlip.byKey, room.findByName("A").key);
-    assert.equal(applied.lockFlip.byName, "A");
-    assert.equal(applied.lockFlip.result, undefined);
+    assert.equal(applied.currentBidLakhs, before * 2);
+    assert.ok(!applied.lockFlip);
     assert.equal(typeof applied.broadcastActive, "boolean");
+    assert.equal(room.auction.currentBidderKey, leaderKey);
     const packed = room.packPowerAftermath();
-    assert.deepEqual(packed.lockFlip, applied.lockFlip);
+    assert.equal(packed.currentBidLakhs, before * 2);
     applyDelta(client, room.personalizeDelta(applied, "B"));
-    assert.ok(client.auction.lockFlip);
-    assert.equal(client.auction.lockFlip.byKey, room.findByName("A").key);
-    assert.equal(client.auction.lockFlip.byName, "A");
+    assert.equal(client.auction.currentBidLakhs, before * 2);
+    assert.ok(!client.auction.lockFlip);
     const lines = lotEffectLines(client.auction);
-    assert.ok(lines.some((l) => l.kind === "lock-double"));
-    assert.match(lines.find((l) => l.kind === "lock-double").text, /Winner pays double/);
+    assert.equal(lines.some((l) => l.kind === "lock-double"), false);
   });
 
   test("lotStart and getState carry broadcast fee plus a later lock double", () => {
@@ -1105,22 +1108,22 @@ describe("lot-effect HUD state", () => {
     const client = JSON.parse(JSON.stringify(snap));
     const from = events.length;
     ensureRivalLeads(room, "B");
+    const leadBid = room.auction.currentBidLakhs;
     assert.equal(room.usePower("B").ok, true, "Amitabh should lock after a rival leads");
     const applied = events.slice(from).find((e) => e.type === "powerApplied");
-    assert.ok(applied.lockFlip);
-    assert.equal(applied.lockFlip.byName, "B");
-    assert.equal(applied.lockFlip.result, undefined);
+    assert.equal(applied.currentBidLakhs, leadBid * 2);
+    assert.ok(!applied.lockFlip);
     assert.equal(applied.broadcastActive, true);
     assert.equal(applied.broadcastHostName, "A");
     applyDelta(client, room.personalizeDelta(applied, "B"));
     assert.equal(client.auction.broadcastActive, true);
     assert.equal(client.auction.broadcastHostName, "A");
-    assert.equal(client.auction.lockFlip.byName, "B");
+    assert.equal(client.auction.currentBidLakhs, leadBid * 2);
+    assert.ok(!client.auction.lockFlip);
     const lines = lotEffectLines(client.auction);
-    assert.ok(lines.some((l) => l.kind === "lock-double"));
+    assert.equal(lines.some((l) => l.kind === "lock-double"), false);
     assert.ok(lines.some((l) => l.kind === "broadcast"));
     assert.match(lines.find((l) => l.kind === "broadcast").text, /\+1\/bid to A/);
-    assert.match(lines.find((l) => l.kind === "lock-double").text, /Winner pays double/);
   });
 });
 

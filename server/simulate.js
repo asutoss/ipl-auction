@@ -390,6 +390,78 @@ function finalizePlayerStats(book, teams) {
   return out;
 }
 
+
+/**
+ * Resolve a completed match (after innings, boosters, and rain).
+ * Equal scores are a tie decided by a server-side coin toss so every
+ * client agrees on the winner. Never emits "won by 0 runs" or "won by 0 wickets".
+ */
+function decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng }) {
+  if (noResult) {
+    return {
+      noResult: true,
+      winner: null,
+      loser: null,
+      chased: false,
+      resultText: "No result — rain stopped play",
+      coinToss: false,
+    };
+  }
+  const inn1Score = Number(inn1 && inn1.score) || 0;
+  const inn2Score = Number(inn2 && inn2.score) || 0;
+  if (inn1Score === inn2Score) {
+    const pick = typeof rng === "function" ? rng() : Math.random();
+    const winner = pick < 0.5 ? first : second;
+    const loser = winner === first ? second : first;
+    return {
+      noResult: false,
+      winner,
+      loser,
+      chased: false,
+      resultText: `${winner.name} won on a coin toss`,
+      coinToss: true,
+    };
+  }
+  const chased = Boolean(inn2 && (inn2.chased || inn2Score >= inn1Score + 1));
+  if (chased) {
+    const maxWkts = (format && format.maxWickets) || 10;
+    const wkts = maxWkts - (Number(inn2 && inn2.wickets) || 0);
+    const resultText = wkts > 0
+      ? `${second.name} won by ${wkts} wicket${wkts === 1 ? "" : "s"}`
+      : `${second.name} won off the last wicket`;
+    return {
+      noResult: false,
+      winner: second,
+      loser: first,
+      chased: true,
+      resultText,
+      coinToss: false,
+    };
+  }
+  const runs = inn1Score - inn2Score;
+  if (runs > 0) {
+    return {
+      noResult: false,
+      winner: first,
+      loser: second,
+      chased: false,
+      resultText: `${first.name} won by ${runs} run${runs === 1 ? "" : "s"}`,
+      coinToss: false,
+    };
+  }
+  const pick = typeof rng === "function" ? rng() : Math.random();
+  const winner = pick < 0.5 ? first : second;
+  const loser = winner === first ? second : first;
+  return {
+    noResult: false,
+    winner,
+    loser,
+    chased: false,
+    resultText: `${winner.name} won on a coin toss`,
+    coinToss: true,
+  };
+}
+
 function playMatch(teamA, teamB, rng, label, ctx = {}) {
   const victims = ctx.busVictims || {};
   const aNerf = Boolean(victims[teamA.name]);
@@ -510,16 +582,13 @@ function playMatch(teamA, teamB, rng, label, ctx = {}) {
   const firstCard = card(first, inn1, true);
   const secondCard = card(second, inn2, false);
 
-  let resultText;
-  if (noResult) {
-    resultText = "No result — rain stopped play";
-  } else if (chased) {
-    const wkts = format.maxWickets - inn2.wickets;
-    resultText = `${second.name} won by ${wkts} wicket${wkts === 1 ? "" : "s"}`;
-  } else {
-    const runs = inn1.score - inn2.score;
-    resultText = `${first.name} won by ${runs} run${runs === 1 ? "" : "s"}`;
-  }
+  const outcome = decideMatchOutcome({ first, second, inn1, inn2, format, noResult, rng });
+  noResult = Boolean(outcome.noResult);
+  winner = outcome.winner;
+  loser = outcome.loser;
+  chased = Boolean(outcome.chased);
+  const resultText = outcome.resultText;
+  const coinToss = Boolean(outcome.coinToss);
 
   const match = {
     id: provisionalId,
@@ -539,6 +608,7 @@ function playMatch(teamA, teamB, rng, label, ctx = {}) {
     resultText,
     noResult,
     chased: noResult ? false : chased,
+    coinToss: noResult ? false : coinToss,
     formPctA: teamA.formPct != null ? teamA.formPct : null,
     formPctB: teamB.formPct != null ? teamB.formPct : null,
   };
@@ -906,6 +976,7 @@ module.exports = {
   mulberry32,
   teamStrength,
   playMatch,
+  decideMatchOutcome,
   simulateTournament,
   pickCaptainIfMissing,
   overallForAwards: awards,

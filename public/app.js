@@ -2827,6 +2827,42 @@ function finalScoreboardHtml(snap, fin) {
     ${rates.length ? `<p class="final-rates">${rates.map((x) => esc(x)).join(" · ")}</p>` : ""}`;
 }
 
+function prefersReducedMotion() {
+  try {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (err) {
+    return false;
+  }
+}
+
+function coinTossMarkup(snap, { settled } = {}) {
+  const reduced = prefersReducedMotion();
+  const showResult = Boolean(settled || reduced);
+  const result = (snap && (snap.resultText || (showResult && snap.coinTossWinner && `${snap.coinTossWinner} won on a coin toss`))) || "";
+  const copy = showResult && result
+    ? `<p class="final-result-line">${esc(result)}</p>`
+    : `<p class="final-phase-copy">The match is tied. A coin toss will decide the winner…</p>`;
+  return `<div class="coin-toss ${settled ? "is-settled" : "is-flipping"}${reduced ? " is-reduced" : ""}" role="status" aria-live="polite">
+    <div class="coin-toss-stage" aria-hidden="true">
+      <div class="coin">
+        <div class="coin-face is-heads">
+          <svg viewBox="0 0 88 88" width="88" height="88" focusable="false">
+            <circle cx="44" cy="44" r="40" fill="none" stroke="rgba(74,40,8,.4)" stroke-width="3"/>
+            <text x="44" y="53" text-anchor="middle" font-size="22" font-weight="700" fill="#4A2808" font-family="Georgia, serif">IPL</text>
+          </svg>
+        </div>
+        <div class="coin-face is-tails">
+          <svg viewBox="0 0 88 88" width="88" height="88" focusable="false">
+            <circle cx="44" cy="44" r="40" fill="none" stroke="rgba(74,40,8,.4)" stroke-width="3"/>
+            <text x="44" y="54" text-anchor="middle" font-size="26" fill="#4A2808">🏏</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    ${copy}
+  </div>`;
+}
+
 function finalLiveBodyHtml() {
   const r = resultsRevealInfo() || {};
   const fin = r.final;
@@ -2844,16 +2880,20 @@ function finalLiveBodyHtml() {
     }
   }
   const phase = snap.phase;
-  const kicker = phase === "toss" ? "Toss" : phase === "break" ? "Innings break" : phase === "over" ? "Final result" : (snap.inningsIndex === 0 ? "1st innings" : "2nd innings");
+  const kicker = phase === "toss" ? "Toss" : phase === "break" ? "Innings break" : phase === "coinToss" ? "Coin toss" : phase === "over" ? "Final result" : (snap.inningsIndex === 0 ? "1st innings" : "2nd innings");
   let headline = "";
   if (phase === "toss") {
     headline = `<p class="final-phase-copy">${esc(snap.toss || "The toss is in the air…")}</p>`;
   } else if (phase === "break") {
     headline = `${finalScoreboardHtml(snap, fin)}
       <p class="lede">${esc(snap.bowlingTeam || fin.secondName || "")} to chase ${esc(String(fin.target != null ? fin.target : ((snap.firstInnings && snap.firstInnings.score) || 0) + 1))}</p>`;
-  } else if (phase === "over") {
+  } else if (phase === "coinToss") {
     headline = `${finalScoreboardHtml(snap, fin)}
-      <p class="final-result-line">${esc(snap.resultText || fin.resultText || "")}</p>`;
+      ${coinTossMarkup(snap, { settled: false })}`;
+  } else if (phase === "over") {
+    const resultLine = `<p class="final-result-line">${esc(snap.resultText || fin.resultText || "")}</p>`;
+    headline = `${finalScoreboardHtml(snap, fin)}
+      ${snap.coinToss ? coinTossMarkup(snap, { settled: true }) : resultLine}`;
   } else {
     headline = `${finalScoreboardHtml(snap, fin)}
       <div class="final-now-players">

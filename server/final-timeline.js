@@ -16,6 +16,9 @@ function clamp(n, lo, hi) {
   return Math.max(lo, Math.min(hi, n));
 }
 
+/** Reserved wall-clock time for the post-match coin toss when the final is tied. */
+const COIN_TOSS_MS = 4000;
+
 function findFinalMatch(tournament) {
   if (!tournament) return null;
   const matches = (tournament.playoffs && tournament.playoffs.matches) || [];
@@ -423,11 +426,13 @@ function buildFinalTimeline(match) {
     resultText: match.resultText,
     chased: Boolean(match.chased),
     noResult: Boolean(match.noResult),
+    coinToss: Boolean(match.coinToss),
+    coinTossWinner: match.coinToss ? match.winnerName : null,
     target: match.firstInnings ? match.firstInnings.score + 1 : null,
     innings: [inn1, inn2],
     potm: playerOfTheMatch(match),
-    // One unit for the toss, one for the innings break, one per ball.
-    units: 1 + inn1.deliveries.length + 1 + inn2.deliveries.length,
+    // One unit for the toss, one for the innings break, one per ball, plus one for a tie toss.
+    units: 1 + inn1.deliveries.length + 1 + inn2.deliveries.length + (match.coinToss ? 1 : 0),
   };
 }
 
@@ -503,12 +508,17 @@ function snapshotAtUnit(timeline, unit) {
   const inn1End = tossEnd + inn1.deliveries.length;
   const breakEnd = inn1End + 1;
   const inn2End = breakEnd + inn2.deliveries.length;
+  const coinEnd = inn2End + (timeline.coinToss ? 1 : 0);
 
   let phase = "toss";
   let innIdx = 0;
   let ballIdx = -1;
-  if (u >= inn2End) {
+  if (u >= coinEnd) {
     phase = "over";
+    innIdx = 1;
+    ballIdx = inn2.deliveries.length - 1;
+  } else if (timeline.coinToss && u >= inn2End) {
+    phase = "coinToss";
     innIdx = 1;
     ballIdx = inn2.deliveries.length - 1;
   } else if (u >= breakEnd) {
@@ -652,6 +662,8 @@ function snapshotAtUnit(timeline, unit) {
       : null,
     resultText: phase === "over" ? timeline.resultText : null,
     winnerName: phase === "over" ? timeline.winnerName : null,
+    coinToss: Boolean(timeline.coinToss),
+    coinTossWinner: timeline.coinTossWinner || (timeline.coinToss ? timeline.winnerName : null),
     potm: timeline.potm,
   };
 }
@@ -662,7 +674,16 @@ function snapshotAtElapsed(timeline, elapsedMs, durationMs) {
   const units = Math.max(1, Number(timeline.units) || 1);
   if (dur <= 0) return snapshotAtUnit(timeline, units);
   const elapsed = clamp(Number(elapsedMs) || 0, 0, dur);
-  const unit = elapsed >= dur ? units : Math.floor((elapsed / dur) * units);
+  const tossMs = timeline.coinToss ? Math.min(COIN_TOSS_MS, Math.max(0, dur - 1)) : 0;
+  if (tossMs && elapsed < dur) {
+    const playDur = Math.max(1, dur - tossMs);
+    const playUnits = Math.max(1, units - 1);
+    if (elapsed >= playDur) return snapshotAtUnit(timeline, playUnits);
+    const unit = Math.floor((elapsed / playDur) * playUnits);
+    return snapshotAtUnit(timeline, Math.min(unit, playUnits - 1));
+  }
+  if (elapsed >= dur) return snapshotAtUnit(timeline, units);
+  const unit = Math.floor((elapsed / dur) * units);
   return snapshotAtUnit(timeline, unit);
 }
 
@@ -671,6 +692,7 @@ module.exports = {
   buildFinalTimeline,
   snapshotAtUnit,
   snapshotAtElapsed,
+  COIN_TOSS_MS,
   playerOfTheMatch,
   formatOvers,
   distributeRuns,

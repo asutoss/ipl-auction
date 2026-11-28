@@ -15,8 +15,9 @@ const {
   getMode,
 } = require("../server/rules");
 const { GameRoom } = require("../server/game");
-const { simulateTournament, teamStrength, squadStrengthScore, squadStrengthBreakdown, STRENGTH_WEIGHTS, PILLAR_RAW_CAP, SCORE_SCALE, matchStrength, formMultiplier, FORM_EFFECT } = require("../server/simulate");
-const { findFinalMatch, buildFinalTimeline, snapshotAtElapsed } = require("../server/final-timeline");
+const { simulateTournament, decideMatchOutcome, teamStrength, squadStrengthScore, squadStrengthBreakdown, STRENGTH_WEIGHTS, PILLAR_RAW_CAP, SCORE_SCALE, matchStrength, formMultiplier, FORM_EFFECT } = require("../server/simulate");
+const { findFinalMatch, buildFinalTimeline, snapshotAtElapsed, snapshotAtUnit, COIN_TOSS_MS } = require("../server/final-timeline");
+const { battingOrder, squadInBattingOrder } = require("../server/match-sim");
 
 const { meta, players } = loadPlayers();
 
@@ -1691,7 +1692,7 @@ describe("team names and character catalog", () => {
       "prabhas": "Only you can see the next player.",
       "orry": "Copy a random valid power right now.",
       "dolly-chaiwala": "Pause the auction until you end it.",
-      "amitabh-bachchan": "Winner pays double; you sit out this lot.",
+      "amitabh-bachchan": "Doubles the standing bid; you sit out this lot.",
       "jay-shah": "Rivals pay you 1 point per bid next lot.",
       "samay-raina": "Privately see the next 3 players.",
       "elvish-yadav": "Nobody can bid against you this lot.",
@@ -3964,6 +3965,11 @@ describe("ball-by-ball match consistency", () => {
     } else {
       assert.ok(match.secondInnings.score < match.firstInnings.score + 1, `${label} defend score`);
     }
+    assert.doesNotMatch(String(match.resultText || ""), /won by 0\b/i, `${label} result text`);
+    if (!match.noResult && match.firstInnings.score === match.secondInnings.score) {
+      assert.equal(match.coinToss, true, `${label} tie should be a coin toss`);
+      assert.match(String(match.resultText || ""), /won on a coin toss/, `${label} toss wording`);
+    }
   }
 
   test("match format is keyed on squad size, not the mode label", () => {
@@ -4084,5 +4090,111 @@ describe("share results card", () => {
     assert.deepEqual(listed.map((p) => p.name), ["Priya", "Rohan", "Neha"]);
     assert.deepEqual(listed.map((p) => p.position), [2, 3, 4]);
     assert.equal(listed.some((p) => p.position === 1), false);
+  });
+});
+
+
+describe("results squads follow batting order", () => {
+  test("packTeamReports lists each squad in the sim batting order, not purchase order", () => {
+    const room = roomWith(["Ashutosh", "Priya"], {}, { mode: "bullet" });
+    const bat = players.filter((p) => p.role === "BAT").sort((a, b) => b.batting - a.batting)[0];
+    const wk = players.filter((p) => p.role === "WK").sort((a, b) => b.batting - a.batting)[0];
+    const bowl = players.filter((p) => p.role === "BOWL").sort((a, b) => a.batting - b.batting)[0];
+    assert.ok(bat && wk && bowl);
+    const ash = room.findByName("Ashutosh");
+    const add = (team, player, price) => {
+      const r = addToSquad(team, player, price, room.mode);
+      assert.equal(r.ok, true, r.error);
+    };
+    add(ash, bowl, 2);
+    add(ash, wk, 4);
+    add(ash, bat, 8);
+    ash.captainId = bowl.id;
+    const expected = battingOrder(ash).map((r) => r.playerId);
+    assert.deepEqual(squadInBattingOrder(ash).map((s) => s.player.id), expected);
+    assert.notEqual(ash.squad[0].player.id, expected[0], "purchase order should differ from the lineup");
+    room.tournament = {
+      table: [{ name: "Ashutosh", played: 0, won: 0, lost: 0, nr: 0, points: 0, nrr: 0 }],
+      positions: [{ name: "Ashutosh", title: "Champion" }],
+      playoffs: {},
+      moments: [],
+      playerStats: {},
+    };
+    const packed = room.packTeamReports().find((row) => row.name === "Ashutosh");
+    assert.deepEqual(packed.squad.map((s) => s.player.id), expected);
+    assert.equal(room.findByName("Ashutosh").squad[0].player.id, bowl.id, "live auction squad stays in purchase order");
+  });
+});
+
+describe("tied matches are settled by a coin toss", () => {
+  const side = (name) => ({ name, franchise: { color: "#000" } });
+  const inn = (score, wickets = 5) => ({ score, wickets, chased: false });
+
+  test("equal scores pick a server-side toss winner and never say won by 0", () => {
+    const first = side("Ashutosh");
+    const second = side("Priya");
+    const a = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.2 });
+    const b = decideMatchOutcome({ first, second, inn1: inn(140), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0.8 });
+    assert.equal(a.coinToss, true);
+    assert.equal(a.winner.name, "Ashutosh");
+    assert.equal(a.resultText, "Ashutosh won on a coin toss");
+    assert.equal(b.winner.name, "Priya");
+    assert.equal(b.resultText, "Priya won on a coin toss");
+    for (const o of [a, b]) {
+      assert.doesNotMatch(o.resultText, /won by 0/);
+    }
+  });
+
+  test("a last-wicket chase does not say won by 0 wickets", () => {
+    const o = decideMatchOutcome({
+      first: side("Ashutosh"),
+      second: side("Priya"),
+      inn1: inn(140),
+      inn2: { score: 141, wickets: 10, chased: true },
+      format: { maxWickets: 10 },
+      noResult: false,
+      rng: () => 0.5,
+    });
+    assert.equal(o.winner.name, "Priya");
+    assert.equal(o.coinToss, false);
+    assert.equal(o.resultText, "Priya won off the last wicket");
+    assert.doesNotMatch(o.resultText, /won by 0/);
+  });
+
+  test("a runs win and a wicket win keep their usual wording when the margin is not zero", () => {
+    const runs = decideMatchOutcome({ first: side("Ashutosh"), second: side("Priya"), inn1: inn(160), inn2: inn(140), format: { maxWickets: 10 }, noResult: false, rng: () => 0 });
+    assert.equal(runs.resultText, "Ashutosh won by 20 runs");
+    const wk = decideMatchOutcome({ first: side("Ashutosh"), second: side("Priya"), inn1: inn(140), inn2: { score: 141, wickets: 6, chased: true }, format: { maxWickets: 10 }, noResult: false, rng: () => 0 });
+    assert.equal(wk.resultText, "Priya won by 4 wickets");
+  });
+
+  test("the final timeline shows a coin-toss phase, then the toss winner, never a by-0 result", () => {
+    const match = {
+      id: "Final-Ashutosh-Priya",
+      label: "Final",
+      teamA: "Ashutosh",
+      teamB: "Priya",
+      firstInnings: { name: "Ashutosh", score: 40, wickets: 3, balls: 12 },
+      secondInnings: { name: "Priya", score: 40, wickets: 4, balls: 12 },
+      winnerName: "Priya",
+      loserName: "Ashutosh",
+      resultText: "Priya won on a coin toss",
+      coinToss: true,
+      chased: false,
+      toss: "Ashutosh elected to bat",
+    };
+    const tl = buildFinalTimeline(match);
+    assert.equal(tl.coinToss, true);
+    assert.equal(tl.resultText, "Priya won on a coin toss");
+    const mid = snapshotAtElapsed(tl, 8000, 10000);
+    assert.equal(mid.phase, "coinToss");
+    assert.equal(mid.resultText, null);
+    const done = snapshotAtElapsed(tl, 10000, 10000);
+    assert.equal(done.phase, "over");
+    assert.equal(done.resultText, "Priya won on a coin toss");
+    assert.doesNotMatch(done.resultText, /won by 0/);
+    const instant = snapshotAtElapsed(tl, 0, 0);
+    assert.equal(instant.phase, "over");
+    assert.equal(instant.resultText, "Priya won on a coin toss");
   });
 });

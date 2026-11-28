@@ -4,7 +4,7 @@
  * module supplies canUse() / apply() so each character has a distinct effect.
  */
 
-const { remainingQuota, isSquadComplete, canAddToSquad, addToSquad, nextBidAmount, canBidFor } = require("./rules");
+const { remainingQuota, isSquadComplete, canAddToSquad, addToSquad, nextBidAmount, canBidFor, neededAfterPurchase, ROLES, BASE_PRICE_POINTS } = require("./rules");
 const { CHARACTERS } = require("../public/characters");
 
 const POWER_REVEAL_MS = 5000;
@@ -220,6 +220,40 @@ function definePower(spec) {
   return spec;
 }
 
+
+/** Max this leader can legally pay for the nominee while keeping the 1-pt-per-remaining-slot reserve. May be below the current bid. */
+function lockBidCeiling(room, leader) {
+  if (!room || !leader || !room.auction || !room.auction.nominee) return 0;
+  const purse = Math.max(0, Number(leader.purseLakhs) || 0);
+  const after = neededAfterPurchase(leader.squad || [], room.auction.nominee, room.mode);
+  const reserve = after
+    ? ROLES.reduce((sum, role) => sum + (after.needed[role] || 0), 0) * BASE_PRICE_POINTS
+    : 0;
+  return purse - reserve;
+}
+
+/** Immediately double the standing bid, capped at the leader's legal reserve ceiling. Never lowers the bid. Never bans. */
+function doubleStandingBid(room) {
+  const current = Number(room.auction.currentBidLakhs) || 0;
+  const doubled = current * 2;
+  const leaderKey = room.auction.currentBidderKey || room.auction.defaultBidderKey;
+  const leader = leaderKey && typeof room.findByKey === "function" ? room.findByKey(leaderKey) : null;
+  let next = doubled;
+  if (leader) {
+    const ceiling = lockBidCeiling(room, leader);
+    if (ceiling >= current) next = Math.min(doubled, ceiling);
+    else {
+      // Leader already stands at a bid they cannot legally raise (or even hold
+      // with reserve). Leave the bid, and do not ban them if this lot then sells.
+      next = current;
+      room.auction.lockSkipBrokeBan = true;
+    }
+  }
+  if (next < 0) next = 0;
+  room.auction.currentBidLakhs = next;
+  return next;
+}
+
 definePower({
   id: "demonetisation",
   name: "Demonetisation",
@@ -326,7 +360,7 @@ definePower({
 definePower({
   id: "lock_kiya_jaaye",
   name: "Lock Kiya Jaaye",
-  description: "The winner of this lot pays double. You sit out of bidding for this player.",
+  description: "Double the standing bid and sit out of bidding for this player.",
   canUse(room, team) {
     if (!room.auction || !room.auction.nominee) {
       return { ok: false, error: "No player is on the block." };
@@ -345,14 +379,14 @@ definePower({
     if (leader === team.key) {
       return { ok: false, error: "You cannot lock this lot while you have the leading bid." };
     }
-    room.auction.lockFlip = { byKey: team.key, byName: team.name };
+    doubleStandingBid(room);
     if (room.auction.optedOut) room.auction.optedOut.add(team.key);
     const sellNow = typeof room.lotWouldResolveNow === "function" && room.lotWouldResolveNow();
     return {
       ok: true,
       effect: "lock_kiya_jaaye",
       sellNow,
-      message: `${displayName(team)} used Lock Kiya Jaaye — the winner pays double, and ${team.name} is out of this lot`,
+      message: `${displayName(team)} used Lock Kiya Jaaye — the bid is doubled, and ${team.name} is out of this lot`,
     };
   },
 });

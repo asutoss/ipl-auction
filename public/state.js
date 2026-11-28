@@ -665,10 +665,6 @@
 
   function lotEffectLines(auction) {
     const lines = [];
-    const flip = auction && auction.lockFlip;
-    if (flip) {
-      lines.push({ kind: "lock-double", text: "Winner pays double" });
-    }
     if (auction && auction.broadcastActive) {
       const host = auction.broadcastHostName;
       lines.push({
@@ -684,6 +680,15 @@
     if (Object.prototype.hasOwnProperty.call(evt, "lockFlip")) state.auction.lockFlip = evt.lockFlip || null;
     if (Object.prototype.hasOwnProperty.call(evt, "broadcastActive")) state.auction.broadcastActive = Boolean(evt.broadcastActive);
     if (Object.prototype.hasOwnProperty.call(evt, "broadcastHostName")) state.auction.broadcastHostName = evt.broadcastHostName || null;
+    if (evt.currentBidLakhs != null) state.auction.currentBidLakhs = evt.currentBidLakhs;
+    if (Object.prototype.hasOwnProperty.call(evt, "currentBidderName")) state.auction.currentBidderName = evt.currentBidderName || null;
+    if (Object.prototype.hasOwnProperty.call(evt, "currentBidderShort")) state.auction.currentBidderShort = evt.currentBidderShort || null;
+    if (Object.prototype.hasOwnProperty.call(evt, "currentBidderColor")) state.auction.currentBidderColor = evt.currentBidderColor || null;
+    if (evt.hasBidder != null) state.auction.hasBidder = Boolean(evt.hasBidder);
+    if (evt.minBidLakhs != null) state.auction.minBidLakhs = evt.minBidLakhs;
+    if (evt.incrementLakhs != null) state.auction.incrementLakhs = evt.incrementLakhs;
+    if (evt.stillIn) state.auction.stillIn = evt.stillIn;
+    if (evt.isDefaultBidLeading != null) state.auction.isDefaultBidLeading = Boolean(evt.isDefaultBidLeading);
   }
 
   return { applyDelta, decorateAuctionYou, recomputeTeam, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, lotEffectLines, applyLotEffects, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };

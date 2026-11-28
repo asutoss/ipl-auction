@@ -12,6 +12,7 @@ const REJOIN_GRACE_MS = Number(process.env.REJOIN_GRACE_MS) || 2 * 60 * 1000;
 const { overallRating, derivedFielding, officialHeadshotUrl } = require("./players");
 const { simulateTournament, pickCaptainIfMissing, rollTeamForm, squadStrengthBreakdown } = require("./simulate");
 const { findFinalMatch, buildFinalTimeline } = require("./final-timeline");
+const { squadInBattingOrder } = require("./match-sim");
 const { captainBonusFields, packCaptainBonus } = require("./captaincy");
 const { shortenPowerReason } = require("../public/power-reasons");
 const {
@@ -35,7 +36,6 @@ const {
   isLegalRaise,
   canBidFor,
   availablePlayers,
-  neededAfterPurchase,
   BID_STEPS,
   BASE_PRICE_POINTS,
   MIN_START_BID,
@@ -112,37 +112,6 @@ function defaultTimers() {
     resultsRevealStepMs: envMs("RESULTS_REVEAL_STEP_MS", 2800),
     finalMatchMs: envMs("FINAL_MATCH_MS", 45000),
   };
-}
-
-/**
- * Price after Lock Kiya Jaaye. The winner is charged double when that
- * fits purse and the 1-pt-per-remaining-slot reserve; otherwise the
- * price clamps to the reserve ceiling, or falls back to min(agreed, purse).
- * Never over-charges, and a doubled sale never triggers a match-fixing ban.
- */
-function lockFlipSalePrice(agreed, lock, winner, player, mode) {
-  const base = Number(agreed) || 0;
-  const purse = Math.max(0, Number(winner && winner.purseLakhs) || 0);
-  let price = base;
-  if (lock) {
-    const doubled = base * 2;
-    const after = neededAfterPurchase((winner && winner.squad) || [], player, mode);
-    const reserve = after
-      ? ROLES.reduce((sum, role) => sum + (after.needed[role] || 0), 0) * BASE_PRICE_POINTS
-      : 0;
-    const maxKeepReserve = purse - reserve;
-    if (doubled <= purse && doubled <= maxKeepReserve) price = doubled;
-    else if (maxKeepReserve >= base) price = Math.min(doubled, maxKeepReserve);
-    else price = Math.min(base, purse);
-  }
-  if (price > purse) price = purse;
-  if (price < 0) price = 0;
-  return price;
-}
-
-function lockOverPurse(lock, winner, agreed) {
-  if (!lock || !winner) return false;
-  return (Number(agreed) * 2) > Math.max(0, Number(winner.purseLakhs) || 0);
 }
 
 class GameRoom extends EventEmitter {
@@ -439,6 +408,26 @@ class GameRoom extends EventEmitter {
     return host.name;
   }
 
+  packAuctionStanding() {
+    if (!this.auction) return {};
+    const hasBidder = Boolean(this.auction.currentBidderKey);
+    const leader = this.auction.currentBidderKey
+      ? this.findByKey(this.auction.currentBidderKey)
+      : null;
+    return {
+      currentBidLakhs: this.auction.currentBidLakhs,
+      currentBidderName: leader ? leader.name : null,
+      currentBidderShort: leader ? leader.name : null,
+      currentBidderColor: leader ? (leader.franchise.text || leader.franchise.color) : null,
+      hasBidder,
+      minBidLakhs: nextBidAmount(this.auction.currentBidLakhs, hasBidder),
+      incrementLakhs: bidIncrement(this.auction.currentBidLakhs),
+      stillIn: this.packStillIn(),
+      isDefaultBidLeading: this.auction.currentBidderKey === this.auction.defaultBidderKey
+        && this.auction.currentBidLakhs === this.auction.startBidLakhs,
+    };
+  }
+
   packPowerAftermath() {
     return {
       teams: this.franchises.map((f) => this.packTeamDelta(f)),
@@ -446,7 +435,7 @@ class GameRoom extends EventEmitter {
       lockFlip: this.packLockFlip(),
       broadcastActive: Boolean(this.auction && this.auction.broadcastKey),
       broadcastHostName: this.broadcastHostName(),
-      stillIn: this.auction ? this.packStillIn() : undefined,
+      ...(this.auction ? this.packAuctionStanding() : { stillIn: undefined }),
       wipedPlayerIds: (this.soldLog || []).filter((e) => e.wiped && e.player).map((e) => e.player.id),
       soldLogUpdates: (this.soldLog || []).filter((e) => e && e.player).map((e) => ({
         playerId: e.player.id,
@@ -1494,6 +1483,8 @@ class GameRoom extends EventEmitter {
       loserName: tl.loserName,
       resultText: tl.resultText,
       chased: tl.chased,
+      coinToss: Boolean(tl.coinToss),
+      coinTossWinner: tl.coinTossWinner || null,
       target: tl.target,
       potm: tl.potm,
       units: tl.units,
@@ -1783,9 +1774,7 @@ class GameRoom extends EventEmitter {
       this.unsoldCurrent();
       return;
     }
-    const flip = this.auction.lockFlip;
-    const flipOverPurse = lockOverPurse(flip, winner, agreed);
-    const price = lockFlipSalePrice(agreed, flip, winner, player, this.mode);
+    const price = Number(agreed) || 0;
     const added = addToSquad(winner, player, price, this.mode);
     if (!added.ok) {
       this.auction.currentBidderKey = null;
@@ -1793,7 +1782,7 @@ class GameRoom extends EventEmitter {
       this.unsoldCurrent();
       return;
     }
-    const paid = debit(this, winner, price, { skipBan: flipOverPurse });
+    const paid = debit(this, winner, price, { skipBan: Boolean(this.auction.lockSkipBrokeBan) });
     winner.spentLakhs = (Number(winner.spentLakhs) || 0) + paid;
     const slot = (winner.squad || [])[(winner.squad || []).length - 1];
     if (slot && slot.player && slot.player.id === player.id) slot.priceLakhs = paid;
@@ -2594,7 +2583,7 @@ class GameRoom extends EventEmitter {
         finish: pos ? (pos.finish || this.finishLabel(pos, t.playoffs || {})) : (f.eliminated ? "Eliminated" : null),
         coOwner: pos && pos.coOwner ? pos.coOwner : (displayName(f) || null),
         topPerformerId,
-        squad: f.squad.map((s) => ({
+        squad: squadInBattingOrder(f).map((s) => ({
           player: s.player,
           priceLakhs: s.priceLakhs,
           isCaptain: f.captainId === s.player.id,
