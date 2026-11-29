@@ -1,17 +1,575 @@
 {
   "id": "zombie",
   "name": "Zombie Apocalypse",
-  "tagline": "Recruit the last squad standing. Survive seven nights.",
-  "version": 0,
-  "status": "coming-soon",
+  "tagline": "Recruit a survivor squad. Outlast seven nights.",
+  "version": 1,
+  "status": "ready",
   "visibility": "public",
   "family": "gauntlet",
   "currency": {
     "name": "rations",
-    "short": "rations"
+    "short": "rations",
+    "singular": "ration"
+  },
+  "vocab": {
+    "team": "camp",
+    "item": "survivor",
+    "lot": "survivor",
+    "squad": "squad",
+    "leader": "leader",
+    "sold": "RECRUITED",
+    "unsold": "Left behind",
+    "auction": "recruitment"
+  },
+  "roles": [
+    {
+      "id": "FGT",
+      "label": "fighter",
+      "title": "Fighter",
+      "short": "FGT"
+    },
+    {
+      "id": "SCT",
+      "label": "scout",
+      "title": "Scout",
+      "short": "SCT"
+    },
+    {
+      "id": "MED",
+      "label": "medic",
+      "title": "Medic",
+      "short": "MED"
+    },
+    {
+      "id": "ENG",
+      "label": "engineer",
+      "title": "Engineer",
+      "short": "ENG"
+    },
+    {
+      "id": "DRF",
+      "label": "drifter",
+      "title": "Drifter",
+      "short": "DRF"
+    }
+  ],
+  "stats": [
+    {
+      "id": "combat",
+      "label": "Combat",
+      "short": "CMB"
+    },
+    {
+      "id": "stealth",
+      "label": "Stealth",
+      "short": "STL"
+    },
+    {
+      "id": "medic",
+      "label": "Medic",
+      "short": "MED"
+    },
+    {
+      "id": "tech",
+      "label": "Tech",
+      "short": "TEC"
+    },
+    {
+      "id": "grit",
+      "label": "Grit",
+      "short": "GRT"
+    }
+  ],
+  "items": "items.json",
+  "defaultMode": "safehouse",
+  "modes": {
+    "last-stand": {
+      "id": "last-stand",
+      "name": "Last Stand",
+      "blurb": "Three-survivor dash",
+      "roleIds": [
+        "FGT",
+        "SCT",
+        "MED",
+        "ENG",
+        "DRF"
+      ],
+      "flexRole": "DRF",
+      "flexNoun": "Drifter",
+      "flexSlotsText": "Fighter or Scout",
+      "slotStat": {
+        "FGT": "combat",
+        "SCT": "stealth"
+      },
+      "currency": {
+        "plural": "rations",
+        "singular": "ration"
+      },
+      "quota": {
+        "FGT": 1,
+        "SCT": 1,
+        "MED": 1,
+        "ENG": 0,
+        "DRF": 0
+      },
+      "squadSize": 3,
+      "purse": 30,
+      "purseOptions": [
+        20,
+        25,
+        30,
+        40,
+        50
+      ],
+      "expectedBatters": 2,
+      "expectedBowlers": 1,
+      "maxOversPerBowler": 2,
+      "overs": 2,
+      "flexAR": {
+        "max": 1,
+        "slots": [
+          "FGT",
+          "SCT"
+        ]
+      }
+    },
+    "safehouse": {
+      "id": "safehouse",
+      "name": "Safehouse",
+      "blurb": "Five-survivor camp",
+      "roleIds": [
+        "FGT",
+        "SCT",
+        "MED",
+        "ENG",
+        "DRF"
+      ],
+      "flexRole": "DRF",
+      "flexNoun": "Drifter",
+      "flexSlotsText": "Fighter or Scout",
+      "slotStat": {
+        "FGT": "combat",
+        "SCT": "stealth"
+      },
+      "currency": {
+        "plural": "rations",
+        "singular": "ration"
+      },
+      "quota": {
+        "FGT": 2,
+        "SCT": 1,
+        "MED": 1,
+        "ENG": 1,
+        "DRF": 0
+      },
+      "squadSize": 5,
+      "purse": 50,
+      "purseOptions": [
+        30,
+        40,
+        50,
+        65,
+        80
+      ],
+      "expectedBatters": 3,
+      "expectedBowlers": 2,
+      "maxOversPerBowler": 5,
+      "overs": 10,
+      "flexAR": {
+        "max": 1,
+        "slots": [
+          "FGT",
+          "SCT"
+        ]
+      }
+    },
+    "convoy": {
+      "id": "convoy",
+      "name": "Convoy",
+      "blurb": "Eight-survivor convoy",
+      "roleIds": [
+        "FGT",
+        "SCT",
+        "MED",
+        "ENG",
+        "DRF"
+      ],
+      "flexRole": "DRF",
+      "flexNoun": "Drifter",
+      "flexSlotsText": "Fighter or Scout",
+      "slotStat": {
+        "FGT": "combat",
+        "SCT": "stealth"
+      },
+      "currency": {
+        "plural": "rations",
+        "singular": "ration"
+      },
+      "quota": {
+        "FGT": 3,
+        "SCT": 2,
+        "MED": 1,
+        "ENG": 2,
+        "DRF": 0
+      },
+      "squadSize": 8,
+      "purse": 100,
+      "purseOptions": [
+        60,
+        80,
+        100,
+        120,
+        150
+      ],
+      "expectedBatters": 5,
+      "expectedBowlers": 3,
+      "maxOversPerBowler": 4,
+      "overs": 20,
+      "flexAR": {
+        "max": 1,
+        "slots": [
+          "FGT",
+          "SCT"
+        ]
+      }
+    }
+  },
+  "features": {
+    "boosters": false,
+    "formSwings": false,
+    "finalReplay": false
+  },
+  "finale": {
+    "resolver": "gauntlet",
+    "renderer": "seven-nights",
+    "config": {
+      "stats": [
+        "combat",
+        "stealth",
+        "medic",
+        "tech",
+        "grit"
+      ],
+      "startHp": 100,
+      "deckSize": 6,
+      "escalation": 0.03,
+      "variance": 0.12,
+      "leaderBoost": 1.15,
+      "squadSize": 5,
+      "rationHp": {
+        "perRation": 0.25,
+        "cap": 25
+      },
+      "scenarios": [
+        {
+          "id": "supermarket",
+          "name": "Supermarket Raid",
+          "text": "The last shelves are worth a fight, if you reach them quietly.",
+          "weights": {
+            "stealth": 2,
+            "combat": 1
+          },
+          "difficulty": 53,
+          "damage": 21,
+          "lethality": 0.33
+        },
+        {
+          "id": "bridge",
+          "name": "Broken Bridge",
+          "text": "The only crossing is half gone. Cross or turn back.",
+          "weights": {
+            "grit": 2,
+            "tech": 1
+          },
+          "difficulty": 53,
+          "damage": 21,
+          "lethality": 0.28
+        },
+        {
+          "id": "hospital",
+          "name": "Infected Hospital",
+          "text": "Antibiotics are on the third floor. So is everything else.",
+          "weights": {
+            "medic": 2,
+            "stealth": 1
+          },
+          "difficulty": 55,
+          "damage": 24,
+          "lethality": 0.33
+        },
+        {
+          "id": "tower",
+          "name": "Radio Tower",
+          "text": "Climb it, fix it, and get the signal out before dark.",
+          "weights": {
+            "tech": 2,
+            "stealth": 1
+          },
+          "difficulty": 55,
+          "damage": 21,
+          "lethality": 0.28
+        },
+        {
+          "id": "highway",
+          "name": "Highway Pileup",
+          "text": "Walk the wrecks. Some of the drivers are still in them.",
+          "weights": {
+            "combat": 2,
+            "grit": 1
+          },
+          "difficulty": 57,
+          "damage": 27,
+          "lethality": 0.39
+        },
+        {
+          "id": "sewer",
+          "name": "Sewer Crawl",
+          "text": "Bad air, worse company, and a very long way to the other side.",
+          "weights": {
+            "stealth": 1,
+            "grit": 1,
+            "medic": 1
+          },
+          "difficulty": 57,
+          "damage": 24,
+          "lethality": 0.39
+        },
+        {
+          "id": "quarantine",
+          "name": "Quarantine Breach",
+          "text": "The door is cracking. Seal it or lose the camp.",
+          "weights": {
+            "medic": 1,
+            "tech": 1,
+            "grit": 1
+          },
+          "difficulty": 59,
+          "damage": 24,
+          "lethality": 0.33
+        },
+        {
+          "id": "armoury",
+          "name": "Armoury Siege",
+          "text": "Crack the vault before the horde cracks you.",
+          "weights": {
+            "combat": 2,
+            "tech": 1
+          },
+          "difficulty": 59,
+          "damage": 30,
+          "lethality": 0.44
+        },
+        {
+          "id": "outbreak",
+          "name": "Camp Outbreak",
+          "text": "Someone was bitten. Nobody is saying who.",
+          "weights": {
+            "medic": 2,
+            "combat": 1
+          },
+          "difficulty": 61,
+          "damage": 27,
+          "lethality": 0.44
+        },
+        {
+          "id": "fuel",
+          "name": "Fuel Run",
+          "text": "Dry tanks, dark roads, one working engine.",
+          "weights": {
+            "tech": 1,
+            "stealth": 1,
+            "grit": 1
+          },
+          "difficulty": 61,
+          "damage": 24,
+          "lethality": 0.33
+        },
+        {
+          "id": "watch",
+          "name": "Night Watch",
+          "text": "Stay awake till dawn. Whatever you hear, stay awake.",
+          "weights": {
+            "grit": 2,
+            "stealth": 1
+          },
+          "difficulty": 63,
+          "damage": 27,
+          "lethality": 0.39
+        },
+        {
+          "id": "rooftop",
+          "name": "Rooftop Rescue",
+          "text": "The helicopter will wait four minutes. Maybe three.",
+          "weights": {
+            "combat": 1,
+            "stealth": 1,
+            "medic": 1
+          },
+          "difficulty": 63,
+          "damage": 30,
+          "lethality": 0.44
+        }
+      ],
+      "boss": {
+        "id": "horde",
+        "name": "The Dawn Horde",
+        "text": "Sunrise brings the biggest horde yet. Everything you have, all at once.",
+        "weights": {
+          "combat": 1,
+          "stealth": 1,
+          "medic": 1,
+          "tech": 1,
+          "grit": 1
+        },
+        "difficulty": 67,
+        "damage": 51,
+        "lethality": 0.61
+      }
+    }
   },
   "theme": {
     "id": "zombie",
     "accent": "#ff7a1a"
+  },
+  "textSwaps": [
+    [
+      "points",
+      "rations"
+    ],
+    [
+      "point",
+      "ration"
+    ],
+    [
+      "pts",
+      "rations"
+    ],
+    [
+      "players",
+      "survivors"
+    ],
+    [
+      "player",
+      "survivor"
+    ],
+    [
+      "franchises",
+      "camps"
+    ],
+    [
+      "franchise",
+      "camp"
+    ],
+    [
+      "teams",
+      "camps"
+    ],
+    [
+      "team",
+      "camp"
+    ],
+    [
+      "all-rounder",
+      "Drifter"
+    ],
+    [
+      "captains",
+      "leaders"
+    ],
+    [
+      "captain",
+      "leader"
+    ],
+    [
+      "purse",
+      "ration stash"
+    ],
+    [
+      "unsold",
+      "left behind"
+    ],
+    [
+      "sold",
+      "recruited"
+    ],
+    [
+      "signed",
+      "recruited"
+    ],
+    [
+      "IPL",
+      "Zombie"
+    ],
+    [
+      "tournament",
+      "seven nights"
+    ],
+    [
+      "simulated",
+      "survived"
+    ]
+  ],
+  "powerCopy": {
+    "demonetisation": "Supply drop: you grab 5 rations. Every other live camp loses 5, but no more than 15 is taken in total (split evenly, richest first). A camp that hits 0 is overrun and banned.",
+    "adipurush_vfx": "Blackout: only you see the next survivor on the block. Everyone else gets a static-filled SIGNAL LOST card and bids blind.",
+    "what_do_you_even_do": "Wing it: borrow a random other leader's power, picked only from powers that work right now. If it needs a target, you choose.",
+    "chai_break": "Campfire truce: pause the auction for up to 90 seconds. Only you can end it early. You read every camp's squad and rations and privately see the next 5 survivors in the queue (a blacked-out one shows as ???).",
+    "lock_kiya_jaaye": "Double or die: the standing bid doubles and you sit out this lot. The host doesn't play.",
+    "broadcast_rights": "Toll road: you hold the checkpoint. For the next 2 lots every rival bid costs them 1 extra ration, paid to you.",
+    "chess_blundermaster": "Scout's report: privately see the next 3 survivors in the queue (blacked-out ones show as ???).",
+    "mute_the_room": "Make some noise: the horde chases everyone else away. Nobody can bid against you on this lot; you win at the current bid plus 3. Exempt from tolls.",
+    "parents_wala_sawaal": "Lockdown: pick a rival camp that cannot bid on this lot and the next one.",
+    "kala_hiran": "Poach: pause and pick one of the last 10 recruited rival survivors, into a role you have open. You pay the price and the rival is refunded. 30 seconds; used even if you time out.",
+    "ghamand_tax": "Hoarder's tax: every camp with more rations than you pays you 5, richest first, until 15 are collected.",
+    "rakhi_ka_swayamvar": "Beg for supplies: each rival may give you 3 rations (less in bigger games, total at most 15) or refuse. Refusers cannot bid on the next lot. On timeout they refuse.",
+    "travis_kelce_trade": "Shift swap: pause, pick one of the last 10 recruited rival survivors, then swap with one of your own same-role survivors. No rations change. 30 seconds; used even if you time out.",
+    "kahan_hai_points": "Requisition: the richest rival (random tie-break) hands you 10 rations.",
+    "big_red_button": "Airstrike: choose a rival camp. Two of its survivors (fewer if the squad is smaller) are wiped at random and leave the auction. That camp is refunded half of their purchase prices, rounded."
+  },
+  "ui": {
+    "title": "Last Light",
+    "kicker": "Zombie apocalypse draft",
+    "documentTitle": "Last Light: Zombie Apocalypse Draft",
+    "description": "Recruit a squad of survivors with friends and outlast seven nights of the dead.",
+    "stampSold": "Recruited!",
+    "stampUnsold": "Left behind",
+    "soldKicker": "Recruited",
+    "blockKicker": "At the gate",
+    "introNoun": "survivor",
+    "rulesTitle": "How to survive",
+    "rules": [
+      "Create or join a room, then pick a camp name and a co-owner.",
+      "Recruit a squad that fills every role slot for the game type, without spending more rations than your stash.",
+      "Survivors come to the gate one at a time. Bid or opt out before the timer runs out.",
+      "Keep enough rations to fill your remaining spots. A zero stash with open slots takes you out of the draft.",
+      "When recruiting ends, pick a leader. Rations you have left become extra starting HP.",
+      "Then the Seven Nights begin: every camp faces the same horde, night after night. The last camp standing wins."
+    ],
+    "slotPick": {
+      "title": "Where does {name} stand?",
+      "sub": "A Drifter fights or scouts, but fills one spot. Tap an open spot.",
+      "wait": "is choosing a spot for",
+      "open": "Open \u00b7 tap to place",
+      "keeper": "Open"
+    },
+    "slotGroups": [
+      [
+        "FGT",
+        "Fighters"
+      ],
+      [
+        "SCT",
+        "Scouts"
+      ],
+      [
+        "MED",
+        "Medics"
+      ],
+      [
+        "ENG",
+        "Engineers"
+      ]
+    ],
+    "statLabel": "Survival stats"
   }
 }

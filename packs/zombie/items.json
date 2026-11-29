@@ -1,0 +1,1128 @@
+{
+ "meta": {
+  "ratingsNote": "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Every name is a real public figure used for fun in a private friends game.",
+  "updated": "2026-11"
+ },
+ "players": [
+  {
+   "id": "dwayne-johnson",
+   "name": "Dwayne Johnson",
+   "role": "FGT",
+   "marquee": true,
+   "stats": {
+    "combat": 91,
+    "stealth": 53,
+    "medic": 49,
+    "tech": 65,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/dwayne-johnson.webp"
+  },
+  {
+   "id": "jackie-chan",
+   "name": "Jackie Chan",
+   "role": "FGT",
+   "marquee": true,
+   "stats": {
+    "combat": 93,
+    "stealth": 82,
+    "medic": 68,
+    "tech": 66,
+    "grit": 77
+   },
+   "photo": "/packs/zombie/jackie-chan.webp"
+  },
+  {
+   "id": "arnold-schwarzenegger",
+   "name": "Arnold Schwarzenegger",
+   "role": "FGT",
+   "marquee": true,
+   "stats": {
+    "combat": 95,
+    "stealth": 55,
+    "medic": 65,
+    "tech": 54,
+    "grit": 83
+   },
+   "photo": "/packs/zombie/arnold-schwarzenegger.webp"
+  },
+  {
+   "id": "keanu-reeves",
+   "name": "Keanu Reeves",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 83,
+    "stealth": 73,
+    "medic": 59,
+    "tech": 47,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/keanu-reeves.webp"
+  },
+  {
+   "id": "mike-tyson",
+   "name": "Mike Tyson",
+   "role": "FGT",
+   "marquee": true,
+   "stats": {
+    "combat": 94,
+    "stealth": 55,
+    "medic": 60,
+    "tech": 68,
+    "grit": 81
+   },
+   "photo": "/packs/zombie/mike-tyson.webp"
+  },
+  {
+   "id": "bruce-lee",
+   "name": "Bruce Lee",
+   "role": "FGT",
+   "marquee": true,
+   "stats": {
+    "combat": 95,
+    "stealth": 85,
+    "medic": 60,
+    "tech": 58,
+    "grit": 81
+   },
+   "photo": "/packs/zombie/bruce-lee.webp"
+  },
+  {
+   "id": "jason-statham",
+   "name": "Jason Statham",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 84,
+    "stealth": 73,
+    "medic": 50,
+    "tech": 44,
+    "grit": 71
+   },
+   "photo": "/packs/zombie/jason-statham.webp"
+  },
+  {
+   "id": "vin-diesel",
+   "name": "Vin Diesel",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 87,
+    "stealth": 51,
+    "medic": 44,
+    "tech": 74,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/vin-diesel.webp"
+  },
+  {
+   "id": "sunny-deol",
+   "name": "Sunny Deol",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 85,
+    "stealth": 41,
+    "medic": 46,
+    "tech": 51,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/sunny-deol.webp"
+  },
+  {
+   "id": "rajinikanth",
+   "name": "Rajinikanth",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 87,
+    "stealth": 48,
+    "medic": 44,
+    "tech": 54,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/rajinikanth.webp"
+  },
+  {
+   "id": "vidyut-jammwal",
+   "name": "Vidyut Jammwal",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 87,
+    "stealth": 79,
+    "medic": 59,
+    "tech": 45,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/vidyut-jammwal.webp"
+  },
+  {
+   "id": "tiger-shroff",
+   "name": "Tiger Shroff",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 77,
+    "stealth": 67,
+    "medic": 49,
+    "tech": 37,
+    "grit": 62
+   },
+   "photo": "/packs/zombie/tiger-shroff.webp"
+  },
+  {
+   "id": "khabib-nurmagomedov",
+   "name": "Khabib Nurmagomedov",
+   "role": "FGT",
+   "marquee": true,
+   "stats": {
+    "combat": 93,
+    "stealth": 64,
+    "medic": 56,
+    "tech": 50,
+    "grit": 82
+   },
+   "photo": "/packs/zombie/khabib-nurmagomedov.webp"
+  },
+  {
+   "id": "sylvester-stallone",
+   "name": "Sylvester Stallone",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 87,
+    "stealth": 48,
+    "medic": 45,
+    "tech": 49,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/sylvester-stallone.webp"
+  },
+  {
+   "id": "donnie-yen",
+   "name": "Donnie Yen",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 86,
+    "stealth": 78,
+    "medic": 56,
+    "tech": 51,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/donnie-yen.webp"
+  },
+  {
+   "id": "gerard-butler",
+   "name": "Gerard Butler",
+   "role": "FGT",
+   "marquee": false,
+   "stats": {
+    "combat": 76,
+    "stealth": 34,
+    "medic": 40,
+    "tech": 47,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/gerard-butler.webp"
+  },
+  {
+   "id": "tom-cruise",
+   "name": "Tom Cruise",
+   "role": "SCT",
+   "marquee": true,
+   "stats": {
+    "combat": 79,
+    "stealth": 96,
+    "medic": 54,
+    "tech": 59,
+    "grit": 86
+   },
+   "photo": "/packs/zombie/tom-cruise.webp"
+  },
+  {
+   "id": "usain-bolt",
+   "name": "Usain Bolt",
+   "role": "SCT",
+   "marquee": true,
+   "stats": {
+    "combat": 76,
+    "stealth": 93,
+    "medic": 56,
+    "tech": 68,
+    "grit": 66
+   },
+   "photo": "/packs/zombie/usain-bolt.webp"
+  },
+  {
+   "id": "neeraj-chopra",
+   "name": "Neeraj Chopra",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 66,
+    "stealth": 83,
+    "medic": 47,
+    "tech": 48,
+    "grit": 75
+   },
+   "photo": "/packs/zombie/neeraj-chopra.webp"
+  },
+  {
+   "id": "lionel-messi",
+   "name": "Lionel Messi",
+   "role": "SCT",
+   "marquee": true,
+   "stats": {
+    "combat": 73,
+    "stealth": 91,
+    "medic": 54,
+    "tech": 53,
+    "grit": 47
+   },
+   "photo": "/packs/zombie/lionel-messi.webp"
+  },
+  {
+   "id": "cristiano-ronaldo",
+   "name": "Cristiano Ronaldo",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 70,
+    "stealth": 84,
+    "medic": 49,
+    "tech": 46,
+    "grit": 74
+   },
+   "photo": "/packs/zombie/cristiano-ronaldo.webp"
+  },
+  {
+   "id": "simone-biles",
+   "name": "Simone Biles",
+   "role": "SCT",
+   "marquee": true,
+   "stats": {
+    "combat": 78,
+    "stealth": 92,
+    "medic": 56,
+    "tech": 50,
+    "grit": 80
+   },
+   "photo": "/packs/zombie/simone-biles.webp"
+  },
+  {
+   "id": "hrithik-roshan",
+   "name": "Hrithik Roshan",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 70,
+    "stealth": 82,
+    "medic": 49,
+    "tech": 56,
+    "grit": 53
+   },
+   "photo": "/packs/zombie/hrithik-roshan.webp"
+  },
+  {
+   "id": "ranveer-singh",
+   "name": "Ranveer Singh",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 57,
+    "stealth": 74,
+    "medic": 44,
+    "tech": 50,
+    "grit": 66
+   },
+   "photo": "/packs/zombie/ranveer-singh.webp"
+  },
+  {
+   "id": "akshay-kumar",
+   "name": "Akshay Kumar",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 79,
+    "stealth": 87,
+    "medic": 49,
+    "tech": 57,
+    "grit": 56
+   },
+   "photo": "/packs/zombie/akshay-kumar.webp"
+  },
+  {
+   "id": "mirabai-chanu",
+   "name": "Mirabai Chanu",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 57,
+    "stealth": 74,
+    "medic": 45,
+    "tech": 48,
+    "grit": 63
+   },
+   "photo": "/packs/zombie/mirabai-chanu.webp"
+  },
+  {
+   "id": "pv-sindhu",
+   "name": "PV Sindhu",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 62,
+    "stealth": 79,
+    "medic": 42,
+    "tech": 46,
+    "grit": 67
+   },
+   "photo": "/packs/zombie/pv-sindhu.webp"
+  },
+  {
+   "id": "eliud-kipchoge",
+   "name": "Eliud Kipchoge",
+   "role": "SCT",
+   "marquee": true,
+   "stats": {
+    "combat": 78,
+    "stealth": 92,
+    "medic": 67,
+    "tech": 54,
+    "grit": 82
+   },
+   "photo": "/packs/zombie/eliud-kipchoge.webp"
+  },
+  {
+   "id": "daniel-craig",
+   "name": "Daniel Craig",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 76,
+    "stealth": 86,
+    "medic": 44,
+    "tech": 50,
+    "grit": 45
+   },
+   "photo": "/packs/zombie/daniel-craig.webp"
+  },
+  {
+   "id": "allu-arjun",
+   "name": "Allu Arjun",
+   "role": "SCT",
+   "marquee": false,
+   "stats": {
+    "combat": 66,
+    "stealth": 78,
+    "medic": 37,
+    "tech": 49,
+    "grit": 37
+   },
+   "photo": "/packs/zombie/allu-arjun.webp"
+  },
+  {
+   "id": "sonu-sood",
+   "name": "Sonu Sood",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 73,
+    "stealth": 45,
+    "medic": 84,
+    "tech": 48,
+    "grit": 72
+   },
+   "photo": "/packs/zombie/sonu-sood.webp"
+  },
+  {
+   "id": "boman-irani",
+   "name": "Boman Irani",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 43,
+    "stealth": 44,
+    "medic": 76,
+    "tech": 32,
+    "grit": 63
+   },
+   "photo": "/packs/zombie/boman-irani.webp"
+  },
+  {
+   "id": "hugh-laurie",
+   "name": "Hugh Laurie",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 59,
+    "stealth": 49,
+    "medic": 88,
+    "tech": 78,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/hugh-laurie.webp"
+  },
+  {
+   "id": "sanjay-gupta",
+   "name": "Dr Sanjay Gupta",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 58,
+    "stealth": 60,
+    "medic": 86,
+    "tech": 53,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/sanjay-gupta.webp"
+  },
+  {
+   "id": "devi-shetty",
+   "name": "Dr Devi Shetty",
+   "role": "MED",
+   "marquee": true,
+   "stats": {
+    "combat": 66,
+    "stealth": 67,
+    "medic": 92,
+    "tech": 63,
+    "grit": 80
+   },
+   "photo": "/packs/zombie/devi-shetty.webp"
+  },
+  {
+   "id": "naresh-trehan",
+   "name": "Dr Naresh Trehan",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 55,
+    "stealth": 43,
+    "medic": 86,
+    "tech": 76,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/naresh-trehan.webp"
+  },
+  {
+   "id": "anupam-kher",
+   "name": "Anupam Kher",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 37,
+    "stealth": 51,
+    "medic": 77,
+    "tech": 53,
+    "grit": 67
+   },
+   "photo": "/packs/zombie/anupam-kher.webp"
+  },
+  {
+   "id": "sushmita-sen",
+   "name": "Sushmita Sen",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 36,
+    "stealth": 54,
+    "medic": 79,
+    "tech": 42,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/sushmita-sen.webp"
+  },
+  {
+   "id": "priyanka-chopra",
+   "name": "Priyanka Chopra",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 35,
+    "stealth": 40,
+    "medic": 78,
+    "tech": 38,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/priyanka-chopra.webp"
+  },
+  {
+   "id": "shah-rukh-khan",
+   "name": "Shah Rukh Khan",
+   "role": "MED",
+   "marquee": false,
+   "stats": {
+    "combat": 59,
+    "stealth": 59,
+    "medic": 85,
+    "tech": 49,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/shah-rukh-khan.webp"
+  },
+  {
+   "id": "elon-musk",
+   "name": "Elon Musk",
+   "role": "ENG",
+   "marquee": true,
+   "stats": {
+    "combat": 64,
+    "stealth": 76,
+    "medic": 63,
+    "tech": 90,
+    "grit": 58
+   },
+   "photo": "/packs/zombie/elon-musk.webp"
+  },
+  {
+   "id": "robert-downey-jr",
+   "name": "Robert Downey Jr",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 74,
+    "stealth": 72,
+    "medic": 55,
+    "tech": 86,
+    "grit": 58
+   },
+   "photo": "/packs/zombie/robert-downey-jr.webp"
+  },
+  {
+   "id": "bill-gates",
+   "name": "Bill Gates",
+   "role": "ENG",
+   "marquee": true,
+   "stats": {
+    "combat": 67,
+    "stealth": 75,
+    "medic": 83,
+    "tech": 91,
+    "grit": 54
+   },
+   "photo": "/packs/zombie/bill-gates.webp"
+  },
+  {
+   "id": "ratan-tata",
+   "name": "Ratan Tata",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 61,
+    "stealth": 70,
+    "medic": 48,
+    "tech": 85,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/ratan-tata.webp"
+  },
+  {
+   "id": "sundar-pichai",
+   "name": "Sundar Pichai",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 51,
+    "stealth": 68,
+    "medic": 41,
+    "tech": 85,
+    "grit": 47
+   },
+   "photo": "/packs/zombie/sundar-pichai.webp"
+  },
+  {
+   "id": "satya-nadella",
+   "name": "Satya Nadella",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 45,
+    "stealth": 64,
+    "medic": 47,
+    "tech": 83,
+    "grit": 49
+   },
+   "photo": "/packs/zombie/satya-nadella.webp"
+  },
+  {
+   "id": "mark-zuckerberg",
+   "name": "Mark Zuckerberg",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 38,
+    "stealth": 71,
+    "medic": 54,
+    "tech": 79,
+    "grit": 40
+   },
+   "photo": "/packs/zombie/mark-zuckerberg.webp"
+  },
+  {
+   "id": "mark-rober",
+   "name": "Mark Rober",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 54,
+    "stealth": 67,
+    "medic": 57,
+    "tech": 86,
+    "grit": 75
+   },
+   "photo": "/packs/zombie/mark-rober.webp"
+  },
+  {
+   "id": "marques-brownlee",
+   "name": "Marques Brownlee",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 47,
+    "stealth": 60,
+    "medic": 42,
+    "tech": 75,
+    "grit": 39
+   },
+   "photo": "/packs/zombie/marques-brownlee.webp"
+  },
+  {
+   "id": "aamir-khan",
+   "name": "Aamir Khan",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 52,
+    "stealth": 61,
+    "medic": 38,
+    "tech": 78,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/aamir-khan.webp"
+  },
+  {
+   "id": "narayana-murthy",
+   "name": "Narayana Murthy",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 50,
+    "stealth": 71,
+    "medic": 44,
+    "tech": 87,
+    "grit": 56
+   },
+   "photo": "/packs/zombie/narayana-murthy.webp"
+  },
+  {
+   "id": "neil-degrasse-tyson",
+   "name": "Neil deGrasse Tyson",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 45,
+    "stealth": 57,
+    "medic": 62,
+    "tech": 74,
+    "grit": 38
+   },
+   "photo": "/packs/zombie/neil-degrasse-tyson.webp"
+  },
+  {
+   "id": "jeff-bezos",
+   "name": "Jeff Bezos",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 52,
+    "stealth": 70,
+    "medic": 49,
+    "tech": 86,
+    "grit": 75
+   },
+   "photo": "/packs/zombie/jeff-bezos.webp"
+  },
+  {
+   "id": "steve-wozniak",
+   "name": "Steve Wozniak",
+   "role": "ENG",
+   "marquee": false,
+   "stats": {
+    "combat": 54,
+    "stealth": 77,
+    "medic": 52,
+    "tech": 87,
+    "grit": 53
+   },
+   "photo": "/packs/zombie/steve-wozniak.webp"
+  },
+  {
+   "id": "mrbeast",
+   "name": "MrBeast",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 68,
+    "stealth": 66,
+    "medic": 67,
+    "tech": 83,
+    "grit": 80
+   },
+   "photo": "/packs/zombie/mrbeast.webp"
+  },
+  {
+   "id": "carryminati",
+   "name": "CarryMinati",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 57,
+    "stealth": 58,
+    "medic": 56,
+    "tech": 71,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/carryminati.webp"
+  },
+  {
+   "id": "bhuvan-bam",
+   "name": "Bhuvan Bam",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 44,
+    "stealth": 66,
+    "medic": 54,
+    "tech": 43,
+    "grit": 61
+   },
+   "photo": "/packs/zombie/bhuvan-bam.webp"
+  },
+  {
+   "id": "zakir-khan",
+   "name": "Zakir Khan",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 47,
+    "stealth": 45,
+    "medic": 51,
+    "tech": 43,
+    "grit": 66
+   },
+   "photo": "/packs/zombie/zakir-khan.webp"
+  },
+  {
+   "id": "kapil-sharma",
+   "name": "Kapil Sharma",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 59,
+    "stealth": 63,
+    "medic": 54,
+    "tech": 58,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/kapil-sharma.webp"
+  },
+  {
+   "id": "johnny-depp",
+   "name": "Johnny Depp",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 54,
+    "stealth": 69,
+    "medic": 55,
+    "tech": 58,
+    "grit": 65
+   },
+   "photo": "/packs/zombie/johnny-depp.webp"
+  },
+  {
+   "id": "will-smith",
+   "name": "Will Smith",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 85,
+    "stealth": 70,
+    "medic": 72,
+    "tech": 66,
+    "grit": 78
+   },
+   "photo": "/packs/zombie/will-smith.webp"
+  },
+  {
+   "id": "gordon-ramsay",
+   "name": "Gordon Ramsay",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 69,
+    "stealth": 57,
+    "medic": 59,
+    "tech": 55,
+    "grit": 71
+   },
+   "photo": "/packs/zombie/gordon-ramsay.webp"
+  },
+  {
+   "id": "danny-devito",
+   "name": "Danny DeVito",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 49,
+    "stealth": 61,
+    "medic": 49,
+    "tech": 46,
+    "grit": 54
+   },
+   "photo": "/packs/zombie/danny-devito.webp"
+  },
+  {
+   "id": "snoop-dogg",
+   "name": "Snoop Dogg",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 60,
+    "stealth": 71,
+    "medic": 59,
+    "tech": 57,
+    "grit": 66
+   },
+   "photo": "/packs/zombie/snoop-dogg.webp"
+  },
+  {
+   "id": "eminem",
+   "name": "Eminem",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 52,
+    "stealth": 52,
+    "medic": 55,
+    "tech": 55,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/eminem.webp"
+  },
+  {
+   "id": "ryan-reynolds",
+   "name": "Ryan Reynolds",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 71,
+    "stealth": 55,
+    "medic": 51,
+    "tech": 52,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/ryan-reynolds.webp"
+  },
+  {
+   "id": "gal-gadot",
+   "name": "Gal Gadot",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 81,
+    "stealth": 65,
+    "medic": 67,
+    "tech": 67,
+    "grit": 74
+   },
+   "photo": "/packs/zombie/gal-gadot.webp"
+  },
+  {
+   "id": "pedro-pascal",
+   "name": "Pedro Pascal",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 69,
+    "stealth": 49,
+    "medic": 55,
+    "tech": 55,
+    "grit": 64
+   },
+   "photo": "/packs/zombie/pedro-pascal.webp"
+  },
+  {
+   "id": "nawazuddin-siddiqui",
+   "name": "Nawazuddin Siddiqui",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 70,
+    "stealth": 83,
+    "medic": 64,
+    "tech": 63,
+    "grit": 80
+   },
+   "photo": "/packs/zombie/nawazuddin-siddiqui.webp"
+  },
+  {
+   "id": "pankaj-tripathi",
+   "name": "Pankaj Tripathi",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 53,
+    "stealth": 62,
+    "medic": 73,
+    "tech": 51,
+    "grit": 66
+   },
+   "photo": "/packs/zombie/pankaj-tripathi.webp"
+  },
+  {
+   "id": "diljit-dosanjh",
+   "name": "Diljit Dosanjh",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 55,
+    "stealth": 49,
+    "medic": 55,
+    "tech": 55,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/diljit-dosanjh.webp"
+  },
+  {
+   "id": "bear-grylls",
+   "name": "Bear Grylls",
+   "role": "DRF",
+   "marquee": true,
+   "stats": {
+    "combat": 67,
+    "stealth": 85,
+    "medic": 85,
+    "tech": 77,
+    "grit": 86
+   },
+   "photo": "/packs/zombie/bear-grylls.webp"
+  },
+  {
+   "id": "ranbir-kapoor",
+   "name": "Ranbir Kapoor",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 57,
+    "stealth": 67,
+    "medic": 55,
+    "tech": 54,
+    "grit": 62
+   },
+   "photo": "/packs/zombie/ranbir-kapoor.webp"
+  },
+  {
+   "id": "deepika-padukone",
+   "name": "Deepika Padukone",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 54,
+    "stealth": 54,
+    "medic": 54,
+    "tech": 56,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/deepika-padukone.webp"
+  },
+  {
+   "id": "rowan-atkinson",
+   "name": "Rowan Atkinson",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 50,
+    "stealth": 55,
+    "medic": 51,
+    "tech": 71,
+    "grit": 67
+   },
+   "photo": "/packs/zombie/rowan-atkinson.webp"
+  },
+  {
+   "id": "jim-carrey",
+   "name": "Jim Carrey",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 53,
+    "stealth": 75,
+    "medic": 55,
+    "tech": 54,
+    "grit": 74
+   },
+   "photo": "/packs/zombie/jim-carrey.webp"
+  },
+  {
+   "id": "tom-hanks",
+   "name": "Tom Hanks",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 63,
+    "stealth": 63,
+    "medic": 78,
+    "tech": 67,
+    "grit": 80
+   },
+   "photo": "/packs/zombie/tom-hanks.webp"
+  },
+  {
+   "id": "paresh-rawal",
+   "name": "Paresh Rawal",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 47,
+    "stealth": 49,
+    "medic": 52,
+    "tech": 70,
+    "grit": 67
+   },
+   "photo": "/packs/zombie/paresh-rawal.webp"
+  },
+  {
+   "id": "rajpal-yadav",
+   "name": "Rajpal Yadav",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 51,
+    "stealth": 63,
+    "medic": 48,
+    "tech": 50,
+    "grit": 60
+   },
+   "photo": "/packs/zombie/rajpal-yadav.webp"
+  },
+  {
+   "id": "hugh-jackman",
+   "name": "Hugh Jackman",
+   "role": "DRF",
+   "marquee": false,
+   "stats": {
+    "combat": 83,
+    "stealth": 67,
+    "medic": 63,
+    "tech": 68,
+    "grit": 78
+   },
+   "photo": "/packs/zombie/hugh-jackman.webp"
+  }
+ ]
+}
