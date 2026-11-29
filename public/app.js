@@ -141,14 +141,17 @@ let selectedMode = "classical";
 // Theme packs for the picker. The fallback matches the server list; /api/packs refreshes it.
 const THEME_FALLBACK = [
   { id: "ipl", name: "IPL Auction", tagline: "Build an XI, then a full simulated season.", status: "ready", selectable: true, theme: { accent: "#f5c518" } },
-  { id: "zombie", name: "Zombie Apocalypse", tagline: "Recruit a survivor squad. Outlast seven nights.", status: "coming-soon", selectable: false, theme: { accent: "#ff7a1a" } },
+  { id: "zombie", name: "Zombie Apocalypse", tagline: "Recruit a survivor squad. Outlast seven nights.", status: "ready", selectable: true, theme: { accent: "#ff7a1a" } },
 ];
 const THEME_ICONS = { ipl: "\u{1F3CF}", zombie: "\u{1F9DF}" };
 let themePacks = THEME_FALLBACK;
 let selectedPack = "ipl";
 if (typeof fetch === "function" && typeof window !== "undefined") {
   fetch("/api/packs").then((r) => (r.ok ? r.json() : null)).then((body) => {
-    if (body && Array.isArray(body.packs) && body.packs.length) themePacks = body.packs;
+    if (body && Array.isArray(body.packs) && body.packs.length) {
+      themePacks = body.packs;
+      if (!state || !state.code) render();
+    }
   }).catch(() => {});
 }
 // What the player has typed on the start page, kept across re-renders (failed create/join).
@@ -169,9 +172,83 @@ let cursePickerBooster = null;
 let finalScorecardOpen = false;
 let seenPrepBoosters = new Set();
 
+/** The theme pack in play: the room's pack, or the one picked on the start page. */
+function curPack() {
+  return (state && state.pack) || themePacks.find((t) => t.id === selectedPack) || null;
+}
+
+function packId() {
+  const p = curPack();
+  return (p && p.id) || "ipl";
+}
+
+/** Pack UI text (title, stamps, slot wording). IPL has none, so callers pass the IPL default. */
+function packUi(key, fallback) {
+  const p = curPack();
+  const v = p && p.ui && p.ui[key];
+  return v != null ? v : fallback;
+}
+
+function packRole(role) {
+  const p = curPack();
+  return (p && Array.isArray(p.roles) && p.roles.find((r) => r.id === role)) || null;
+}
+
+function roleShort(role) {
+  const r = packRole(role);
+  return (r && r.short) || role;
+}
+
+function roleTitle(role) {
+  const r = packRole(role);
+  return (r && (r.title || r.label)) || role;
+}
+
+/** Stat definitions for packs whose items have stats (Zombie), else null. */
+function packStats() {
+  const p = curPack();
+  return p && Array.isArray(p.stats) && p.stats.length ? p.stats : null;
+}
+
+/** "CMB 80 · STL 55 …" for stat items, "Bat 80 · Bowl 70" for IPL. */
+function statLine(p) {
+  const defs = packStats();
+  if (defs && p && p.stats) return defs.map((d) => `${d.short} ${p.stats[d.id]}`).join(" · ");
+  return `Bat ${p.batting} · Bowl ${p.bowling}`;
+}
+
+function currencyWords() {
+  const p = curPack();
+  const c = p && p.id !== "ipl" && p.currency;
+  return c ? { plural: c.short || c.name, singular: c.singular } : { plural: "pts", singular: "pt" };
+}
+
+/** A pack's own wording for a power (same mechanics, themed description), or null. */
+function themedPowerText(power) {
+  const p = curPack();
+  const c = p && p.powerCopy;
+  return (power && power.id && c && c[power.id]) || null;
+}
+
 function money(points) {
   const n = Number(points) || 0;
-  return `${n} pt${n === 1 ? "" : "s"}`;
+  const c = currencyWords();
+  return `${n} ${n === 1 ? c.singular : c.plural}`;
+}
+
+/** The flex role (IPL all-rounder, Zombie drifter) as the room's mode defines it. */
+function flexRoleId() {
+  return (state && state.mode && state.mode.flexRole) || "AR";
+}
+
+function flexNounText() {
+  const m = state && state.mode;
+  return (m && m.flexNoun) || "AR";
+}
+
+function flexSlotsPhrase() {
+  const m = state && state.mode;
+  return (m && m.flexSlotsText) || "BAT or BOWL";
 }
 
 const MIN_START_BID_PTS = 1;
@@ -526,13 +603,14 @@ function activeSlotChoice() {
 }
 
 function slotLabel(slot) {
+  if (packId() !== "ipl") return roleTitle(slot).toLowerCase();
   return slot === "BOWL" ? "bowling" : "batting";
 }
 
 function slotPickerRows(you, sc) {
   const quota = modeInfo().quota || {};
   const others = (you.squad || []).filter((e) => e.player && e.player.id !== sc.playerId);
-  const groups = [["BAT", "Batting"], ["WK", "Wicketkeeper"], ["BOWL", "Bowling"]].filter(([role]) => (quota[role] || 0) > 0);
+  const groups = (packUi("slotGroups", null) || [["BAT", "Batting"], ["WK", "Wicketkeeper"], ["BOWL", "Bowling"]]).filter(([role]) => (quota[role] || 0) > 0);
   return groups.map(([role, title]) => {
     const have = others.filter((e) => e.player.role === role);
     const n = Math.max(quota[role] || 0, have.length);
@@ -541,13 +619,13 @@ function slotPickerRows(you, sc) {
     for (let i = 0; i < n; i++) {
       const e = have[i];
       if (e) {
-        rows.push(`<div class="pick-slot is-filled" data-role="${esc(role)}"><span class="r">${esc(role)}</span><span class="pick-name">${esc(e.player.name)}</span></div>`);
+        rows.push(`<div class="pick-slot is-filled" data-role="${esc(role)}"><span class="r">${esc(roleShort(role))}</span><span class="pick-name">${esc(e.player.name)}</span></div>`);
       } else if (sc.openSlots.includes(role)) {
         const def = sc.defaultSlot === role && !suggested;
         if (def) suggested = true;
-        rows.push(`<button type="button" class="pick-slot is-open${def ? " is-default" : ""}" data-slot="${esc(role)}" data-role="${esc(role)}"><span class="r">${esc(role)}</span><span class="pick-name">Open · tap to place</span>${def ? '<span class="pick-hint">Suggested</span>' : ""}</button>`);
+        rows.push(`<button type="button" class="pick-slot is-open${def ? " is-default" : ""}" data-slot="${esc(role)}" data-role="${esc(role)}"><span class="r">${esc(roleShort(role))}</span><span class="pick-name">${esc(packUi("slotPick", {}).open || "Open · tap to place")}</span>${def ? '<span class="pick-hint">Suggested</span>' : ""}</button>`);
       } else {
-        rows.push(`<div class="pick-slot is-locked" data-role="${esc(role)}"><span class="r">${esc(role)}</span><span class="pick-name">Open · keeper only</span></div>`);
+        rows.push(`<div class="pick-slot is-locked" data-role="${esc(role)}"><span class="r">${esc(roleShort(role))}</span><span class="pick-name">${esc(packUi("slotPick", {}).keeper || "Open · keeper only")}</span></div>`);
       }
     }
     return `<div class="pick-group"><p class="pick-group-title">${esc(title)}</p>${rows.join("")}</div>`;
@@ -574,11 +652,12 @@ function renderSlotPicker() {
   if (sig === slotPickerSig) return;
   slotPickerSig = sig;
   if (!mine) {
-    host.innerHTML = `<p class="pick-wait"><strong>${esc(sc.teamName)}</strong> is choosing a slot for ${esc(sc.playerName)}<span class="pick-dots" aria-hidden="true"></span></p>`;
+    host.innerHTML = `<p class="pick-wait"><strong>${esc(sc.teamName)}</strong> ${esc(packUi("slotPick", {}).wait || "is choosing a slot for")} ${esc(sc.playerName)}<span class="pick-dots" aria-hidden="true"></span></p>`;
     return;
   }
-  host.innerHTML = `<p class="pick-title">Place ${esc(sc.playerName)} in your squad</p>
-    <p class="pick-sub">He counts as a batter and a bowler, but fills one spot. Tap an open spot.</p>
+  const sp = packUi("slotPick", null);
+  host.innerHTML = `<p class="pick-title">${sp ? esc(sp.title.replace("{name}", sc.playerName)) : `Place ${esc(sc.playerName)} in your squad`}</p>
+    <p class="pick-sub">${esc(sp ? sp.sub : "He counts as a batter and a bowler, but fills one spot. Tap an open spot.")}</p>
     <div class="pick-squad${slotPickerBusy ? " is-busy" : ""}">${slotPickerRows(state.you, sc)}</div>`;
 }
 
@@ -680,7 +759,7 @@ function fillSoldModal(evt) {
     card.style.setProperty("--c2", evt.color2 || "");
   }
   const kicker = document.getElementById("sold-kicker");
-  if (kicker) kicker.textContent = unsold ? "Unsold" : "Sold";
+  if (kicker) kicker.textContent = unsold ? packUi("stampUnsold", "Unsold").replace(/!$/, "") : packUi("soldKicker", "Sold");
   const shot = document.getElementById("sold-shot");
   if (shot && window.IplHeadshot) IplHeadshot.mount(shot, evt.player || {}, { id: "sold-shot" });
   const playerEl = document.getElementById("sold-player");
@@ -688,12 +767,12 @@ function fillSoldModal(evt) {
   const line = document.getElementById("sold-line");
   if (line) {
     if (evt.type === "skipped") {
-      line.textContent = evt.reason || "Went unsold.";
+      line.textContent = evt.reason || (packId() === "ipl" ? "Went unsold." : "Left behind.");
     } else if (unsold) {
-      line.innerHTML = "Went unsold.";
+      line.innerHTML = packId() === "ipl" ? "Went unsold." : "Left behind.";
     } else {
       const buyer = esc(evt.buyerName || evt.short || "a team");
-      line.innerHTML = `SOLD to <span class="sold-buyer"><span class="sold-buyer-swatch" aria-hidden="true"></span><strong>${buyer}</strong></span> for ${money(evt.priceLakhs)}`;
+      line.innerHTML = `${packId() === "ipl" ? "SOLD to" : "RECRUITED by"} <span class="sold-buyer"><span class="sold-buyer-swatch" aria-hidden="true"></span><strong>${buyer}</strong></span> for ${money(evt.priceLakhs)}`;
     }
   }
   return modal;
@@ -965,7 +1044,7 @@ function syncWaitModal() {
         for (const pl of peek) {
           if (pl.hidden) html += `<li class="is-vfx">${esc(pl.name)}</li>`;
           else {
-            const ratings = [pl.batting != null ? `Bat ${pl.batting}` : null, pl.bowling != null ? `Bowl ${pl.bowling}` : null, pl.fielding != null ? `Field ${pl.fielding}` : null].filter(Boolean).join(" · ");
+            const ratings = pl.stats && packStats() ? statLine(pl) : [pl.batting != null ? `Bat ${pl.batting}` : null, pl.bowling != null ? `Bowl ${pl.bowling}` : null, pl.fielding != null ? `Field ${pl.fielding}` : null].filter(Boolean).join(" · ");
             html += `<li><strong>${esc(pl.name)}</strong> · ${esc(pl.role || "")}${pl.overseas ? " · OS" : ""}${ratings ? ` · ${esc(ratings)}` : ""}</li>`;
           }
         }
@@ -1031,7 +1110,7 @@ function syncSamayPreview() {
   if (!list) return;
   list.innerHTML = preview.map((p) => {
     if (p.hidden) return `<li class="is-vfx">${esc(p.name)}</li>`;
-    return `<li><strong>${esc(p.name)}</strong> · ${esc(p.role)}${p.overseas ? " · OS" : ""} · Bat ${p.batting} · Bowl ${p.bowling}</li>`;
+    return `<li><strong>${esc(p.name)}</strong> · ${esc(roleShort(p.role))}${p.overseas ? " · OS" : ""} · ${esc(statLine(p))}</li>`;
   }).join("");
 }
 
@@ -1076,19 +1155,19 @@ function fillPlayerIntro() {
   const nameEl = document.getElementById("player-intro-name");
   if (nameEl) nameEl.textContent = p.name || "";
   const kicker = document.getElementById("player-intro-kicker");
-  if (kicker) kicker.textContent = hidden ? "VFX loading" : "On the block";
+  if (kicker) kicker.textContent = hidden ? "VFX loading" : packUi("blockKicker", "On the block");
   const meta = document.getElementById("player-intro-meta");
   if (meta) {
     meta.innerHTML = hidden
       ? `<span class="tag vfx-tag">VFX</span><span class="tag">???</span>`
-      : `${roleTag(p.role)}${p.role === "AR" && modeInfo().flexAR ? `<span class="tag">Bat or bowl spot</span>` : ""}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`;
+      : `${roleTag(p.role)}${p.role === flexRoleId() && modeInfo().flexAR ? `<span class="tag">${esc(packId() === "ipl" ? "Bat or bowl spot" : `${flexSlotsPhrase()} spot`)}</span>` : ""}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`;
   }
   const stats = document.getElementById("player-intro-stats");
   if (stats) {
     stats.hidden = hidden;
     stats.innerHTML = hidden ? "" : `
-      <div class="player-intro-stat"><span>Batting</span><strong>${esc(p.batting)}</strong>${meter(p.batting)}</div>
-      <div class="player-intro-stat"><span>Bowling</span><strong>${esc(p.bowling)}</strong>${meter(p.bowling)}</div>
+      ${packStats() ? packStats().map((d) => `<div class="player-intro-stat"><span>${esc(d.label)}</span><strong>${esc(p.stats ? p.stats[d.id] : "—")}</strong>${meter(p.stats ? p.stats[d.id] : 0)}</div>`).join("") : `<div class="player-intro-stat"><span>Batting</span><strong>${esc(p.batting)}</strong>${meter(p.batting)}</div>
+      <div class="player-intro-stat"><span>Bowling</span><strong>${esc(p.bowling)}</strong>${meter(p.bowling)}</div>`}
     `;
   }
   const bid = document.getElementById("player-intro-bid");
@@ -1154,14 +1233,15 @@ function meter(value) {
 }
 
 function roleTag(role) {
-  return `<span class="tag role-${esc(role)}">${esc(role)}</span>`;
+  return `<span class="tag role-${esc(role)}">${esc(roleShort(role))}</span>`;
 }
 
 /** Role tag for a squad entry; a Rapid/Bullet all-rounder also shows which spot he fills. */
 function roleTagFor(entry) {
   const role = entry && entry.player && entry.player.role;
-  if (role === "AR" && entry.slot) {
-    return `<span class="tag role-AR" title="Fills a ${entry.slot === "BOWL" ? "bowling" : "batting"} spot">AR <span class="slot-sfx">· ${entry.slot === "BOWL" ? "bowl" : "bat"}</span></span>`;
+  if (role === flexRoleId() && entry.slot) {
+    const sfx = packId() === "ipl" ? (entry.slot === "BOWL" ? "bowl" : "bat") : roleShort(entry.slot).toLowerCase();
+    return `<span class="tag role-${esc(role)}" title="Fills a ${esc(slotLabel(entry.slot))} spot">${esc(roleShort(role))} <span class="slot-sfx">· ${esc(sfx)}</span></span>`;
   }
   return roleTag(role);
 }
@@ -1195,16 +1275,28 @@ function modeInfo() {
 
 function modePill() {
   const m = modeInfo();
-  return `<span class="pill mode-pill">${esc(m.name)} · ${m.squadSize} players</span>`;
+  return `<span class="pill mode-pill">${esc(m.name)} · ${m.squadSize} ${packId() === "ipl" ? "players" : `${packUi("introNoun", "player")}s`}</span>`;
+}
+
+/** Game types for the picked theme: the pack's own modes, or the three IPL ones. */
+function packModeList(id) {
+  const p = themePacks.find((t) => t.id === id);
+  if (p && Array.isArray(p.modes) && p.modes.length && p.modes[0].quota) return p.modes;
+  return ["classical", "rapid", "bullet"].map((m) => MODE_FALLBACKS[m]);
+}
+
+function defaultModeFor(id) {
+  const p = themePacks.find((t) => t.id === id);
+  return (p && p.defaultMode) || "classical";
 }
 
 function gameModeCards() {
-  return ["classical", "rapid", "bullet"].map((id) => {
-    const m = MODE_FALLBACKS[id];
+  return packModeList(selectedPack).map((m) => {
+    const id = m.id;
     const on = selectedMode === id;
     return `<button type="button" class="game-mode ${on ? "selected" : ""}" data-mode="${id}" role="radio" aria-checked="${on ? "true" : "false"}">
       <strong>${esc(m.name)}</strong>
-      <span class="game-mode-size">${m.squadSize}-player squad</span>
+      <span class="game-mode-size">${m.squadSize}-${esc(packId() === "ipl" ? "player" : (packUi("introNoun", "player")))} squad</span>
       <small>${esc(m.compositionLabel)}</small>
     </button>`;
   }).join("");
@@ -1260,10 +1352,91 @@ function phaseLabel(phase) {
   return PHASE_LABELS[phase] || String(phase || "");
 }
 
+/** IPL's static page text, kept so switching themes back restores it. */
+let shellDefaults = null;
+
+function captureShellDefaults() {
+  if (shellDefaults) return shellDefaults;
+  const q = (sel) => document.querySelector(sel);
+  shellDefaults = {
+    title: document.title,
+    description: (q('meta[name="description"]') || {}).content || "",
+    brandH1: (q(".brand h1") || {}).textContent || "",
+    kicker: (q(".brand-kicker") || {}).textContent || "",
+    rulesTitle: (q("#rules-title") || {}).textContent || "",
+    rulesHtml: (q(".rules-list") || {}).innerHTML || "",
+    stampSold: (q(".stamp-sold") || {}).textContent || "Sold!",
+    stampUnsold: (q(".stamp-unsold") || {}).textContent || "Unsold",
+  };
+  return shellDefaults;
+}
+
+/** Brand, rules text, sold stamps and the theme stylesheet follow the pack in play. */
+function applyPackShell() {
+  const d = captureShellDefaults();
+  const id = packId();
+  document.documentElement.dataset.pack = id;
+  const ui = (curPack() && curPack().ui) || {};
+  const set = (sel, text) => { const el = document.querySelector(sel); if (el && el.textContent !== text) el.textContent = text; };
+  set(".brand h1", ui.title || d.brandH1);
+  set(".brand-kicker", ui.kicker || d.kicker);
+  set("#rules-title", ui.rulesTitle || d.rulesTitle);
+  set(".stamp-sold", ui.stampSold || d.stampSold);
+  set(".stamp-unsold", ui.stampUnsold || d.stampUnsold);
+  const rules = document.querySelector(".rules-list");
+  const rulesHtml = Array.isArray(ui.rules) ? ui.rules.map((r) => `<li>${esc(r)}</li>`).join("") : d.rulesHtml;
+  if (rules && rules.innerHTML !== rulesHtml) rules.innerHTML = rulesHtml;
+  const wantTitle = ui.documentTitle || d.title;
+  if (document.title !== wantTitle) document.title = wantTitle;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.content = ui.description || d.description;
+}
+
+/** Roles, flex role and currency words for the shared client logic. */
+function configurePack() {
+  const pack = curPack();
+  if (window.IplState && IplState.configure) IplState.configure(state && state.mode, pack);
+  if (window.IplRing && IplRing.configure) IplRing.configure({ flexRole: flexRoleId(), plural: currencyWords().plural });
+  applyPackShell();
+}
+
+/** Names that themed wording must not touch: camps, co-owners, survivors. */
+function protectedNames() {
+  const out = new Set();
+  const add = (v) => { if (v && typeof v === "string") out.add(v); };
+  if (!state) return [];
+  for (const f of state.franchises || []) {
+    add(f.name);
+    if (f.franchise) { add(f.franchise.name); add(f.franchise.realName); add(f.franchise.character); }
+    for (const s of f.squad || []) add(s.player && s.player.name);
+  }
+  for (const e of state.soldLog || []) add(e.player && e.player.name);
+  add(state.auction && state.auction.nominee && state.auction.nominee.name);
+  for (const c of state.characters || []) { add(c.name); add(c.realName); add(c.character); }
+  for (const t of (state.tournament && state.tournament.teams) || []) for (const s of t.squad || []) add(s.player && s.player.name);
+  return [...out];
+}
+
+let themePass = null;
+/** Re-word static UI strings ("Captain", "Sold") for themed packs. A no-op for IPL. */
+function scheduleThemePass() {
+  const pack = curPack();
+  if (!pack || !pack.textSwaps || !window.IplVocab || themePass) return;
+  themePass = requestAnimationFrame(() => {
+    themePass = null;
+    const p = curPack();
+    if (!p || !p.textSwaps) return;
+    IplVocab.themeDom(document.body, p, protectedNames());
+  });
+}
+
+if (typeof MutationObserver === "function" && typeof document !== "undefined") {
+  new MutationObserver(scheduleThemePass).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 function renderTop() {
   parkRulesButton();
-  // Lets a pack restyle the page later (CSS can key off html[data-pack]).
-  document.documentElement.dataset.pack = (state && state.pack && state.pack.id) || selectedPack || "ipl";
+  configurePack();
   if (!state || !state.code || state.phase === "ended") {
     topMeta.hidden = true;
     topMeta.innerHTML = "";
@@ -1362,11 +1535,11 @@ function homeView() {
           <h2>Create a room</h2>
           <div class="game-mode-block theme-block">
             <p class="game-mode-label" id="theme-label">Theme</p>
-            <div class="theme-cards" role="radiogroup" aria-labelledby="theme-label">${themeCards(selectedPack)}</div>
+            <div class="theme-cards no-theme" role="radiogroup" aria-labelledby="theme-label">${themeCards(selectedPack)}</div>
           </div>
           <div class="game-mode-block">
             <p class="game-mode-label" id="game-type-label">Game type</p>
-            <div class="game-modes" role="radiogroup" aria-labelledby="game-type-label">${gameModeCards()}</div>
+            <div class="game-modes" id="game-modes" role="radiogroup" aria-labelledby="game-type-label">${gameModeCards()}</div>
           </div>
           <div class="actions">
             <button class="btn" id="create">Create room</button>
@@ -1414,11 +1587,21 @@ function boosterPreviewHtml() {
 /** Host: collapsible theme picker. Everyone else: the theme name. */
 function themeLobbyHtml(isHost) {
   const cur = (state && state.pack) || themePacks.find((t) => t.id === selectedPack) || themePacks[0];
-  if (!isHost) return `<p class="lobby-theme">Theme · <strong>${esc(cur.name)}</strong></p>`;
+  if (!isHost) return `<p class="lobby-theme no-theme">Theme · <strong>${esc(cur.name)}</strong></p>`;
   return `<details class="lobby-theme-picker" id="lobby-theme">
-      <summary>Theme · <strong>${esc(cur.name)}</strong></summary>
-      <div class="theme-cards" role="radiogroup" aria-label="Theme">${themeCards(cur.id)}</div>
+      <summary class="no-theme">Theme · <strong>${esc(cur.name)}</strong></summary>
+      <div class="theme-cards no-theme" role="radiogroup" aria-label="Theme">${themeCards(cur.id)}</div>
     </details>`;
+}
+
+/** Host: pick the game type in the lobby (needed after a theme switch). Only shown when the pack has several. */
+function modeSelectHtml(isHost, mode) {
+  const list = packModeList(packId());
+  if (!isHost || list.length < 2) return "";
+  return `<div class="lobby-purse lobby-gametype">
+        <label for="lobby-mode-select">Game type</label>
+        <select id="lobby-mode-select">${list.map((m) => `<option value="${esc(m.id)}" ${m.id === mode.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>
+      </div>`;
 }
 
 function lobbyView() {
@@ -1445,7 +1628,7 @@ function lobbyView() {
       const aria = used && owner ? `${label}, taken by ${owner}` : tip || label;
       const img = imgFn ? imgFn(pack, { alt: tip || label, className: "team-mark-img" }) : "";
       const power = pack.power && pack.power.name ? pack.power : null;
-      const powerTip = power ? `${power.name}${power.description ? ` — ${power.description}` : ""}` : "";
+      const powerTip = power ? `${power.name}${(themedPowerText(power) || power.description) ? ` — ${themedPowerText(power) || power.description}` : ""}` : "";
       const powerLine = selected && power ? `<span class="character-power" title="${esc(powerTip)}">${esc(power.name)}</span>` : "";
       const nameLine = label ? `<span class="character-label">${esc(label)}</span>` : "";
       return `<button type="button" class="character-choice logo-choice ${selected ? "selected" : ""} ${used ? "taken" : ""}" data-character="${esc(pack.id)}" data-identity="${esc(pack.id)}" style="--c:${esc(pack.color)}" ${used ? "disabled" : ""} title="${esc(tip || label)}" aria-label="${esc(aria)}">
@@ -1513,7 +1696,8 @@ function lobbyView() {
       </div>
       <div class="lobby-settings">
         ${themeLobbyHtml(isHost)}
-        <p class="lobby-mode">${esc(mode.name)} · ${esc(mode.compositionLabel)}${mode.flexAR ? " · 1 AR may fill a BAT or BOWL spot" : ""}</p>
+        ${modeSelectHtml(isHost, mode)}
+        <p class="lobby-mode">${esc(mode.name)} · ${esc(mode.compositionLabel)}${mode.flexAR ? ` · 1 ${esc(flexNounText())} may fill a ${esc(flexSlotsPhrase())} spot` : ""}</p>
         ${purseSelect}
         ${timerSelect}
       </div>
@@ -1539,14 +1723,14 @@ function lobbyView() {
 /** The quota role a squad entry fills: a Rapid/Bullet all-rounder fills the spot he was slotted into. */
 function effectiveSlotRole(entry, flex) {
   const role = entry.player.role;
-  if (flex && role === "AR" && flex.slots.includes(entry.slot)) return entry.slot;
+  if (flex && role === flexRoleId() && flex.slots.includes(entry.slot)) return entry.slot;
   return role;
 }
 
 function slotRows(franchise) {
   const quota = (modeInfo().quota) || { BAT: 4, WK: 1, AR: 2, BOWL: 4 };
   const flex = modeInfo().flexAR || null;
-  const groups = ["BAT", "WK", "AR", "BOWL"]
+  const groups = (modeInfo().roleIds || ["BAT", "WK", "AR", "BOWL"])
     .map((role) => [role, quota[role] || 0])
     .filter(([, n]) => n > 0);
   const rows = [];
@@ -1556,17 +1740,17 @@ function slotRows(franchise) {
     for (let i = 0; i < count; i++) {
       const slot = matches[i];
       if (slot) {
-        const isAr = Boolean(flex && slot.player.role === "AR");
+        const isAr = Boolean(flex && slot.player.role === flexRoleId());
         rows.push({
           role,
-          label: isAr ? "AR" : role,
+          label: isAr ? roleShort(flexRoleId()) : roleShort(role),
           filled: true,
           name: slot.player.name,
           cap: Boolean(slot.isCaptain),
           price: money(slot.priceLakhs),
         });
       } else {
-        rows.push({ role, label: role, filled: false, name: "Open slot", cap: false, price: "—" });
+        rows.push({ role, label: roleShort(role), filled: false, name: "Open slot", cap: false, price: "—" });
       }
     }
   }
@@ -1690,7 +1874,7 @@ function powerButtonHtml() {
   const blocked = powerUseBlocked(you, used);
   const disabled = used || busy || blocked;
   const why = disabled ? powerDisabledReason() : null;
-  const title = why || you.canUsePowerReason || power.description || power.name;
+  const title = why || you.canUsePowerReason || themedPowerText(power) || power.description || power.name;
   const label = used ? `${power.name} used` : power.name;
   const whyHtml = why
     ? `<p class="power-why" id="power-why">${esc(why)}</p>`
@@ -1732,13 +1916,14 @@ function openPowerConfirm() {
   const nameEl = document.getElementById("power-confirm-name");
   if (nameEl) nameEl.textContent = power.name || "Power";
   const funnyEl = document.getElementById("power-confirm-funny");
-  const funny = (power.funnyDesc || "").trim();
+  const themedRule = themedPowerText(power);
+  const funny = themedRule ? "" : (power.funnyDesc || "").trim();
   if (funnyEl) {
     funnyEl.textContent = funny;
     funnyEl.hidden = !funny;
   }
   const descEl = document.getElementById("power-confirm-desc");
-  const rule = (power.shortDesc || (!funny && power.description) || "").trim();
+  const rule = (themedRule || power.shortDesc || (!funny && power.description) || "").trim();
   if (descEl) {
     descEl.textContent = rule;
     descEl.hidden = !rule;
@@ -1783,7 +1968,7 @@ function fillPowerModal(evt) {
   const teamEl = document.getElementById("power-team");
   if (teamEl) teamEl.textContent = evt.message || (evt.name ? `${evt.name} used their power` : "");
   const desc = document.getElementById("power-desc");
-  if (desc) desc.textContent = evt.description || "";
+  if (desc) desc.textContent = themedPowerText({ id: evt.powerId }) || evt.description || "";
   return modal;
 }
 
@@ -2093,7 +2278,7 @@ function auctionView() {
               <span class="bail b1"></span><span class="bail b2"></span>
               <span class="stump s1"></span><span class="stump s2"></span><span class="stump s3"></span>
             </div>
-            <div class="hub ${isMarqueePlayer(p) ? "is-marquee" : ""} ${p.role === "WK" ? "is-wk" : ""} ${hubRatingOpen && !p.vfxHidden ? "is-rating" : ""}" id="auction-hub" role="button" tabindex="0" aria-pressed="${hubRatingOpen && !p.vfxHidden ? "true" : "false"}" aria-label="${p.vfxHidden ? "Current player hidden" : (p.role === "WK" ? "Show batting, bowling and fielding ratings" : "Show batting and bowling ratings")}" style="--c:${esc(a.currentBidderColor || "var(--gold)")}">
+            <div class="hub ${isMarqueePlayer(p) ? "is-marquee" : ""} ${p.role === "WK" ? "is-wk" : ""} ${hubRatingOpen && !p.vfxHidden ? "is-rating" : ""}" id="auction-hub" role="button" tabindex="0" aria-pressed="${hubRatingOpen && !p.vfxHidden ? "true" : "false"}" aria-label="${p.vfxHidden ? "Current player hidden" : (packStats() ? "Show survival stats" : p.role === "WK" ? "Show batting, bowling and fielding ratings" : "Show batting and bowling ratings")}" style="--c:${esc(a.currentBidderColor || "var(--gold)")}">
               <div class="hub-inner">
                 <div class="hub-identity" id="hub-identity">
                   ${window.IplHeadshot ? IplHeadshot.markup(p, { id: "hub-headshot" }) : ""}
@@ -2103,7 +2288,7 @@ function auctionView() {
                     ${p.vfxHidden ? `<span class="tag vfx-tag">VFX</span>` : `${roleTag(p.role)}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`}
                   </div>
                 </div>
-                ${p.vfxHidden ? "" : `<div class="hub-rating${p.role === "WK" ? " is-wk" : ""}" id="hub-rating">
+                ${p.vfxHidden ? "" : packStats() ? `<div class="hub-rating is-stats" id="hub-rating">${packStats().map((d) => `<div class="hub-stat"><p class="hub-stat-label">${esc(d.short)}</p><p class="hub-stat-value">${p.stats && p.stats[d.id] != null ? esc(p.stats[d.id]) : "—"}</p></div>`).join("")}</div>` : `<div class="hub-rating${p.role === "WK" ? " is-wk" : ""}" id="hub-rating">
                     <div class="hub-stat">
                       <p class="hub-stat-label">Bat</p>
                       <p class="hub-stat-value">${p.batting != null ? p.batting : "—"}</p>
@@ -2350,7 +2535,7 @@ function syncPowerButton() {
     btn.classList.toggle("is-disabled", shouldDisable);
     if (shouldDisable) btn.setAttribute("aria-disabled", "true");
     else btn.removeAttribute("aria-disabled");
-    const title = (shouldDisable ? powerDisabledReason() : null) || (state.you && state.you.canUsePowerReason) || power.description || power.name;
+    const title = (shouldDisable ? powerDisabledReason() : null) || (state.you && state.you.canUsePowerReason) || themedPowerText(power) || power.description || power.name;
     const label = used ? `${power.name} used` : power.name;
     btn.title = title;
     btn.setAttribute("aria-label", used ? label : `Use power: ${power.name}. ${title}`);
@@ -2709,8 +2894,14 @@ function tickerView() {
   return `<div class="prep-ticker" id="prep-ticker" aria-live="polite">${items.map((e) => `<p class="prep-ticker-item">${esc(e.message)}</p>`).join("")}</div>`;
 }
 
+function packHasFeature(name) {
+  const p = curPack();
+  return !(p && p.features && p.features[name] === false);
+}
+
 function captainView() {
   const you = state.you;
+  const gauntlet = !packHasFeature("boosters");
   const left = formatClock(remainingMs(state.captainEndsAt));
   const catalog = state.boosterCatalog || [];
   const owned = new Set((you?.boosters || []).map((b) => b.id));
@@ -2718,8 +2909,8 @@ function captainView() {
     .map(
       (s) => {
         const selected = you && you.captainId === s.player.id;
-        const title = selected ? captainRevealText(s.player.name, you) : s.player.name;
-        const meta = selected ? "" : `<div class="lede" style="margin:4px 0 0">${s.player.role} · bat ${s.player.batting} · bowl ${s.player.bowling}</div>`;
+        const title = selected && !gauntlet ? captainRevealText(s.player.name, you) : s.player.name;
+        const meta = selected ? "" : `<div class="lede" style="margin:4px 0 0">${esc(roleShort(s.player.role))} · ${esc(packStats() ? statLine(s.player) : `bat ${s.player.batting} · bowl ${s.player.bowling}`)}</div>`;
         return `
       <button class="pick ${selected ? "selected" : ""}" data-captain="${esc(s.player.id)}">
         <strong>${esc(title)}</strong>
@@ -2763,6 +2954,23 @@ function captainView() {
     })
     .join("");
   const board = (state.franchises || []).map((f) => prepCard(f)).join("");
+  if (gauntlet) {
+    return `
+    <section class="prep-screen is-gauntlet" id="prep-screen">
+      <header class="prep-timer-bar">
+        <p class="lbl">Choose your leader</p>
+        <div class="prep-clock" id="prep-clock">${left}</div>
+        <p class="lede">The night is coming. Pick who leads your camp.</p>
+      </header>
+      <div class="panel prep-you">
+        <h2>Choose your leader</h2>
+        <p class="lede">Your leader's stats count for ${esc(String(Math.round(((curPack().finale || {}).leaderBoost || 1.15) * 100 - 100)))}% more on every night. ${you ? `${money(you.purseLakhs)} left over becomes extra starting HP.` : ""} Auto-picks if time runs out.</p>
+        <div class="captain-grid">${picks}</div>
+      </div>
+      ${tickerView()}
+      <div class="prep-board">${board}</div>
+    </section>`;
+  }
   return `
     <section class="prep-screen" id="prep-screen">
       <header class="prep-timer-bar">
@@ -3293,6 +3501,7 @@ function resultsTeamByName(name) {
 }
 
 function playerStatLines(slot) {
+  if (packStats() && slot && slot.player && slot.player.stats) return [statLine(slot.player)];
   const st = (slot && slot.stats) || {};
   const role = slot && slot.player ? slot.player.role : "";
   const bats = role === "BAT" || role === "WK" || role === "AR";
@@ -3319,6 +3528,9 @@ function strengthStat(label, value) {
 
 function strengthBreakdownHtml(team) {
   if (!team) return "";
+  if (team.statTotals && packStats()) {
+    return `<div class="sheet-strength">${packStats().map((d) => strengthStat(d.label, Math.round(team.statTotals[d.id] || 0))).join("")}</div>`;
+  }
   const bat = team.battingStrength;
   const bowl = team.bowlingStrength;
   const field = team.fieldingStrength;
@@ -3339,7 +3551,9 @@ function fillResultsTeamSheet(name) {
   const cid = characterIdOf(team);
   const mark = teamMark({ id: cid, characterId: cid, color: team.color, color2: team.color2, text: team.text }, "lg", team.name);
   const form = formPctOf(team) != null ? formLabel(team) : "";
-  const record = resultRecord(team);
+  const record = team.survived != null
+    ? (team.survived ? `${team.hp} HP · ${team.alive} alive` : `${(team.casualties || []).length} lost`)
+    : resultRecord(team);
   const rows = (team.squad || []).map((s) => {
     const p = s.player || {};
     const shotId = `sheet-shot-${esc(p.id || "")}`;
@@ -3348,7 +3562,7 @@ function fillResultsTeamSheet(name) {
     return `<li class="sheet-player ${top ? "is-top" : ""}">
       <div class="sheet-shot" id="${shotId}"></div>
       <div class="sheet-player-body">
-        <p class="sheet-player-name">${s.isCaptain ? '<span class="cap">CAP</span> ' : ""}${esc(s.isCaptain ? captainRevealText(p.name || "", team) : (p.name || ""))}${top ? ' <span class="sheet-top-tag">Top performer</span>' : ""}</p>
+        <p class="sheet-player-name">${s.isCaptain ? `<span class="cap">${packId() === "ipl" ? "CAP" : "LEAD"}</span> ` : ""}${esc(s.isCaptain && team.survived == null ? captainRevealText(p.name || "", team) : (p.name || ""))}${top ? ' <span class="sheet-top-tag">Top performer</span>' : ""}${(team.casualties || []).some((c) => c.id === p.id) ? ' <span class="sheet-top-tag is-lost">Lost</span>' : ""}</p>
         <p class="sheet-player-meta">${roleTagFor(s)} · ${money(s.priceLakhs)}</p>
         <p class="sheet-player-stats">${lines}</p>
       </div>
@@ -3392,7 +3606,7 @@ function openResultsTeamSheet(name) {
 }
 
 function bindResultsTeamSheet() {
-  document.querySelectorAll(".result-card[data-team-name], .champion-hero[data-team-name]").forEach((card) => {
+  document.querySelectorAll(".result-card[data-team-name], .champion-hero[data-team-name], .nights-row[data-team-name], .nights-rank[data-team-name], .nights-hero[data-team-name]").forEach((card) => {
     const open = () => openResultsTeamSheet(card.getAttribute("data-team-name"));
     card.addEventListener("click", open);
     card.addEventListener("keydown", (ev) => {
@@ -3430,8 +3644,101 @@ function auctionAwardsHtml() {
     </section>`;
 }
 
+/** Seven Nights: which night the room is watching. Each client plays the beats locally. */
+let nightsPlay = null;
+const NIGHT_MS = 5200;
+
+function nightsKey() {
+  const t = state && state.tournament;
+  return t ? `${state.code}:${t.seed}` : null;
+}
+
+function nightsState() {
+  const key = nightsKey();
+  if (!nightsPlay || nightsPlay.key !== key) {
+    if (nightsPlay && nightsPlay.timer) clearTimeout(nightsPlay.timer);
+    nightsPlay = { key, shown: 0, timer: null, settledFor: -1 };
+  }
+  return nightsPlay;
+}
+
+function nightsSetShown(n) {
+  const play = nightsState();
+  const total = IplSevenNights.nightCount(state.tournament);
+  play.shown = Math.max(0, Math.min(total + 1, n));
+  if (play.timer) clearTimeout(play.timer);
+  play.timer = null;
+  render();
+}
+
+function nightsSchedule() {
+  const play = nightsState();
+  const total = IplSevenNights.nightCount(state.tournament);
+  if (play.timer || play.shown > total) return;
+  if (state.paused) return;
+  play.timer = setTimeout(() => {
+    play.timer = null;
+    if (nightsState() === play && state.phase === "results") nightsSetShown(play.shown + 1);
+  }, play.shown === 0 ? 3600 : NIGHT_MS);
+}
+
+function nightsTeams() {
+  return (state.franchises || []).map((f) => ({
+    name: f.name,
+    color: f.franchise && f.franchise.color,
+    text: (f.franchise && (f.franchise.text || f.franchise.color)) || null,
+    franchise: f.franchise,
+  }));
+}
+
+function nightsMark(team) {
+  const fr = team.franchise || {};
+  return teamMark({ id: characterIdOf(fr), characterId: characterIdOf(fr), color: fr.color, color2: fr.color2, text: fr.text }, "sm", team.name);
+}
+
+function nightsView() {
+  const t = state.tournament;
+  const play = nightsState();
+  const total = IplSevenNights.nightCount(t);
+  const ctx = {
+    t,
+    shown: play.shown,
+    teams: nightsTeams(),
+    squadSize: state.squadSize || modeInfo().squadSize,
+    mark: nightsMark,
+    settled: play.settledFor === play.shown,
+  };
+  if (play.shown <= 0) return IplSevenNights.introHtml(ctx);
+  if (play.shown > total) return IplSevenNights.finalHtml(ctx);
+  return IplSevenNights.nightHtml(ctx);
+}
+
+function wireNights() {
+  const t = state && state.tournament;
+  if (!t || t.family !== "gauntlet") return;
+  const play = nightsState();
+  const total = IplSevenNights.nightCount(t);
+  document.getElementById("nights-next")?.addEventListener("click", () => nightsSetShown(play.shown + 1));
+  document.getElementById("nights-skip")?.addEventListener("click", () => nightsSetShown(total + 1));
+  document.getElementById("nights-replay")?.addEventListener("click", () => nightsSetShown(0));
+  // Bars start at last night's HP and slide to this night's.
+  if (play.settledFor !== play.shown) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll(".nights-hp i[data-to]").forEach((el) => { el.style.width = `${el.getAttribute("data-to")}%`; });
+    }));
+    play.settledFor = play.shown;
+  }
+  if (play.shown > total && window.IplFx && typeof IplFx.celebrateChampion === "function" && play.celebrated !== play.key) {
+    play.celebrated = play.key;
+    const champ = (t.positions || [])[0];
+    if (champ && champ.survived) IplFx.celebrateChampion({ colors: [champ.color, champ.color2, "#ff7a1a", "#ffffff"].filter(Boolean) });
+  }
+  nightsSchedule();
+}
+
 function resultsView() {
   const t = state.tournament;
+  if (t && t.family === "gauntlet") return `<section class="results is-gauntlet">${nightsView()}</section>`;
   if (!t) {
     return `<section class="panel"><h2><span class="cricket-spinner" aria-hidden="true"></span>Simulating…</h2><p class="lede">Results incoming.</p></section>`;
   }
@@ -4114,6 +4421,19 @@ function wireShare() {
   });
 }
 
+function wireModeCards() {
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedMode = btn.getAttribute("data-mode") || defaultModeFor(selectedPack);
+      document.querySelectorAll("[data-mode]").forEach((b) => {
+        const on = b.getAttribute("data-mode") === selectedMode;
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    });
+  });
+}
+
 function wireHome() {
   const nameEl = document.getElementById("name");
   const codeEl = document.getElementById("code");
@@ -4147,23 +4467,21 @@ function wireHome() {
       const id = btn.getAttribute("data-pack") || "ipl";
       if (btn.disabled) return;
       selectedPack = id;
+      selectedMode = defaultModeFor(id);
       document.querySelectorAll(".theme-card[data-pack]").forEach((b) => {
         const on = b.getAttribute("data-pack") === id;
         b.classList.toggle("selected", on);
         b.setAttribute("aria-checked", on ? "true" : "false");
       });
+      const modes = document.getElementById("game-modes");
+      if (modes) {
+        modes.innerHTML = gameModeCards();
+        wireModeCards();
+      }
+      applyPackShell();
     });
   });
-  document.querySelectorAll("[data-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectedMode = btn.getAttribute("data-mode") || "classical";
-      document.querySelectorAll("[data-mode]").forEach((b) => {
-        const on = b.getAttribute("data-mode") === selectedMode;
-        b.classList.toggle("selected", on);
-        b.setAttribute("aria-checked", on ? "true" : "false");
-      });
-    });
-  });
+  wireModeCards();
   document.getElementById("create")?.addEventListener("click", async () => {
     if (submitting) return;
     submitting = true;
@@ -4218,6 +4536,10 @@ function wireCurrent() {
         const res = await emit("setPack", { packId: btn.getAttribute("data-pack") });
         if (res && !res.ok) toast(res.error || "Could not change the theme.");
       });
+    });
+    document.getElementById("lobby-mode-select")?.addEventListener("change", async (e) => {
+      const res = await emit("setMode", { mode: e.target.value });
+      if (res && !res.ok) toast(res.error || "Could not change the game type.");
     });
     document.getElementById("purse")?.addEventListener("change", async (e) => {
       await emit("setPurse", { pursePoints: Number(e.target.value) });
@@ -4296,7 +4618,8 @@ function wireCurrent() {
     });
   }
   bindResultsTeamSheet();
-  maybeCelebrateChampion();
+  if (state.tournament && state.tournament.family === "gauntlet") wireNights();
+  else maybeCelebrateChampion();
   document.getElementById("final-scorecard-toggle")?.addEventListener("click", () => {
     finalScorecardOpen = !finalScorecardOpen;
     updateFinalMatchUi();

@@ -84,6 +84,13 @@
     return null;
   }
 
+  // Flex role and currency word follow the theme pack (set by the app; IPL keeps AR and pts).
+  const packCfg = { flexRole: "AR", plural: "pts" };
+  function configure(next) {
+    packCfg.flexRole = (next && next.flexRole) || "AR";
+    packCfg.plural = (next && next.plural) || "pts";
+  }
+
   function reserveAfterBid(team, opts) {
     const role = opts && opts.nomineeRole;
     const q = team && team.remainingQuota;
@@ -94,7 +101,7 @@
         n += role && k === role ? Math.max(0, left - 1) : left;
       }
       // Rapid/Bullet all-rounder: he fills one open batting or bowling spot (AR has no quota of its own).
-      if (role === "AR" && team.arOpen !== undefined) n = Math.max(0, n - (team.arOpen ? 1 : 0));
+      if (role === packCfg.flexRole && team.arOpen !== undefined) n = Math.max(0, n - (team.arOpen ? 1 : 0));
       return n;
     }
     const need = slotsNeeded(team);
@@ -106,7 +113,7 @@
     opts = opts || {};
     const purseN = Number(team && team.purseLakhs);
     const purse = Number.isFinite(purseN) ? Math.max(0, Math.round(purseN)) : null;
-    const purseLabel = purse == null ? "—" : `${purse} pts`;
+    const purseLabel = purse == null ? "—" : `${purse} ${packCfg.plural}`;
     const banned = Boolean(team && team.banned);
     const eliminated = Boolean(team && team.eliminated);
     const muted = banned || eliminated;
@@ -125,7 +132,7 @@
       if (Number.isFinite(minBid) && purse != null && purse < minBid) tone = "danger";
       else if (Number.isFinite(minBid) && purse != null && purse - minBid < reserveAfterBid(team, opts)) tone = "warn";
     }
-    const shortPurse = purse == null ? "—" : `${purse}p`;
+    const shortPurse = purse == null ? "—" : `${purse}${String(packCfg.plural || "p").charAt(0)}`;
     let shortNeed;
     if (banned) shortNeed = "Ban";
     else if (eliminated) shortNeed = "Out";
@@ -1697,5 +1704,5 @@
     return layout.size;
   }
 
-  return { mount, update, setTimer, anchorFor, seatBubble, seatsFromState, slotsNeeded, bubbleHtml, ringSizePx, ringLayout, shouldRefreshRingSize, applyRingSize, layout, isRingParticipant, participatingSeats, segmentTarget, placeMeta, layoutSeatChips, measureRingCollisions, scheduleChipLayout, rectsOverlap, circleHitsRect, clampRect, initialChipRect, ellipseHitsRect, ringOuterEllipse };
+  return { configure, mount, update, setTimer, anchorFor, seatBubble, seatsFromState, slotsNeeded, bubbleHtml, ringSizePx, ringLayout, shouldRefreshRingSize, applyRingSize, layout, isRingParticipant, participatingSeats, segmentTarget, placeMeta, layoutSeatChips, measureRingCollisions, scheduleChipLayout, rectsOverlap, circleHitsRect, clampRect, initialChipRect, ellipseHitsRect, ringOuterEllipse };
 });

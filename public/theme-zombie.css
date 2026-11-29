@@ -1,0 +1,174 @@
+/* Zombie Apocalypse theme. Everything is keyed on html[data-pack="zombie"] (or the
+   Seven Nights classes, which only exist in a gauntlet room), so IPL is untouched. */
+
+html[data-pack="zombie"] {
+  --bg: #0b0807;
+  --bg-2: #130d0a;
+  --card: #1a120e;
+  --card-2: #261811;
+  --line: rgba(255, 122, 26, 0.26);
+  --gold: #ff7a1a;
+  --gold-2: #ffb36b;
+  --orange: #ff7a1a;
+  --text: #f6efe9;
+  --muted: #b9a89c;
+  --danger: #ff4d4d;
+  --ok: #9bd45a;
+  --pitch: #2a1a12;
+  --pitch-2: #1a100b;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+html[data-pack="zombie"],
+html[data-pack="zombie"] body {
+  background: #0b0807;
+}
+html[data-pack="zombie"] body {
+  background-image:
+    radial-gradient(900px 420px at 50% -10%, rgba(255, 122, 26, 0.16), transparent 60%),
+    radial-gradient(700px 380px at 100% 10%, rgba(120, 20, 20, 0.28), transparent 55%);
+}
+html[data-pack="zombie"] .stadium {
+  background:
+    radial-gradient(900px 420px at 50% -8%, rgba(255, 122, 26, 0.16), transparent 58%),
+    radial-gradient(600px 400px at 0% 100%, rgba(110, 20, 20, 0.35), transparent 60%),
+    linear-gradient(180deg, #120b08 0%, #0d0806 55%, #080504 100%);
+}
+html[data-pack="zombie"] .stadium-pitch,
+html[data-pack="zombie"] .stadium-crowd,
+html[data-pack="zombie"] .stadium-floods,
+html[data-pack="zombie"] .auction-stumps { display: none; }
+html[data-pack="zombie"] .brand-ball { display: none; }
+html[data-pack="zombie"] .brand::before {
+  content: "\2623";
+  color: var(--gold);
+  font-size: 26px;
+  filter: drop-shadow(0 0 8px rgba(255, 122, 26, 0.7));
+}
+html[data-pack="zombie"] .btn { background: var(--gold); color: #1b0c00; }
+html[data-pack="zombie"] .btn.secondary { background: transparent; color: var(--text); border: 1px solid rgba(255, 122, 26, 0.4); }
+html[data-pack="zombie"] input,
+html[data-pack="zombie"] select { background: #120c09; border-color: rgba(255, 122, 26, 0.3); }
+html[data-pack="zombie"] .panel { background: linear-gradient(180deg, rgba(255, 122, 26, 0.05), transparent 45%), var(--card); }
+
+/* Role tags */
+.tag.role-FGT { background: #3b1712; color: #ff9b86; }
+.tag.role-SCT { background: #162f27; color: #8be0b5; }
+.tag.role-MED { background: #14303a; color: #8fd8ee; }
+.tag.role-ENG { background: #38290f; color: #ffcf7a; }
+.tag.role-DRF { background: #2c1a3d; color: #d2aaff; }
+.player-headshot.role-FGT .player-headshot-fallback { background-color: #3b1712; color: #ff9b86; }
+.player-headshot.role-SCT .player-headshot-fallback { background-color: #162f27; color: #8be0b5; }
+.player-headshot.role-MED .player-headshot-fallback { background-color: #14303a; color: #8fd8ee; }
+.player-headshot.role-ENG .player-headshot-fallback { background-color: #38290f; color: #ffcf7a; }
+.player-headshot.role-DRF .player-headshot-fallback { background-color: #2c1a3d; color: #d2aaff; }
+
+/* Photo cut-outs: warm glow behind, face kept in the circle */
+.player-headshot.is-photo {
+  background: radial-gradient(circle at 50% 38%, #3a1d10 0%, #170c07 72%);
+  box-shadow: inset 0 0 0 2px rgba(255, 122, 26, 0.55), 0 0 0 3px rgba(20, 8, 4, 0.9), 0 6px 18px rgba(255, 90, 0, 0.18);
+}
+.player-headshot.is-photo img { object-fit: cover; object-position: 50% 20%; }
+.player-headshot.is-photo .player-headshot-fallback { opacity: 0.55; }
+.player-headshot.is-photo img.is-ready ~ .player-headshot-fallback,
+.player-headshot.is-photo:has(img.is-ready) .player-headshot-fallback { opacity: 0; }
+
+/* Five survival stats on the lot card */
+.hub.is-rating .hub-rating.is-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px 4px;
+}
+.hub.is-rating .hub-rating.is-stats .hub-stat-value { font-size: clamp(18px, 6.4vw, 26px); }
+.hub-rating.is-stats .hub-stat-label { font-size: 10px; letter-spacing: 0.06em; }
+@media (max-width: 520px) {
+  .hub.is-rating .hub-rating.is-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+  .hub.is-rating .hub-rating.is-stats .hub-stat-value { font-size: clamp(16px, 5.4vw, 22px); }
+}
+
+/* Team sheet */
+.sheet-top-tag.is-lost { background: rgba(255, 77, 77, 0.18); color: #ff9b9b; }
+
+/* ===== Seven Nights ===== */
+.nights { position: relative; padding: 18px 16px 20px; overflow: hidden; }
+.nights::before {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 60% at 50% -10%, rgba(255, 122, 26, 0.16), transparent 60%);
+}
+.nights.is-boss::before { background: radial-gradient(120% 70% at 50% -10%, rgba(255, 40, 40, 0.3), transparent 62%); }
+.nights > * { position: relative; }
+.nights-progress { display: flex; gap: 6px; margin: 0 0 14px; }
+.nights-progress i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+.nights-progress i.done { background: rgba(255, 122, 26, 0.55); }
+.nights-progress i.now { background: var(--gold); box-shadow: 0 0 10px rgba(255, 122, 26, 0.8); }
+.nights-progress i.boss { background: rgba(255, 60, 60, 0.35); }
+.nights-progress i.boss.done, .nights-progress i.boss.now { background: #ff3b3b; box-shadow: 0 0 10px rgba(255, 60, 60, 0.8); }
+.nights-kicker { margin: 0 0 4px; }
+.nights-title { margin: 0 0 6px; font-size: 32px; line-height: 1; }
+.nights.is-boss .nights-title { color: #ff6a5a; text-shadow: 0 0 18px rgba(255, 60, 40, 0.5); }
+.nights-text { color: var(--muted); margin: 0 0 8px; line-height: 1.45; font-size: 15px; }
+.nights-threat { margin: 0 0 14px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.nights-threat strong { color: var(--gold-2); font-size: 15px; letter-spacing: 0; }
+.nights-teams, .nights-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nights-row, .nights-rank {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 4px solid var(--c, var(--gold));
+  border-radius: 14px;
+  padding: 10px 12px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  min-width: 0;
+}
+.nights-row:focus-visible, .nights-rank:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.nights-row.is-held { border-color: rgba(155, 212, 90, 0.35); border-left-color: var(--c, #9bd45a); }
+.nights-row.is-hit { border-color: rgba(255, 122, 26, 0.4); border-left-color: var(--c, var(--gold)); animation: nights-shake 420ms ease; }
+.nights-row.is-dead, .nights-rank.is-dead { opacity: 0.62; filter: saturate(0.5); border-left-color: #6b3a35; }
+.nights-row.is-fell { animation: nights-shake 520ms ease; opacity: 0.8; }
+.nights-row-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nights-team { font-weight: 800; letter-spacing: 0.02em; color: var(--c, var(--text)); flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nights-chip { flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+.nights-chip.held { background: rgba(155, 212, 90, 0.16); color: #b6e57a; }
+.nights-chip.hit { background: rgba(255, 122, 26, 0.18); color: #ffb36b; }
+.nights-chip.dead { background: rgba(255, 60, 60, 0.18); color: #ff8a80; }
+.nights-hp { position: relative; height: 18px; border-radius: 9px; background: rgba(0, 0, 0, 0.45); margin: 8px 0 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.07); }
+.nights-hp i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #c8431a, #ff7a1a 60%, #ffb36b); transition: width 1100ms cubic-bezier(.2, .8, .2, 1); }
+.nights-row.is-held .nights-hp i, .nights-rank.is-held .nights-hp i { background: linear-gradient(90deg, #5e8f25, #9bd45a); }
+.nights-hp b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.nights-row-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; flex-wrap: wrap; }
+.nights-dots { display: inline-flex; gap: 5px; }
+.nights-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--gold)); }
+.nights-dots i.off { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.28); }
+.nights-lost { margin: 0; font-size: 12px; color: #ff9b86; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.nights-fallen { margin-top: 14px; border-top: 1px dashed rgba(255, 255, 255, 0.14); padding-top: 10px; }
+.nights-fallen .kicker { margin: 0 0 6px; }
+.nights-fallen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.nights-fallen li { font-size: 12px; background: rgba(255, 60, 60, 0.1); border: 1px solid rgba(255, 60, 60, 0.22); border-radius: 999px; padding: 3px 9px; color: #ffc2b8; }
+.nights-fallen li span { color: #ff7a6a; font-weight: 800; margin-right: 4px; }
+.nights-fallen li small { color: var(--muted); margin-left: 4px; }
+.nights-actions { margin-top: 16px; }
+.nights-actions .btn { flex: 1 1 140px; }
+.nights-intro { text-align: center; padding: 28px 18px; }
+.nights-hero { text-align: center; padding: 16px 8px 8px; border-radius: 16px; background: radial-gradient(100% 120% at 50% 0%, rgba(255, 122, 26, 0.18), transparent 70%); cursor: pointer; }
+.nights-hero h2 { font-size: 40px; margin: 2px 0 4px; color: var(--c, var(--gold-2)); text-shadow: 0 0 22px rgba(255, 122, 26, 0.45); overflow-wrap: anywhere; }
+.nights-hero.is-wipe { cursor: default; background: radial-gradient(100% 120% at 50% 0%, rgba(255, 40, 40, 0.18), transparent 70%); }
+.nights-hero.is-wipe h2 { color: #ff6a5a; text-shadow: none; }
+.nights-sum { text-align: center; color: var(--muted); font-size: 13px; margin: 6px 0 14px; }
+.nights-rank { display: flex; gap: 10px; align-items: flex-start; }
+.nights-pos { flex: 0 0 26px; font-family: var(--display); font-size: 26px; line-height: 1; color: var(--gold-2); text-align: center; }
+.nights-rank-body { flex: 1 1 auto; min-width: 0; }
+.nights-rank-line { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.nights-casualties { font-size: 12px; color: var(--muted); }
+@keyframes nights-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nights-hp i { transition: none; }
+  .nights-row.is-hit, .nights-row.is-fell { animation: none; }
+}
+
+/* The cricket-bat glyph on primary buttons is IPL-only */
+html[data-pack="zombie"] .btn:not(.secondary):not(.danger):not(.bid-amt):not(.bid-optout)::before { display: none; }

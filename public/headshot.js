@@ -13,7 +13,7 @@
   const LOAD_TIMEOUT_MS = 1500;
   const SLOW_STREAK_LIMIT = 2;
   const SLOW_TYPES = { "slow-2g": true, "2g": true, "3g": true };
-  const ROLES = { BAT: true, WK: true, AR: true, BOWL: true };
+  const ROLES = { BAT: true, WK: true, AR: true, BOWL: true, FGT: true, SCT: true, MED: true, ENG: true, DRF: true };
 
   const session = {
     usePlaceholdersThroughout: false,
@@ -33,6 +33,12 @@
     } catch {
       return null;
     }
+  }
+
+  /** Photo cut-outs that ship with a theme pack: /packs/<pack>/<item>.webp. Same-origin, so no network heuristics apply. */
+  function packPhotoUrl(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    return /^\/packs\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(raw) ? raw : null;
   }
 
   function isOfficialHeadshotUrl(raw) {
@@ -140,12 +146,40 @@
     el.setAttribute("aria-label", wrap.getAttribute("aria-label") || "");
     el.innerHTML = wrap.innerHTML;
 
+    const photo = hidden ? null : packPhotoUrl(player && player.photo);
+    if (photo) {
+      el.classList.add("is-photo");
+      attachPackPhoto(el, photo, (player && player.name) || "");
+      return el;
+    }
     const url = officialHeadshotUrl(player && player.headshot);
     if (!shouldUseOfficialImage(url, { ...opts, hidden, vfxHidden: hidden, conn: opts.conn })) {
       return el;
     }
     attachImage(el, url, hidden ? "" : (player && player.name) || "");
     return el;
+  }
+
+  const packPhotoSeen = new Set();
+
+  function attachPackPhoto(wrap, url, alt) {
+    if (typeof document === "undefined") return null;
+    const img = document.createElement("img");
+    img.decoding = "async";
+    img.alt = alt || "";
+    img.width = 256;
+    img.height = 256;
+    img.draggable = false;
+    img.addEventListener("load", () => { packPhotoSeen.add(url); img.classList.add("is-ready"); });
+    img.addEventListener("error", () => img.remove());
+    // The lot card re-renders often; a photo already shown must not fade in again each time.
+    if (packPhotoSeen.has(url)) {
+      img.style.transition = "none";
+      img.classList.add("is-ready");
+    }
+    wrap.appendChild(img);
+    img.src = url;
+    return img;
   }
 
   function attachImage(wrap, url, alt) {
@@ -185,6 +219,14 @@
   }
 
   function prefetch(url, opts = {}) {
+    const local = packPhotoUrl(url);
+    if (local) {
+      if (typeof Image === "undefined") return false;
+      const pic = new Image();
+      pic.addEventListener("load", () => packPhotoSeen.add(local));
+      pic.src = local;
+      return true;
+    }
     if (!shouldUseOfficialImage(url, opts)) return false;
     if (typeof Image === "undefined") return false;
     const official = officialHeadshotUrl(url);
@@ -200,6 +242,7 @@
     SLOW_STREAK_LIMIT,
     session,
     officialHeadshotUrl,
+    packPhotoUrl,
     isOfficialHeadshotUrl,
     isSlowNetwork,
     resetSession,

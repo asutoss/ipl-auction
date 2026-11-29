@@ -3,6 +3,39 @@
   else root.IplState = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   const DEFAULT_QUOTA = { BAT: 4, WK: 1, AR: 2, BOWL: 4 };
+  const DEFAULT_CFG = Object.freeze({
+    roles: ["BAT", "WK", "AR", "BOWL"],
+    flex: "AR",
+    noun: "all-rounder",
+    slotsText: "batting or bowling",
+    slotStat: null,
+    plural: "pts",
+    singular: "pt",
+  });
+  let cfg = DEFAULT_CFG;
+
+  /**
+   * Roles, the flex role and the currency words come from the room's mode and
+   * theme pack. Without a pack mode (IPL) everything stays as it always was.
+   */
+  function configure(mode, pack) {
+    const roles = mode && Array.isArray(mode.roleIds) && mode.roleIds.length ? mode.roleIds.slice() : DEFAULT_CFG.roles;
+    const cur = pack && pack.id !== "ipl" && pack.currency ? pack.currency : null;
+    cfg = {
+      roles,
+      flex: (mode && mode.flexRole) || DEFAULT_CFG.flex,
+      noun: mode && mode.flexNoun ? String(mode.flexNoun).toLowerCase() : DEFAULT_CFG.noun,
+      slotsText: mode && mode.flexSlotsText ? String(mode.flexSlotsText).toLowerCase() : DEFAULT_CFG.slotsText,
+      slotStat: (mode && mode.slotStat) || null,
+      plural: cur ? (cur.short || cur.name) : DEFAULT_CFG.plural,
+      singular: cur ? cur.singular : DEFAULT_CFG.singular,
+    };
+    return cfg;
+  }
+
+  function zeroRoles() {
+    return Object.fromEntries(cfg.roles.map((r) => [r, 0]));
+  }
 
   /** Rapid and Bullet: one all-rounder can fill a batting or bowling spot (server sends arOpen for those modes only). */
   function isFlexAR(you) {
@@ -16,7 +49,7 @@
 
   function slotCounts(you, role) {
     const have = (you && you.roleCounts && role) ? (you.roleCounts[role] || 0) : 0;
-    const flexAr = role === "AR" && isFlexAR(you);
+    const flexAr = role === cfg.flex && isFlexAR(you);
     const remaining = flexAr
       ? (you.arOpen ? 1 : 0)
       : ((you && you.remainingQuota && role) ? (you.remainingQuota[role] || 0) : 0);
@@ -31,7 +64,7 @@
 
   function formatPoints(n) {
     const v = Number(n) || 0;
-    return `${v} pt${v === 1 ? "" : "s"}`;
+    return `${v} ${v === 1 ? cfg.singular : cfg.plural}`;
   }
 
   /**
@@ -41,18 +74,18 @@
    */
   function knownRole(auction) {
     const role = auction && auction.nominee && auction.nominee.role;
-    return ["BAT", "WK", "AR", "BOWL"].includes(role) ? role : null;
+    return cfg.roles.includes(role) ? role : null;
   }
 
   /** Points to keep back after this bid: 1 per slot still needed after this player. */
   function reserveAfter(you, auction) {
-    const needed = { BAT: 0, WK: 0, AR: 0, BOWL: 0, ...((you && you.remainingQuota) || {}) };
+    const needed = { ...zeroRoles(), ...((you && you.remainingQuota) || {}) };
     const role = knownRole(auction);
-    if (role === "AR" && isFlexAR(you)) {
+    if (role === cfg.flex && isFlexAR(you)) {
       const open = (you.arSlots || []).find((r) => (needed[r] || 0) > 0);
       if (open) needed[open] -= 1;
     } else if (role) needed[role] = Math.max(0, (needed[role] || 0) - 1);
-    const total = ["BAT", "WK", "AR", "BOWL"].reduce((sum, r) => sum + Math.max(0, needed[r] || 0), 0);
+    const total = cfg.roles.reduce((sum, r) => sum + Math.max(0, needed[r] || 0), 0);
     return role ? total : Math.max(0, total - 1);
   }
 
@@ -65,8 +98,8 @@
     if (you.complete || slots.squadLeft <= 0) {
       return `Squad full (${slots.squadHave}/${slots.squadCap} spots)`;
     }
-    if (role === "AR" && isFlexAR(you) && slots.remaining <= 0) {
-      return you.hasAR ? "You already have your one all-rounder." : "No batting or bowling spot is free for an all-rounder.";
+    if (role === cfg.flex && isFlexAR(you) && slots.remaining <= 0) {
+      return you.hasAR ? `You already have your one ${cfg.noun}.` : `No ${cfg.slotsText} spot is free for ${/^[aeiou]/.test(cfg.noun) ? "an" : "a"} ${cfg.noun}.`;
     }
     if (role && slots.remaining <= 0) {
       return `Squad full (${slots.have}/${slots.cap} ${role} spots)`;
@@ -131,12 +164,12 @@
   function recomputeTeam(team, quotas, squadSize, flex) {
     if (!team) return team;
     const q = quotas || DEFAULT_QUOTA;
-    const have = { BAT: 0, WK: 0, AR: 0, BOWL: 0 };
+    const have = zeroRoles();
     let overseas = 0;
     const loose = [];
     for (const s of team.squad || []) {
       if (have[s.player.role] != null) have[s.player.role] += 1;
-      if (flex && s.player.role === "AR") {
+      if (flex && s.player.role === cfg.flex) {
         if (flex.slots.includes(s.slot)) have[s.slot] += 1;
         else loose.push(s);
       }
@@ -148,7 +181,11 @@
       const open = flex.slots.filter((r) => (q[r] || 0) - (have[r] || 0) > 0);
       if (!open.length) continue;
       let slot = open[0];
-      if (open.length > 1) {
+      if (open.length > 1 && cfg.slotStat) {
+        const stat = (r) => Number(s.player.stats && s.player.stats[cfg.slotStat[r]]) || 0;
+        const best = [...open].sort((a, b) => stat(b) - stat(a) || ((q[b] || 0) - (have[b] || 0)) - ((q[a] || 0) - (have[a] || 0)));
+        slot = best[0];
+      } else if (open.length > 1) {
         const bat = Number(s.player.batting) || 0;
         const bowl = Number(s.player.bowling) || 0;
         if (bat !== bowl) slot = bowl > bat ? "BOWL" : "BAT";
@@ -162,11 +199,11 @@
       have[slot] += 1;
     }
     if (flex) {
-      const hasAR = have.AR > 0;
+      const hasAR = have[cfg.flex] > 0;
       const open = flex.slots.filter((r) => (q[r] || 0) - (have[r] || 0) > 0);
       team.hasAR = hasAR;
       team.arSlots = open;
-      team.arOpen = have.AR < (flex.max || 1) && open.length > 0;
+      team.arOpen = have[cfg.flex] < (flex.max || 1) && open.length > 0;
     }
     team.roleCounts = have;
     team.overseasCount = overseas;
@@ -205,7 +242,7 @@
     if (!you || !auction) return false;
     if (you.eliminated || you.complete) return false;
     const role = knownRole(auction);
-    if (role === "AR" && isFlexAR(you)) return Boolean(you.arOpen);
+    if (role === cfg.flex && isFlexAR(you)) return Boolean(you.arOpen);
     if (role && you.remainingQuota && (you.remainingQuota[role] || 0) <= 0) return false;
     return true;
   }
@@ -230,7 +267,7 @@
       return {
         step,
         amount,
-        label: `${amount} pt${amount === 1 ? "" : "s"}`,
+        label: `${amount} ${amount === 1 ? cfg.singular : cfg.plural}`,
         affordable,
         show: affordable,
         enabled: affordable && !paused,
@@ -755,6 +792,6 @@
     if (evt.isDefaultBidLeading != null) state.auction.isDefaultBidLeading = Boolean(evt.isDefaultBidLeading);
   }
 
-  return { applyDelta, decorateAuctionYou, recomputeTeam, flexOf, isFlexAR, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, lotEffectLines, applyLotEffects, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };
+  return { configure, applyDelta, decorateAuctionYou, recomputeTeam, flexOf, isFlexAR, canAffordAmount, canVoluntaryBid, bidChoices, bidBlockReason, slotCounts, findTeam, isLowBudget, remainingOpenSpots, lotEffectLines, applyLotEffects, LOW_BUDGET_FLOOR_PTS, MIN_START_BID_PTS };
 
 });
