@@ -6,6 +6,7 @@
  * scorecard resolvers join this registry as packs need them.
  */
 const { simulateTournament } = require("../simulate");
+const gauntlet = require("./gauntlet");
 
 const RESOLVERS = {
   "ipl-tournament": {
@@ -14,6 +15,7 @@ const RESOLVERS = {
       return simulateTournament(teams, seed, { mode: opts && opts.mode });
     },
   },
+  gauntlet: gauntlet.resolver,
 };
 
 function getResolver(id) {
