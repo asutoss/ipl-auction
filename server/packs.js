@@ -53,6 +53,16 @@ function validateManifest(m) {
       if ((cfg.stats || []).join() !== statIds) errs.push("finale.config.stats must match stats");
     }
   }
+  if (m.family === "scorecard") {
+    if (!Array.isArray(m.stats) || !m.stats.length) errs.push("stats are required for a scorecard pack");
+    const cfg = m.finale && m.finale.config;
+    const statIds = (m.stats || []).map((s) => s.id).join();
+    if (!cfg) errs.push("finale.config is required for a scorecard pack");
+    else {
+      for (const e of require("./finale/scorecard").validateConfig(cfg)) errs.push(`finale.config: ${e}`);
+      if ((cfg.stats || []).join() !== statIds) errs.push("finale.config.stats must match stats");
+    }
+  }
   if (m.powerCopy) {
     const known = new Set(require("../data/characters.json").map((c) => c.power && c.power.id));
     for (const id of Object.keys(m.powerCopy)) if (!known.has(id)) errs.push(`powerCopy: unknown power ${id}`);

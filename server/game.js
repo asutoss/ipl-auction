@@ -792,6 +792,11 @@ class GameRoom extends EventEmitter {
     return this.pack.family === "gauntlet";
   }
 
+  /** Packs whose finale is a list of beats each client plays back (gauntlet, scorecard). */
+  isBeatFinale() {
+    return this.pack.family === "gauntlet" || this.pack.family === "scorecard";
+  }
+
   hasFeature(name) {
     return !(this.pack.features && this.pack.features[name] === false);
   }
@@ -1590,7 +1595,7 @@ class GameRoom extends EventEmitter {
   }
 
   prepareFinalTimeline() {
-    if (this.isGauntlet()) return null;
+    if (this.isBeatFinale()) return null;
     if (this.finalTimeline) return this.finalTimeline;
     const match = findFinalMatch(this.tournament);
     if (!match) return null;
@@ -1716,8 +1721,8 @@ class GameRoom extends EventEmitter {
   }
 
   startResultsReveal() {
-    if (this.isGauntlet()) {
-      // The night-by-night reveal is played by each client from the finale beats.
+    if (this.isBeatFinale()) {
+      // The beat-by-beat reveal is played by each client from the finale beats.
       this.resultsReveal = null;
       this.finalTimeline = null;
       this.bump("results");
@@ -2598,6 +2603,7 @@ class GameRoom extends EventEmitter {
         points: 0,
         nrr: 0,
         ...(this.isGauntlet() ? { survived: false, hp: 0, cleared: 0, alive: 0, lost: [] } : {}),
+        ...(this.pack.family === "scorecard" ? { gross: 0, opening: 0, weekend: 0, rating: 0, verdict: "Never released" } : {}),
       });
     }
     this.tournament = result;
@@ -2608,8 +2614,8 @@ class GameRoom extends EventEmitter {
   }
 
   packTeamStrength(team) {
-    if (this.isGauntlet()) {
-      const prof = require("./finale/gauntlet").profile(team, this.pack.finale.config);
+    if (this.isBeatFinale()) {
+      const prof = require("./finale").getResolver(this.pack.finale.resolver).profile(team, this.pack.finale.config);
       const total = Object.values(prof).reduce((a, n) => a + n, 0);
       return {
         squadScore: Math.round(total),
@@ -2646,9 +2652,10 @@ class GameRoom extends EventEmitter {
     for (const pos of t.positions) {
       const team = this.franchises.find((f) => f.name === pos.name);
       if (this.isGauntlet()) pos.finish = pos.eliminated ? pos.title : (pos.survived ? "Survived" : pos.title);
+      else if (this.pack.family === "scorecard") pos.finish = pos.eliminated ? pos.title : (pos.verdict || pos.title);
       pos.formPct = team && team.formPct != null ? team.formPct : (pos.formPct != null ? pos.formPct : null);
       this.applyStrengthFields(pos, team);
-      if (!this.isGauntlet()) pos.finish = this.finishLabel(pos, playoffs);
+      if (!this.isBeatFinale()) pos.finish = this.finishLabel(pos, playoffs);
       if (team && team.franchise) {
         pos.characterId = pos.characterId || characterIdOf(team.franchise);
         pos.identityId = pos.identityId || pos.characterId;
@@ -2763,6 +2770,19 @@ class GameRoom extends EventEmitter {
         teams: this.packTeamReports(),
       };
     }
+    if (t.family === "scorecard") {
+      return {
+        family: "scorecard",
+        seed: t.seed,
+        genre: t.genre,
+        deck: t.deck,
+        beats: t.beats,
+        positions: t.positions,
+        champion: t.champion,
+        awards: [],
+        teams: this.packTeamReports(),
+      };
+    }
     const summary = {
       seed: t.seed,
       table: t.table,
@@ -2840,9 +2860,10 @@ class GameRoom extends EventEmitter {
         ...this.packTeamStrength(f),
         finish: pos ? (pos.finish || this.finishLabel(pos, t.playoffs || {})) : (f.eliminated ? "Eliminated" : null),
         ...(this.isGauntlet() && pos ? { survived: Boolean(pos.survived), hp: pos.hp, startHp: pos.startHp, cleared: pos.cleared, alive: pos.alive, casualties: pos.lost || [] } : {}),
+        ...(this.pack.family === "scorecard" && pos ? { gross: pos.gross, opening: pos.opening, weekend: pos.weekend, rating: pos.rating, verdict: pos.verdict, recordText: `${pos.gross} cr · ${Number(pos.rating).toFixed(1)}/10` } : {}),
         coOwner: pos && pos.coOwner ? pos.coOwner : (displayName(f) || null),
         topPerformerId,
-        squad: (this.isGauntlet() ? (f.squad || []) : squadInBattingOrder(f)).map((s) => ({
+        squad: (this.isBeatFinale() ? (f.squad || []) : squadInBattingOrder(f)).map((s) => ({
           player: s.player,
           priceLakhs: s.priceLakhs,
           ...(s.slot ? { slot: s.slot } : {}),

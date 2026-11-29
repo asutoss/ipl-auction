@@ -7,6 +7,7 @@
  */
 const { simulateTournament } = require("../simulate");
 const gauntlet = require("./gauntlet");
+const scorecard = require("./scorecard");
 
 const RESOLVERS = {
   "ipl-tournament": {
@@ -16,6 +17,7 @@ const RESOLVERS = {
     },
   },
   gauntlet: gauntlet.resolver,
+  scorecard: scorecard.resolver,
 };
 
 function getResolver(id) {
