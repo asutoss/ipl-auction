@@ -34,6 +34,8 @@ function stable(value) {
     const out = {};
     for (const k of Object.keys(value).sort()) {
       if (/(At|Until|Ms)$/.test(k) || k === "rejoinKey" || k === "key" || k === "createdAt" || k === "disconnectedAt") continue;
+      // `pack` was added after the snapshot (additive theme info); skipping it keeps the IPL snapshot byte-for-byte.
+      if (k === "pack") continue;
       out[k] = stable(value[k]);
     }
     return out;

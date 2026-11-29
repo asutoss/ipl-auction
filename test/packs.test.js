@@ -1,3 +1,4 @@
+process.env.CREATE_LIMIT = "0";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { getPack, listPackIds, listPublicPacks, publicPack, isSelectable, validateManifest, DEFAULT_PACK_ID } = require("../server/packs");
@@ -59,4 +60,76 @@ test("manifest validation catches broken packs", () => {
   const badDefault = { ...base, defaultMode: "zzz" };
   assert.match(validateManifest(badDefault).join(), /defaultMode/);
   assert.match(validateManifest({ id: "x", name: "X", status: "weird" }).join(), /status/);
+});
+
+test("a room carries its pack, and the finale resolver comes from the manifest", () => {
+  const { GameRoom } = require("../server/game");
+  const { getResolver } = require("../server/finale");
+  const { players, meta } = loadPlayers();
+  const room = new GameRoom({ code: "PACKTE", allPlayers: players, meta, mode: "rapid" });
+  assert.equal(room.packId, "ipl");
+  assert.equal(room.pack.finale.resolver, "ipl-tournament");
+  assert.equal(typeof getResolver(room.pack.finale.resolver).resolve, "function");
+  assert.throws(() => getResolver("nope"), /Unknown finale resolver/);
+  room.addPlayer("Ann", "s1");
+  const st = room.getState("Ann");
+  assert.equal(st.pack.id, "ipl");
+  assert.equal(st.pack.selectable, true);
+  assert.equal(st.pack.dir, undefined);
+});
+
+test("host can keep IPL, cannot pick coming-soon packs, guests cannot choose", () => {
+  const { GameRoom } = require("../server/game");
+  const { players, meta } = loadPlayers();
+  const room = new GameRoom({ code: "PACKTF", allPlayers: players, meta, mode: "rapid" });
+  room.addPlayer("Ann", "s1");
+  room.addPlayer("Bob", "s2");
+  assert.equal(room.setPack("Ann", "ipl").ok, true);
+  assert.match(room.setPack("Ann", "zombie").error, /coming soon/);
+  assert.match(room.setPack("Ann", "nope").error, /Unknown/);
+  assert.match(room.setPack("Bob", "ipl").error, /host/);
+});
+
+test("sockets: createRoom takes a packId, refuses coming-soon packs, and /api/packs lists both", async () => {
+  const { io: ioc } = require("socket.io-client");
+  const { start } = require("../server/index");
+  const ctx = await start(0);
+  const url = `http://127.0.0.1:${ctx.port}`;
+  const sockets = [];
+  const connect = () => new Promise((resolve, reject) => {
+    const s = ioc(url, { transports: ["websocket"], forceNew: true, reconnection: false });
+    sockets.push(s);
+    s.once("connect", () => resolve(s));
+    s.once("connect_error", reject);
+  });
+  const ack = (s, ev, payload) => new Promise((resolve) => s.emit(ev, payload, resolve));
+  try {
+    const res = await fetch(`${url}/api/packs`);
+    const body = await res.json();
+    assert.equal(body.defaultPack, "ipl");
+    assert.deepEqual(body.packs.map((p) => [p.id, p.selectable]), [["ipl", true], ["zombie", false]]);
+    const health = await (await fetch(`${url}/api/health`)).json();
+    assert.deepEqual(health.packs.map((p) => p.id), ["ipl", "zombie"]);
+
+    const a = await connect();
+    const bad = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "zombie" });
+    assert.equal(bad.ok, false);
+    assert.match(bad.error, /coming soon/);
+    const unknown = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "nope" });
+    assert.equal(unknown.ok, false);
+    const ok = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "ipl" });
+    assert.equal(ok.ok, true);
+    assert.equal(ctx.manager.get(ok.code).packId, "ipl");
+    assert.equal((await ack(a, "setPack", { packId: "zombie" })).ok, false);
+    assert.equal((await ack(a, "setPack", { packId: "ipl" })).ok, true);
+
+    const b = await connect();
+    const dflt = await ack(b, "createRoom", { name: "Bob", mode: "bullet" });
+    assert.equal(dflt.ok, true);
+    assert.equal(ctx.manager.get(dflt.code).packId, "ipl");
+  } finally {
+    for (const s of sockets) s.close();
+    ctx.io.close();
+    await new Promise((resolve) => ctx.server.close(() => resolve()));
+  }
 });

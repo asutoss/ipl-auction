@@ -10,6 +10,8 @@ const BID_TIMER_CHOICES = [10, 15, 25];
 /** How long a disconnected team can only be reclaimed with its rejoin key. */
 const REJOIN_GRACE_MS = Number(process.env.REJOIN_GRACE_MS) || 2 * 60 * 1000;
 const { overallRating, derivedFielding, officialHeadshotUrl } = require("./players");
+const { getPack, publicPack, isSelectable, DEFAULT_PACK_ID } = require("./packs");
+const { getResolver } = require("./finale");
 const { simulateTournament, pickCaptainIfMissing, rollTeamForm, squadStrengthBreakdown } = require("./simulate");
 const { findFinalMatch, buildFinalTimeline } = require("./final-timeline");
 const { squadInBattingOrder } = require("./match-sim");
@@ -122,9 +124,11 @@ function defaultTimers() {
 }
 
 class GameRoom extends EventEmitter {
-  constructor({ code, purseLakhs, timers, allPlayers, meta, mode, rng, seed, characterOrder }) {
+  constructor({ code, purseLakhs, timers, allPlayers, meta, mode, rng, seed, characterOrder, packId }) {
     super();
     this.code = code;
+    this.pack = getPack(packId) || getPack(DEFAULT_PACK_ID);
+    this.packId = this.pack.id;
     this.mode = resolveMode(mode);
     this.modeId = this.mode.id;
     this.purseLakhs = purseLakhs != null && Number.isFinite(Number(purseLakhs))
@@ -717,6 +721,22 @@ class GameRoom extends EventEmitter {
     this.purseLakhs = pts;
     for (const team of this.franchises) team.purseLakhs = this.purseLakhs;
     this.bump("lobby");
+    return { ok: true };
+  }
+
+  /**
+   * Host picks the theme pack in the lobby. Only ready packs can be chosen.
+   * Switching to a different pack is not wired yet (IPL is the only ready
+   * pack), so this accepts the current pack and refuses "coming soon" ones.
+   */
+  setPack(byName, packId) {
+    const f = this.findByName(byName);
+    if (!f || f.key !== this.hostKey) return { ok: false, error: "Only the host can choose the theme." };
+    if (this.phase !== "lobby") return { ok: false, error: "The theme is locked once the auction starts." };
+    const next = getPack(String(packId || ""));
+    if (!next) return { ok: false, error: "Unknown theme." };
+    if (!isSelectable(next)) return { ok: false, error: `${next.name} is coming soon.` };
+    if (next.id !== this.pack.id) return { ok: false, error: "Switching themes is not available yet." };
     return { ok: true };
   }
 
@@ -2492,7 +2512,7 @@ class GameRoom extends EventEmitter {
     this.captainEndsAt = null;
     const seed = (Date.now() ^ (Math.floor(Math.random() * 0xffffffff) >>> 0)) >>> 0;
     const active = this.activeFranchises();
-    const result = simulateTournament(active, seed, { mode: this.mode });
+    const result = getResolver(this.pack.finale.resolver).resolve(active, seed, { mode: this.mode, pack: this.pack });
     const placed = new Set(result.positions.map((p) => p.name));
     for (const f of this.franchises.filter((x) => x.eliminated)) {
       if (placed.has(f.name)) continue;
@@ -3580,6 +3600,7 @@ class GameRoom extends EventEmitter {
       eliminationLog: this.eliminationLog,
       tournament: this.summarizeTournament(includeMatches),
       slotChoice: this.packSlotChoice(),
+      pack: publicPack(this.pack),
       mode: publicMode(this.mode),
       quotas: this.mode.quota,
       squadSize: this.mode.squadSize,

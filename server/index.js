@@ -6,6 +6,7 @@ const { Server } = require("socket.io");
 const { loadPlayers } = require("./players");
 const { GameRoom, normalizeName } = require("./game");
 const { RoomManager, makeRoomCode, ROOM_CODE_LENGTH } = require("./manager");
+const { getPack, isSelectable, listPublicPacks, DEFAULT_PACK_ID } = require("./packs");
 const { DEFAULT_PURSE_LAKHS, DEFAULT_PURSE_POINTS, MIN_PLAYERS, MAX_PLAYERS, getMode, DEFAULT_MODE, listModes } = require("./rules");
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -150,9 +151,15 @@ app.get("/api/health", (_req, res) => {
     defaultPurseLakhs: DEFAULT_PURSE_LAKHS,
     defaultPursePoints: DEFAULT_PURSE_POINTS,
     modes: listModes(),
+    packs: listPublicPacks(),
+    defaultPack: DEFAULT_PACK_ID,
     defaultMode: DEFAULT_MODE,
     roomCodeLength: ROOM_CODE_LENGTH,
   });
+});
+
+app.get("/api/packs", (_req, res) => {
+  res.json({ defaultPack: DEFAULT_PACK_ID, packs: listPublicPacks() });
 });
 
 app.get("/api/rooms/:code/matches", (req, res) => {
@@ -209,6 +216,9 @@ io.on("connection", (socket) => {
     if (!manager.canAcceptRoom()) return cb && cb(manager.roomCapError());
 
     const code = makeRoomCode({ has: (c) => manager.isCodeTaken(c) });
+    const pack = getPack(payload.packId != null && payload.packId !== "" ? String(payload.packId) : DEFAULT_PACK_ID);
+    if (!pack) return cb && cb({ ok: false, error: "Unknown theme." });
+    if (!isSelectable(pack)) return cb && cb({ ok: false, error: `${pack.name} is coming soon.` });
     const modeId = payload.mode != null && payload.mode !== "" ? payload.mode : DEFAULT_MODE;
     const mode = getMode(modeId);
     if (!mode) return cb && cb({ ok: false, error: "Unknown game type. Choose Classical, Rapid, or Bullet." });
@@ -254,6 +264,7 @@ io.on("connection", (socket) => {
       allPlayers: players,
       meta,
       mode: mode.id,
+      packId: pack.id,
     });
     room.isSocketLive = (id) => {
       const sock = io.sockets.sockets.get(id);
@@ -293,6 +304,12 @@ io.on("connection", (socket) => {
     const room = getRoom(socket.data.code);
     if (!room) return cb && cb({ ok: false, error: "Join a room first." });
     cb && cb(room.setBidTimer(socket.data.name, payload.seconds));
+  });
+
+  socket.on("setPack", (payload = {}, cb) => {
+    const room = getRoom(socket.data.code);
+    if (!room) return cb && cb({ ok: false, error: "Join a room first." });
+    cb && cb(room.setPack(socket.data.name, payload.packId));
   });
 
   socket.on("setPurse", (payload = {}, cb) => {
