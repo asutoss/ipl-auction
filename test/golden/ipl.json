@@ -1,0 +1,530 @@
+{
+  "modes": {
+    "classical": {
+      "mode": {
+        "id": "classical",
+        "name": "Classical",
+        "blurb": "Full IPL-style auction",
+        "quota": {
+          "BAT": 4,
+          "WK": 1,
+          "AR": 2,
+          "BOWL": 4
+        },
+        "squadSize": 11,
+        "purse": 100,
+        "purseOptions": [
+          50,
+          75,
+          100,
+          120,
+          150
+        ],
+        "overs": 20,
+        "expectedBatters": 7,
+        "expectedBowlers": 6,
+        "maxOversPerBowler": 4
+      },
+      "public": {
+        "id": "classical",
+        "name": "Classical",
+        "blurb": "Full IPL-style auction",
+        "squadSize": 11,
+        "quota": {
+          "BAT": 4,
+          "WK": 1,
+          "AR": 2,
+          "BOWL": 4
+        },
+        "purse": 100,
+        "purseOptions": [
+          50,
+          75,
+          100,
+          120,
+          150
+        ],
+        "overs": 20,
+        "compositionLabel": "4 BAT · 1 WK · 2 AR · 4 BOWL",
+        "flexAR": null,
+        "summary": "Classical · 11-player squad"
+      }
+    },
+    "rapid": {
+      "mode": {
+        "id": "rapid",
+        "name": "Rapid",
+        "blurb": "Five-player sprint",
+        "quota": {
+          "BAT": 2,
+          "WK": 1,
+          "AR": 0,
+          "BOWL": 2
+        },
+        "squadSize": 5,
+        "purse": 50,
+        "purseOptions": [
+          30,
+          40,
+          50,
+          65,
+          80
+        ],
+        "overs": 10,
+        "expectedBatters": 3,
+        "expectedBowlers": 2,
+        "maxOversPerBowler": 5,
+        "flexAR": {
+          "max": 1,
+          "slots": [
+            "BAT",
+            "BOWL"
+          ]
+        }
+      },
+      "public": {
+        "id": "rapid",
+        "name": "Rapid",
+        "blurb": "Five-player sprint",
+        "squadSize": 5,
+        "quota": {
+          "BAT": 2,
+          "WK": 1,
+          "AR": 0,
+          "BOWL": 2
+        },
+        "purse": 50,
+        "purseOptions": [
+          30,
+          40,
+          50,
+          65,
+          80
+        ],
+        "overs": 10,
+        "compositionLabel": "2 BAT · 1 WK · 2 BOWL",
+        "flexAR": {
+          "max": 1,
+          "slots": [
+            "BAT",
+            "BOWL"
+          ]
+        },
+        "summary": "Rapid · 5-player squad"
+      }
+    },
+    "bullet": {
+      "mode": {
+        "id": "bullet",
+        "name": "Bullet",
+        "blurb": "Three-player dash",
+        "quota": {
+          "BAT": 1,
+          "WK": 1,
+          "AR": 0,
+          "BOWL": 1
+        },
+        "squadSize": 3,
+        "purse": 30,
+        "purseOptions": [
+          20,
+          25,
+          30,
+          40,
+          50
+        ],
+        "overs": 2,
+        "expectedBatters": 2,
+        "expectedBowlers": 1,
+        "maxOversPerBowler": 2,
+        "flexAR": {
+          "max": 1,
+          "slots": [
+            "BAT",
+            "BOWL"
+          ]
+        }
+      },
+      "public": {
+        "id": "bullet",
+        "name": "Bullet",
+        "blurb": "Three-player dash",
+        "squadSize": 3,
+        "quota": {
+          "BAT": 1,
+          "WK": 1,
+          "AR": 0,
+          "BOWL": 1
+        },
+        "purse": 30,
+        "purseOptions": [
+          20,
+          25,
+          30,
+          40,
+          50
+        ],
+        "overs": 2,
+        "compositionLabel": "1 BAT · 1 WK · 1 BOWL",
+        "flexAR": {
+          "max": 1,
+          "slots": [
+            "BAT",
+            "BOWL"
+          ]
+        },
+        "summary": "Bullet · 3-player squad"
+      }
+    },
+    "roles": [
+      "BAT",
+      "WK",
+      "AR",
+      "BOWL"
+    ]
+  },
+  "content": {
+    "players": {
+      "count": 337,
+      "hash": "8a97190b80262e17",
+      "metaHash": "742177e03772eb35"
+    },
+    "characters": {
+      "count": 15,
+      "hash": "1f9f1be0c0366a6e",
+      "ids": [
+        "narendra-modi",
+        "prabhas",
+        "orry",
+        "dolly-chaiwala",
+        "amitabh-bachchan",
+        "jay-shah",
+        "samay-raina",
+        "elvish-yadav",
+        "ranveer-allahbadia",
+        "salman-khan",
+        "ravi-kishan",
+        "rakhi-sawant",
+        "taylor-swift",
+        "arnab-goswami",
+        "kim-jong-un"
+      ]
+    },
+    "boosters": {
+      "count": 10,
+      "hash": "56abdda86894aef5",
+      "ids": [
+        "friendly-umpire",
+        "home-curator",
+        "drs-wizard",
+        "dew-factor",
+        "cheerleaders",
+        "rain-dance",
+        "lucky-toss",
+        "bus-breakdown",
+        "net-session",
+        "nazar"
+      ]
+    },
+    "powers": [
+      {
+        "id": "adipurush_vfx",
+        "name": "Adipurush VFX",
+        "description": "Hide the next lot from everyone but you."
+      },
+      {
+        "id": "big_red_button",
+        "name": "Big Red Button",
+        "description": "Wipe 2 random players from a rival (or fewer if the squad is smaller) and refund half their purchase prices."
+      },
+      {
+        "id": "broadcast_rights",
+        "name": "It's Scripted",
+        "description": "You wrote this auction. On the next 2 lots, each bid by a rival costs them 1 extra point, paid to you."
+      },
+      {
+        "id": "chai_break",
+        "name": "Chai Break",
+        "description": "Pause the auction for up to 90 seconds. Only Dolly can end it early. During the break Dolly privately sees the next 5 players."
+      },
+      {
+        "id": "chess_blundermaster",
+        "name": "Guest List",
+        "description": "Privately see the next 3 guests in auction order. A VFX-hidden player shows as ??? (VFX)."
+      },
+      {
+        "id": "demonetisation",
+        "name": "Demonetisation",
+        "description": "You gain 5 points. Every other live team loses 5 points, with the total taken from rivals capped at 15."
+      },
+      {
+        "id": "ghamand_tax",
+        "name": "Ghamand Tax",
+        "description": "Richer teams pay you 5 points, richest first, until 15 points have been collected."
+      },
+      {
+        "id": "kahan_hai_points",
+        "name": "Aap Points Dijiye",
+        "description": "The richest rival (random tie-break) hands you 10 points."
+      },
+      {
+        "id": "kala_hiran",
+        "name": "Kala Hiran",
+        "description": "Steal a recently sold rival player at the sold price."
+      },
+      {
+        "id": "lock_kiya_jaaye",
+        "name": "Lock Kiya Jaaye",
+        "description": "KBC prize ladder: the standing bid doubles, and you sit out of this lot. The host doesn't play."
+      },
+      {
+        "id": "mute_the_room",
+        "name": "Elvish Bhai Ke Aage Koi Bol Sakta Hai Kya.. Elvish Bhaiiii",
+        "description": "Win the current lot at current bid + 3. Nobody can bid against you."
+      },
+      {
+        "id": "parents_wala_sawaal",
+        "name": "Parents Wala Sawaal",
+        "description": "A picked rival cannot bid for the next 2 lots (this one and the next)."
+      },
+      {
+        "id": "rakhi_ka_swayamvar",
+        "name": "Rakhi Ka Swayamvar",
+        "description": "Rivals pay 3 points (or less in bigger games, total asked at most 15) or sit out the next lot. Timeout defaults to refuse."
+      },
+      {
+        "id": "travis_kelce_trade",
+        "name": "Travis Kelce Trade",
+        "description": "Swap a recently sold rival player with one of yours in the same role."
+      },
+      {
+        "id": "what_do_you_even_do",
+        "name": "What Do You Even Do?",
+        "description": "Copy a random other valid power."
+      }
+    ]
+  },
+  "lists": {
+    "classical-2": {
+      "length": 26,
+      "hash": "1d4da2fd34535c71",
+      "head": [
+        "rachin-ravindra",
+        "prashant-veer",
+        "shahbaz-ahmed",
+        "himmat-singh",
+        "dasun-shanaka"
+      ]
+    },
+    "classical-4": {
+      "length": 52,
+      "hash": "cd7c8da02bd04213",
+      "head": [
+        "rilee-rossouw",
+        "vaibhav-suryavanshi",
+        "ashok-sharma",
+        "connor-esterhuizen",
+        "deepak-hooda"
+      ]
+    },
+    "classical-10": {
+      "length": 130,
+      "hash": "4acf23f8c1360f3e",
+      "head": [
+        "ravichandran-smaran",
+        "finn-allen",
+        "nehal-wadhera",
+        "matthew-short",
+        "saurabh-dubey"
+      ]
+    },
+    "rapid-2": {
+      "length": 15,
+      "hash": "1724347e4e672b60",
+      "head": [
+        "kevin-pietersen",
+        "deepak-hooda",
+        "tejasvi-dahiya",
+        "dinesh-karthik",
+        "jonny-bairstow"
+      ]
+    },
+    "rapid-4": {
+      "length": 29,
+      "hash": "721e606e661036ff",
+      "head": [
+        "himmat-singh",
+        "jonny-bairstow",
+        "vicky-ostwal",
+        "priyansh-arya",
+        "deepak-hooda"
+      ]
+    },
+    "rapid-10": {
+      "length": 73,
+      "hash": "b4c5259d78c8701c",
+      "head": [
+        "rilee-rossouw",
+        "gurjapneet-singh",
+        "jitesh-sharma",
+        "urvil-patel",
+        "kwena-maphaka"
+      ]
+    },
+    "bullet-2": {
+      "length": 11,
+      "hash": "3382864b7612b8bb",
+      "head": [
+        "vignesh-puthur",
+        "himmat-singh",
+        "tejasvi-dahiya",
+        "dinesh-karthik",
+        "praveen-kumar"
+      ]
+    },
+    "bullet-4": {
+      "length": 21,
+      "hash": "9def490cd62794a2",
+      "head": [
+        "vignesh-puthur",
+        "rilee-rossouw",
+        "tejasvi-dahiya",
+        "prashant-solanki",
+        "am-ghazanfar"
+      ]
+    },
+    "bullet-10": {
+      "length": 53,
+      "hash": "3c981e37f2f83932",
+      "head": [
+        "mohit-sharma",
+        "mitchell-marsh",
+        "deepak-hooda",
+        "vishnu-vinod",
+        "am-ghazanfar"
+      ]
+    }
+  },
+  "sims": {
+    "classical-4-11": {
+      "hash": "def92848a8e4a95d",
+      "champion": "Charlie",
+      "positions": [
+        "1:Charlie",
+        "2:Alpha",
+        "3:Delta",
+        "4:Bravo"
+      ],
+      "table": [
+        "Alpha:2-0:5",
+        "Charlie:2-1:4",
+        "Delta:1-2:2",
+        "Bravo:0-2:1"
+      ]
+    },
+    "rapid-4-12": {
+      "hash": "e32acf9d908a8539",
+      "champion": "Delta",
+      "positions": [
+        "1:Delta",
+        "2:Charlie",
+        "3:Bravo",
+        "4:Alpha"
+      ],
+      "table": [
+        "Charlie:2-0:5",
+        "Bravo:2-1:4",
+        "Alpha:1-1:3",
+        "Delta:0-3:0"
+      ]
+    },
+    "bullet-3-13": {
+      "hash": "0f4f80cc1e9d4e5a",
+      "champion": "Alpha",
+      "positions": [
+        "1:Alpha",
+        "2:Bravo",
+        "3:Charlie"
+      ],
+      "table": [
+        "Alpha:1-1:2",
+        "Bravo:1-1:2",
+        "Charlie:1-1:2"
+      ]
+    },
+    "rapid-6-14": {
+      "hash": "fb69251d46057d6a",
+      "champion": "Foxtrot",
+      "positions": [
+        "1:Foxtrot",
+        "2:Bravo",
+        "3:Charlie",
+        "4:Echo",
+        "5:Alpha",
+        "6:Delta"
+      ],
+      "table": [
+        "Charlie:5-0:10",
+        "Bravo:3-1:7",
+        "Foxtrot:2-2:5",
+        "Echo:1-2:4",
+        "Alpha:2-3:4",
+        "Delta:0-5:0"
+      ]
+    }
+  },
+  "games": {
+    "classical": {
+      "phase": "captains",
+      "deltas": 70,
+      "deltaHash": "ba8caad0941bb79e",
+      "types": [
+        "bid",
+        "lotStart",
+        "skipped",
+        "sold",
+        "teamForm"
+      ],
+      "squads": [
+        "A:68:connor-esterhuizen,mitchell-santner,mukesh-kumar,auqib-nabi-dar,arshad-khan,anukul-roy,finn-allen,reece-topley,jake-fraser-mcgurk,eoin-morgan,gautam-gambhir",
+        "B:62:harshal-patel,kuldip-yadav,vishal-nishad,faf-du-plessis,mayank-agarwal,robin-minz,blessing-muzarabani,dewald-brevis,musheer-khan,swapnil-singh,chris-morris",
+        "C:66:rp-singh,kanishk-chouhan,dasun-shanaka,tom-banton,lendl-simmons,rinku-singh,cameron-green,ashwani-kumar,steve-smith,kuldeep-yadav,sharukh-khan"
+      ],
+      "stateHash": "98794e0ce29a0a54"
+    },
+    "rapid": {
+      "phase": "captains",
+      "deltas": 46,
+      "deltaHash": "0ada3508f8332c08",
+      "types": [
+        "bid",
+        "lotStart",
+        "sold",
+        "teamForm"
+      ],
+      "squads": [
+        "A:31:hashim-amla,ashok-sharma,rs-ambrish,mustafizur-rahman,josh-inglis",
+        "B:37:lockie-ferguson,devon-conway,dushmantha-chameera,sarthak-ranjan,nitish-kumar-reddy",
+        "C:31:harbhajan-singh,dinesh-karthik,kuldeep-yadav,aman-khan,emanjot-singh-chahal",
+        "D:39:shakib-al-hasan,danish-malewar,naman-tiwari,harnoor-singh,heinrich-klaasen"
+      ],
+      "stateHash": "b8e68bf8887f0077"
+    },
+    "bullet": {
+      "phase": "captains",
+      "deltas": 12,
+      "deltaHash": "49388eda31b80b6c",
+      "types": [
+        "bid",
+        "lotStart",
+        "sold",
+        "teamForm"
+      ],
+      "squads": [
+        "A:20:donovan-ferreira,ajay-mandal,yarra-prithviraj",
+        "B:20:zak-foulkes,wriddhiman-saha,kevin-pietersen"
+      ],
+      "stateHash": "64d1e116b93677b4"
+    }
+  }
+}
