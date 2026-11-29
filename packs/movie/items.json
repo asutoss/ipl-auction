@@ -1,0 +1,1148 @@
+{
+ "meta": {
+  "ratingsNote": "Actor stats (0-100) are made-up game-balance numbers, not real measures of anyone. Every name is a real public figure used for fun in a private friends game. Starter list: swap names via scripts/build-movie-items.js.",
+  "updated": "2026-11"
+ },
+ "players": [
+  {
+   "id": "shah-rukh-khan",
+   "name": "Shah Rukh Khan",
+   "role": "LED",
+   "marquee": true,
+   "country": "Bollywood",
+   "stats": {
+    "star": 93,
+    "acting": 84,
+    "action": 62,
+    "comedy": 85,
+    "boxoffice": 80
+   },
+   "photo": "/packs/movie/shah-rukh-khan.webp"
+  },
+  {
+   "id": "aamir-khan",
+   "name": "Aamir Khan",
+   "role": "LED",
+   "marquee": true,
+   "country": "Bollywood",
+   "stats": {
+    "star": 95,
+    "acting": 85,
+    "action": 55,
+    "comedy": 68,
+    "boxoffice": 78
+   },
+   "photo": "/packs/movie/aamir-khan.webp"
+  },
+  {
+   "id": "hrithik-roshan",
+   "name": "Hrithik Roshan",
+   "role": "LED",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 82,
+    "acting": 39,
+    "action": 70,
+    "comedy": 56,
+    "boxoffice": 64
+   },
+   "photo": "/packs/movie/hrithik-roshan.webp"
+  },
+  {
+   "id": "ranbir-kapoor",
+   "name": "Ranbir Kapoor",
+   "role": "LED",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 82,
+    "acting": 69,
+    "action": 51,
+    "comedy": 50,
+    "boxoffice": 63
+   },
+   "photo": "/packs/movie/ranbir-kapoor.webp"
+  },
+  {
+   "id": "ranveer-singh",
+   "name": "Ranveer Singh",
+   "role": "LED",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 83,
+    "acting": 47,
+    "action": 53,
+    "comedy": 75,
+    "boxoffice": 66
+   },
+   "photo": "/packs/movie/ranveer-singh.webp"
+  },
+  {
+   "id": "akshay-kumar",
+   "name": "Akshay Kumar",
+   "role": "LED",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 87,
+    "acting": 54,
+    "action": 79,
+    "comedy": 76,
+    "boxoffice": 69
+   },
+   "photo": "/packs/movie/akshay-kumar.webp"
+  },
+  {
+   "id": "rajinikanth",
+   "name": "Rajinikanth",
+   "role": "LED",
+   "marquee": true,
+   "country": "Kollywood",
+   "stats": {
+    "star": 95,
+    "acting": 56,
+    "action": 84,
+    "comedy": 62,
+    "boxoffice": 80
+   },
+   "photo": "/packs/movie/rajinikanth.webp"
+  },
+  {
+   "id": "kamal-haasan",
+   "name": "Kamal Haasan",
+   "role": "LED",
+   "marquee": true,
+   "country": "Kollywood",
+   "stats": {
+    "star": 95,
+    "acting": 85,
+    "action": 63,
+    "comedy": 85,
+    "boxoffice": 78
+   },
+   "photo": "/packs/movie/kamal-haasan.webp"
+  },
+  {
+   "id": "yash",
+   "name": "Yash",
+   "role": "LED",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 88,
+    "acting": 63,
+    "action": 81,
+    "comedy": 47,
+    "boxoffice": 75
+   },
+   "photo": "/packs/movie/yash.webp"
+  },
+  {
+   "id": "allu-arjun",
+   "name": "Allu Arjun",
+   "role": "LED",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 87,
+    "acting": 56,
+    "action": 75,
+    "comedy": 58,
+    "boxoffice": 74
+   },
+   "photo": "/packs/movie/allu-arjun.webp"
+  },
+  {
+   "id": "jr-ntr",
+   "name": "Jr NTR",
+   "role": "LED",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 86,
+    "acting": 76,
+    "action": 73,
+    "comedy": 50,
+    "boxoffice": 70
+   },
+   "photo": "/packs/movie/jr-ntr.webp"
+  },
+  {
+   "id": "mahesh-babu",
+   "name": "Mahesh Babu",
+   "role": "LED",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 84,
+    "acting": 54,
+    "action": 43,
+    "comedy": 60,
+    "boxoffice": 69
+   },
+   "photo": "/packs/movie/mahesh-babu.webp"
+  },
+  {
+   "id": "rishab-shetty",
+   "name": "Rishab Shetty",
+   "role": "LED",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 74,
+    "acting": 62,
+    "action": 64,
+    "comedy": 33,
+    "boxoffice": 59
+   },
+   "photo": "/packs/movie/rishab-shetty.webp"
+  },
+  {
+   "id": "tom-cruise",
+   "name": "Tom Cruise",
+   "role": "LED",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 96,
+    "acting": 57,
+    "action": 86,
+    "comedy": 59,
+    "boxoffice": 79
+   },
+   "photo": "/packs/movie/tom-cruise.webp"
+  },
+  {
+   "id": "leonardo-dicaprio",
+   "name": "Leonardo DiCaprio",
+   "role": "LED",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 90,
+    "acting": 81,
+    "action": 64,
+    "comedy": 58,
+    "boxoffice": 74
+   },
+   "photo": "/packs/movie/leonardo-dicaprio.webp"
+  },
+  {
+   "id": "robert-downey-jr",
+   "name": "Robert Downey Jr",
+   "role": "LED",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 94,
+    "acting": 57,
+    "action": 82,
+    "comedy": 82,
+    "boxoffice": 80
+   },
+   "photo": "/packs/movie/robert-downey-jr.webp"
+  },
+  {
+   "id": "deepika-padukone",
+   "name": "Deepika Padukone",
+   "role": "COL",
+   "marquee": true,
+   "country": "Bollywood",
+   "stats": {
+    "star": 80,
+    "acting": 91,
+    "action": 57,
+    "comedy": 60,
+    "boxoffice": 51
+   },
+   "photo": "/packs/movie/deepika-padukone.webp"
+  },
+  {
+   "id": "priyanka-chopra",
+   "name": "Priyanka Chopra",
+   "role": "COL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 70,
+    "acting": 87,
+    "action": 79,
+    "comedy": 47,
+    "boxoffice": 57
+   },
+   "photo": "/packs/movie/priyanka-chopra.webp"
+  },
+  {
+   "id": "alia-bhatt",
+   "name": "Alia Bhatt",
+   "role": "COL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 70,
+    "acting": 83,
+    "action": 41,
+    "comedy": 73,
+    "boxoffice": 46
+   },
+   "photo": "/packs/movie/alia-bhatt.webp"
+  },
+  {
+   "id": "katrina-kaif",
+   "name": "Katrina Kaif",
+   "role": "COL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 61,
+    "acting": 74,
+    "action": 64,
+    "comedy": 33,
+    "boxoffice": 33
+   },
+   "photo": "/packs/movie/katrina-kaif.webp"
+  },
+  {
+   "id": "rashmika-mandanna",
+   "name": "Rashmika Mandanna",
+   "role": "COL",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 72,
+    "acting": 86,
+    "action": 45,
+    "comedy": 75,
+    "boxoffice": 77
+   },
+   "photo": "/packs/movie/rashmika-mandanna.webp"
+  },
+  {
+   "id": "samantha",
+   "name": "Samantha",
+   "role": "COL",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 70,
+    "acting": 85,
+    "action": 75,
+    "comedy": 60,
+    "boxoffice": 42
+   },
+   "photo": "/packs/movie/samantha.webp"
+  },
+  {
+   "id": "sai-pallavi",
+   "name": "Sai Pallavi",
+   "role": "COL",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 61,
+    "acting": 77,
+    "action": 38,
+    "comedy": 33,
+    "boxoffice": 50
+   },
+   "photo": "/packs/movie/sai-pallavi.webp"
+  },
+  {
+   "id": "nayanthara",
+   "name": "Nayanthara",
+   "role": "COL",
+   "marquee": false,
+   "country": "Kollywood",
+   "stats": {
+    "star": 70,
+    "acting": 84,
+    "action": 53,
+    "comedy": 52,
+    "boxoffice": 77
+   },
+   "photo": "/packs/movie/nayanthara.webp"
+  },
+  {
+   "id": "anushka-shetty",
+   "name": "Anushka Shetty",
+   "role": "COL",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 62,
+    "acting": 75,
+    "action": 67,
+    "comedy": 37,
+    "boxoffice": 44
+   },
+   "photo": "/packs/movie/anushka-shetty.webp"
+  },
+  {
+   "id": "gal-gadot",
+   "name": "Gal Gadot",
+   "role": "COL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 66,
+    "acting": 84,
+    "action": 75,
+    "comedy": 56,
+    "boxoffice": 48
+   },
+   "photo": "/packs/movie/gal-gadot.webp"
+  },
+  {
+   "id": "scarlett-johansson",
+   "name": "Scarlett Johansson",
+   "role": "COL",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 77,
+    "acting": 91,
+    "action": 79,
+    "comedy": 56,
+    "boxoffice": 62
+   },
+   "photo": "/packs/movie/scarlett-johansson.webp"
+  },
+  {
+   "id": "zendaya",
+   "name": "Zendaya",
+   "role": "COL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 71,
+    "acting": 86,
+    "action": 53,
+    "comedy": 49,
+    "boxoffice": 48
+   },
+   "photo": "/packs/movie/zendaya.webp"
+  },
+  {
+   "id": "margot-robbie",
+   "name": "Margot Robbie",
+   "role": "COL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 69,
+    "acting": 84,
+    "action": 49,
+    "comedy": 77,
+    "boxoffice": 45
+   },
+   "photo": "/packs/movie/margot-robbie.webp"
+  },
+  {
+   "id": "emma-stone",
+   "name": "Emma Stone",
+   "role": "COL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 70,
+    "acting": 83,
+    "action": 46,
+    "comedy": 72,
+    "boxoffice": 53
+   },
+   "photo": "/packs/movie/emma-stone.webp"
+  },
+  {
+   "id": "prakash-raj",
+   "name": "Prakash Raj",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 44,
+    "acting": 85,
+    "action": 71,
+    "comedy": 74,
+    "boxoffice": 48
+   },
+   "photo": "/packs/movie/prakash-raj.webp"
+  },
+  {
+   "id": "kichcha-sudeep",
+   "name": "Kichcha Sudeep",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 72,
+    "acting": 85,
+    "action": 74,
+    "comedy": 43,
+    "boxoffice": 58
+   },
+   "photo": "/packs/movie/kichcha-sudeep.webp"
+  },
+  {
+   "id": "nawazuddin-siddiqui",
+   "name": "Nawazuddin Siddiqui",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 58,
+    "acting": 86,
+    "action": 72,
+    "comedy": 47,
+    "boxoffice": 56
+   },
+   "photo": "/packs/movie/nawazuddin-siddiqui.webp"
+  },
+  {
+   "id": "sanjay-dutt",
+   "name": "Sanjay Dutt",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 76,
+    "acting": 86,
+    "action": 75,
+    "comedy": 43,
+    "boxoffice": 53
+   },
+   "photo": "/packs/movie/sanjay-dutt.webp"
+  },
+  {
+   "id": "bobby-deol",
+   "name": "Bobby Deol",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 52,
+    "acting": 78,
+    "action": 69,
+    "comedy": 46,
+    "boxoffice": 53
+   },
+   "photo": "/packs/movie/bobby-deol.webp"
+  },
+  {
+   "id": "vijay-sethupathi",
+   "name": "Vijay Sethupathi",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Kollywood",
+   "stats": {
+    "star": 54,
+    "acting": 88,
+    "action": 71,
+    "comedy": 75,
+    "boxoffice": 55
+   },
+   "photo": "/packs/movie/vijay-sethupathi.webp"
+  },
+  {
+   "id": "saif-ali-khan",
+   "name": "Saif Ali Khan",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 50,
+    "acting": 76,
+    "action": 59,
+    "comedy": 66,
+    "boxoffice": 43
+   },
+   "photo": "/packs/movie/saif-ali-khan.webp"
+  },
+  {
+   "id": "joaquin-phoenix",
+   "name": "Joaquin Phoenix",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 54,
+    "acting": 83,
+    "action": 66,
+    "comedy": 50,
+    "boxoffice": 43
+   },
+   "photo": "/packs/movie/joaquin-phoenix.webp"
+  },
+  {
+   "id": "tom-hiddleston",
+   "name": "Tom Hiddleston",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 62,
+    "acting": 73,
+    "action": 57,
+    "comedy": 41,
+    "boxoffice": 35
+   },
+   "photo": "/packs/movie/tom-hiddleston.webp"
+  },
+  {
+   "id": "anthony-hopkins",
+   "name": "Anthony Hopkins",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 48,
+    "acting": 83,
+    "action": 68,
+    "comedy": 55,
+    "boxoffice": 50
+   },
+   "photo": "/packs/movie/anthony-hopkins.webp"
+  },
+  {
+   "id": "kapil-sharma",
+   "name": "Kapil Sharma",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 75,
+    "acting": 61,
+    "action": 47,
+    "comedy": 87,
+    "boxoffice": 73
+   },
+   "photo": "/packs/movie/kapil-sharma.webp"
+  },
+  {
+   "id": "rajpal-yadav",
+   "name": "Rajpal Yadav",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 48,
+    "acting": 65,
+    "action": 43,
+    "comedy": 77,
+    "boxoffice": 61
+   },
+   "photo": "/packs/movie/rajpal-yadav.webp"
+  },
+  {
+   "id": "paresh-rawal",
+   "name": "Paresh Rawal",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 38,
+    "acting": 74,
+    "action": 47,
+    "comedy": 82,
+    "boxoffice": 68
+   },
+   "photo": "/packs/movie/paresh-rawal.webp"
+  },
+  {
+   "id": "johnny-lever",
+   "name": "Johnny Lever",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 74,
+    "acting": 49,
+    "action": 49,
+    "comedy": 83,
+    "boxoffice": 66
+   },
+   "photo": "/packs/movie/johnny-lever.webp"
+  },
+  {
+   "id": "brahmanandam",
+   "name": "Brahmanandam",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Tollywood",
+   "stats": {
+    "star": 48,
+    "acting": 56,
+    "action": 51,
+    "comedy": 82,
+    "boxoffice": 75
+   },
+   "photo": "/packs/movie/brahmanandam.webp"
+  },
+  {
+   "id": "sadhu-kokila",
+   "name": "Sadhu Kokila",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 46,
+    "acting": 64,
+    "action": 31,
+    "comedy": 74,
+    "boxoffice": 58
+   },
+   "photo": "/packs/movie/sadhu-kokila.webp"
+  },
+  {
+   "id": "jim-carrey",
+   "name": "Jim Carrey",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 45,
+    "acting": 79,
+    "action": 47,
+    "comedy": 88,
+    "boxoffice": 75
+   },
+   "photo": "/packs/movie/jim-carrey.webp"
+  },
+  {
+   "id": "rowan-atkinson",
+   "name": "Rowan Atkinson",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 42,
+    "acting": 49,
+    "action": 42,
+    "comedy": 85,
+    "boxoffice": 74
+   },
+   "photo": "/packs/movie/rowan-atkinson.webp"
+  },
+  {
+   "id": "jack-black",
+   "name": "Jack Black",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 49,
+    "acting": 50,
+    "action": 36,
+    "comedy": 76,
+    "boxoffice": 67
+   },
+   "photo": "/packs/movie/jack-black.webp"
+  },
+  {
+   "id": "kevin-hart",
+   "name": "Kevin Hart",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 47,
+    "acting": 57,
+    "action": 52,
+    "comedy": 85,
+    "boxoffice": 77
+   },
+   "photo": "/packs/movie/kevin-hart.webp"
+  },
+  {
+   "id": "anupam-kher",
+   "name": "Anupam Kher",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 46,
+    "acting": 86,
+    "action": 44,
+    "comedy": 76,
+    "boxoffice": 46
+   },
+   "photo": "/packs/movie/anupam-kher.webp"
+  },
+  {
+   "id": "boman-irani",
+   "name": "Boman Irani",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 52,
+    "acting": 85,
+    "action": 58,
+    "comedy": 74,
+    "boxoffice": 60
+   },
+   "photo": "/packs/movie/boman-irani.webp"
+  },
+  {
+   "id": "pankaj-tripathi",
+   "name": "Pankaj Tripathi",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 45,
+    "acting": 86,
+    "action": 52,
+    "comedy": 76,
+    "boxoffice": 54
+   },
+   "photo": "/packs/movie/pankaj-tripathi.webp"
+  },
+  {
+   "id": "manoj-bajpayee",
+   "name": "Manoj Bajpayee",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 54,
+    "acting": 86,
+    "action": 78,
+    "comedy": 70,
+    "boxoffice": 53
+   },
+   "photo": "/packs/movie/manoj-bajpayee.webp"
+  },
+  {
+   "id": "naseeruddin-shah",
+   "name": "Naseeruddin Shah",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 49,
+    "acting": 88,
+    "action": 58,
+    "comedy": 72,
+    "boxoffice": 52
+   },
+   "photo": "/packs/movie/naseeruddin-shah.webp"
+  },
+  {
+   "id": "anil-kapoor",
+   "name": "Anil Kapoor",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 40,
+    "acting": 82,
+    "action": 72,
+    "comedy": 71,
+    "boxoffice": 49
+   },
+   "photo": "/packs/movie/anil-kapoor.webp"
+  },
+  {
+   "id": "jackie-shroff",
+   "name": "Jackie Shroff",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 64,
+    "acting": 76,
+    "action": 68,
+    "comedy": 59,
+    "boxoffice": 49
+   },
+   "photo": "/packs/movie/jackie-shroff.webp"
+  },
+  {
+   "id": "mohanlal",
+   "name": "Mohanlal",
+   "role": "SUP",
+   "marquee": true,
+   "country": "Mollywood",
+   "stats": {
+    "star": 58,
+    "acting": 92,
+    "action": 81,
+    "comedy": 78,
+    "boxoffice": 56
+   },
+   "photo": "/packs/movie/mohanlal.webp"
+  },
+  {
+   "id": "mammootty",
+   "name": "Mammootty",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Mollywood",
+   "stats": {
+    "star": 54,
+    "acting": 87,
+    "action": 52,
+    "comedy": 69,
+    "boxoffice": 52
+   },
+   "photo": "/packs/movie/mammootty.webp"
+  },
+  {
+   "id": "fahadh-faasil",
+   "name": "Fahadh Faasil",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Mollywood",
+   "stats": {
+    "star": 47,
+    "acting": 85,
+    "action": 52,
+    "comedy": 73,
+    "boxoffice": 43
+   },
+   "photo": "/packs/movie/fahadh-faasil.webp"
+  },
+  {
+   "id": "shiva-rajkumar",
+   "name": "Shiva Rajkumar",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Sandalwood",
+   "stats": {
+    "star": 75,
+    "acting": 84,
+    "action": 73,
+    "comedy": 70,
+    "boxoffice": 58
+   },
+   "photo": "/packs/movie/shiva-rajkumar.webp"
+  },
+  {
+   "id": "morgan-freeman",
+   "name": "Morgan Freeman",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 47,
+    "acting": 86,
+    "action": 56,
+    "comedy": 72,
+    "boxoffice": 56
+   },
+   "photo": "/packs/movie/morgan-freeman.webp"
+  },
+  {
+   "id": "samuel-l-jackson",
+   "name": "Samuel L. Jackson",
+   "role": "SUP",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 46,
+    "acting": 83,
+    "action": 71,
+    "comedy": 69,
+    "boxoffice": 76
+   },
+   "photo": "/packs/movie/samuel-l-jackson.webp"
+  },
+  {
+   "id": "tom-hanks",
+   "name": "Tom Hanks",
+   "role": "SUP",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 56,
+    "acting": 92,
+    "action": 61,
+    "comedy": 79,
+    "boxoffice": 82
+   },
+   "photo": "/packs/movie/tom-hanks.webp"
+  },
+  {
+   "id": "dwayne-johnson",
+   "name": "Dwayne Johnson",
+   "role": "CAM",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 84,
+    "acting": 69,
+    "action": 85,
+    "comedy": 86,
+    "boxoffice": 89
+   },
+   "photo": "/packs/movie/dwayne-johnson.webp"
+  },
+  {
+   "id": "jackie-chan",
+   "name": "Jackie Chan",
+   "role": "CAM",
+   "marquee": true,
+   "country": "Hollywood",
+   "stats": {
+    "star": 85,
+    "acting": 69,
+    "action": 88,
+    "comedy": 90,
+    "boxoffice": 70
+   },
+   "photo": "/packs/movie/jackie-chan.webp"
+  },
+  {
+   "id": "arnold-schwarzenegger",
+   "name": "Arnold Schwarzenegger",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 84,
+    "acting": 64,
+    "action": 82,
+    "comedy": 63,
+    "boxoffice": 70
+   },
+   "photo": "/packs/movie/arnold-schwarzenegger.webp"
+  },
+  {
+   "id": "keanu-reeves",
+   "name": "Keanu Reeves",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 76,
+    "acting": 59,
+    "action": 77,
+    "comedy": 62,
+    "boxoffice": 63
+   },
+   "photo": "/packs/movie/keanu-reeves.webp"
+  },
+  {
+   "id": "hugh-jackman",
+   "name": "Hugh Jackman",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 82,
+    "acting": 67,
+    "action": 83,
+    "comedy": 68,
+    "boxoffice": 63
+   },
+   "photo": "/packs/movie/hugh-jackman.webp"
+  },
+  {
+   "id": "ryan-reynolds",
+   "name": "Ryan Reynolds",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 77,
+    "acting": 64,
+    "action": 60,
+    "comedy": 80,
+    "boxoffice": 80
+   },
+   "photo": "/packs/movie/ryan-reynolds.webp"
+  },
+  {
+   "id": "will-smith",
+   "name": "Will Smith",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 84,
+    "acting": 70,
+    "action": 72,
+    "comedy": 85,
+    "boxoffice": 72
+   },
+   "photo": "/packs/movie/will-smith.webp"
+  },
+  {
+   "id": "johnny-depp",
+   "name": "Johnny Depp",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 81,
+    "acting": 78,
+    "action": 64,
+    "comedy": 67,
+    "boxoffice": 62
+   },
+   "photo": "/packs/movie/johnny-depp.webp"
+  },
+  {
+   "id": "sunny-deol",
+   "name": "Sunny Deol",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 67,
+    "acting": 50,
+    "action": 72,
+    "comedy": 56,
+    "boxoffice": 58
+   },
+   "photo": "/packs/movie/sunny-deol.webp"
+  },
+  {
+   "id": "diljit-dosanjh",
+   "name": "Diljit Dosanjh",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 73,
+    "acting": 49,
+    "action": 55,
+    "comedy": 70,
+    "boxoffice": 50
+   },
+   "photo": "/packs/movie/diljit-dosanjh.webp"
+  },
+  {
+   "id": "sonu-sood",
+   "name": "Sonu Sood",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 68,
+    "acting": 52,
+    "action": 69,
+    "comedy": 54,
+    "boxoffice": 52
+   },
+   "photo": "/packs/movie/sonu-sood.webp"
+  },
+  {
+   "id": "daniel-craig",
+   "name": "Daniel Craig",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 79,
+    "acting": 66,
+    "action": 82,
+    "comedy": 65,
+    "boxoffice": 62
+   },
+   "photo": "/packs/movie/daniel-craig.webp"
+  }
+ ]
+}

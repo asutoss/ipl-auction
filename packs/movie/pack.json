@@ -1,0 +1,719 @@
+{
+ "id": "movie",
+ "name": "Movie Cast",
+ "tagline": "Cast a film. Win the opening weekend.",
+ "version": 1,
+ "status": "ready",
+ "visibility": "public",
+ "family": "scorecard",
+ "currency": {
+  "name": "crores",
+  "short": "crores",
+  "singular": "crore"
+ },
+ "vocab": {
+  "team": "studio",
+  "item": "actor",
+  "lot": "actor",
+  "squad": "cast",
+  "leader": "headliner",
+  "sold": "SIGNED",
+  "unsold": "Passed",
+  "auction": "casting call"
+ },
+ "roles": [
+  {
+   "id": "LED",
+   "label": "lead",
+   "title": "Lead",
+   "short": "LED"
+  },
+  {
+   "id": "COL",
+   "label": "co-lead",
+   "title": "Co-lead",
+   "short": "CLD"
+  },
+  {
+   "id": "VIL",
+   "label": "villain",
+   "title": "Villain",
+   "short": "VIL"
+  },
+  {
+   "id": "CMD",
+   "label": "comic relief",
+   "title": "Comic Relief",
+   "short": "CMD"
+  },
+  {
+   "id": "SUP",
+   "label": "supporting actor",
+   "title": "Supporting",
+   "short": "SUP"
+  },
+  {
+   "id": "CAM",
+   "label": "cameo",
+   "title": "Cameo",
+   "short": "CAM"
+  }
+ ],
+ "stats": [
+  {
+   "id": "star",
+   "label": "Star Power",
+   "short": "STR"
+  },
+  {
+   "id": "acting",
+   "label": "Acting",
+   "short": "ACT"
+  },
+  {
+   "id": "action",
+   "label": "Action",
+   "short": "ACN"
+  },
+  {
+   "id": "comedy",
+   "label": "Comedy",
+   "short": "CMY"
+  },
+  {
+   "id": "boxoffice",
+   "label": "Box-office pull",
+   "short": "BOX"
+  }
+ ],
+ "items": "items.json",
+ "defaultMode": "feature",
+ "modes": {
+  "short-film": {
+   "id": "short-film",
+   "name": "Short Film",
+   "blurb": "Three-role short",
+   "roleIds": [
+    "LED",
+    "COL",
+    "VIL",
+    "CMD",
+    "SUP",
+    "CAM"
+   ],
+   "flexRole": "CAM",
+   "flexNoun": "Cameo",
+   "flexSlotsText": "Co-lead or Villain",
+   "slotStat": {
+    "COL": "acting",
+    "VIL": "action"
+   },
+   "currency": {
+    "plural": "crores",
+    "singular": "crore"
+   },
+   "quota": {
+    "LED": 1,
+    "COL": 1,
+    "VIL": 1,
+    "CMD": 0,
+    "SUP": 0,
+    "CAM": 0
+   },
+   "squadSize": 3,
+   "purse": 30,
+   "purseOptions": [
+    20,
+    25,
+    30,
+    40,
+    50
+   ],
+   "expectedBatters": 2,
+   "expectedBowlers": 1,
+   "maxOversPerBowler": 2,
+   "overs": 2,
+   "flexAR": {
+    "max": 1,
+    "slots": [
+     "COL",
+     "VIL"
+    ]
+   },
+   "finaleScale": 0.78
+  },
+  "feature": {
+   "id": "feature",
+   "name": "Feature Film",
+   "blurb": "Five-role feature",
+   "roleIds": [
+    "LED",
+    "COL",
+    "VIL",
+    "CMD",
+    "SUP",
+    "CAM"
+   ],
+   "flexRole": "CAM",
+   "flexNoun": "Cameo",
+   "flexSlotsText": "Comic Relief or Supporting",
+   "slotStat": {
+    "CMD": "comedy",
+    "SUP": "acting"
+   },
+   "currency": {
+    "plural": "crores",
+    "singular": "crore"
+   },
+   "quota": {
+    "LED": 1,
+    "COL": 1,
+    "VIL": 1,
+    "CMD": 1,
+    "SUP": 1,
+    "CAM": 0
+   },
+   "squadSize": 5,
+   "purse": 50,
+   "purseOptions": [
+    30,
+    40,
+    50,
+    65,
+    80
+   ],
+   "expectedBatters": 3,
+   "expectedBowlers": 2,
+   "maxOversPerBowler": 5,
+   "overs": 10,
+   "flexAR": {
+    "max": 1,
+    "slots": [
+     "CMD",
+     "SUP"
+    ]
+   }
+  },
+  "ensemble": {
+   "id": "ensemble",
+   "name": "Ensemble",
+   "blurb": "Eight-role ensemble",
+   "roleIds": [
+    "LED",
+    "COL",
+    "VIL",
+    "CMD",
+    "SUP",
+    "CAM"
+   ],
+   "flexRole": "CAM",
+   "flexNoun": "Cameo",
+   "flexSlotsText": "Comic Relief or Supporting",
+   "slotStat": {
+    "CMD": "comedy",
+    "SUP": "acting"
+   },
+   "currency": {
+    "plural": "crores",
+    "singular": "crore"
+   },
+   "quota": {
+    "LED": 2,
+    "COL": 2,
+    "VIL": 1,
+    "CMD": 1,
+    "SUP": 2,
+    "CAM": 0
+   },
+   "squadSize": 8,
+   "purse": 100,
+   "purseOptions": [
+    60,
+    80,
+    100,
+    120,
+    150
+   ],
+   "expectedBatters": 5,
+   "expectedBowlers": 3,
+   "maxOversPerBowler": 4,
+   "overs": 20,
+   "flexAR": {
+    "max": 1,
+    "slots": [
+     "CMD",
+     "SUP"
+    ]
+   }
+  }
+ },
+ "features": {
+  "boosters": false,
+  "formSwings": false,
+  "finalReplay": false
+ },
+ "finale": {
+  "resolver": "scorecard",
+  "renderer": "scorecard",
+  "config": {
+   "stats": [
+    "star",
+    "acting",
+    "action",
+    "comedy",
+    "boxoffice"
+   ],
+   "leaderBoost": 1.15,
+   "squadSize": 5,
+   "variance": 0.09,
+   "eventChance": 0.7,
+   "opening": {
+    "base": 34,
+    "star": 0.55,
+    "boxoffice": 0.45
+   },
+   "critics": {
+    "acting": 0.55
+   },
+   "legs": {
+    "base": 1.3,
+    "span": 2.3
+   },
+   "marketing": {
+    "perCrore": 0.004,
+    "cap": 0.15
+   },
+   "verdicts": [
+    {
+     "min": 430,
+     "label": "All-time blockbuster"
+    },
+    {
+     "min": 330,
+     "label": "Blockbuster"
+    },
+    {
+     "min": 250,
+     "label": "Hit"
+    },
+    {
+     "min": 190,
+     "label": "Average"
+    },
+    {
+     "min": 120,
+     "label": "Below par"
+    },
+    {
+     "min": 0,
+     "label": "Flop"
+    }
+   ],
+   "genres": [
+    {
+     "id": "masala",
+     "name": "Masala Entertainer",
+     "text": "Fights, songs, jokes and a hero people whistle at.",
+     "weights": {
+      "star": 2,
+      "action": 1,
+      "comedy": 1,
+      "boxoffice": 1
+     }
+    },
+    {
+     "id": "prestige",
+     "name": "Prestige Drama",
+     "text": "Slow, serious and aimed squarely at the awards.",
+     "weights": {
+      "acting": 3,
+      "star": 1
+     }
+    },
+    {
+     "id": "action",
+     "name": "Action Blockbuster",
+     "text": "Explosions, chases and one very long fight.",
+     "weights": {
+      "action": 3,
+      "star": 1,
+      "boxoffice": 1
+     }
+    },
+    {
+     "id": "romcom",
+     "name": "Rom-Com",
+     "text": "Two leads, one misunderstanding, a song in Switzerland.",
+     "weights": {
+      "acting": 1,
+      "comedy": 2,
+      "star": 1
+     }
+    },
+    {
+     "id": "laugh",
+     "name": "Laugh Riot",
+     "text": "Every scene ends in a punchline.",
+     "weights": {
+      "comedy": 3,
+      "acting": 1
+     }
+    },
+    {
+     "id": "thriller",
+     "name": "Slow-Burn Thriller",
+     "text": "Nobody is who they seem, including the driver.",
+     "weights": {
+      "acting": 2,
+      "action": 1
+     }
+    },
+    {
+     "id": "panindia",
+     "name": "Pan-India Spectacle",
+     "text": "Dubbed in five languages and sold on sheer scale.",
+     "weights": {
+      "star": 2,
+      "boxoffice": 2,
+      "action": 1
+     }
+    },
+    {
+     "id": "biopic",
+     "name": "Biopic",
+     "text": "A great life, lightly fictionalised.",
+     "weights": {
+      "acting": 3,
+      "star": 1
+     }
+    },
+    {
+     "id": "horrorcom",
+     "name": "Horror Comedy",
+     "text": "Scream first, laugh second.",
+     "weights": {
+      "comedy": 2,
+      "action": 1,
+      "acting": 1
+     }
+    },
+    {
+     "id": "heist",
+     "name": "Heist Caper",
+     "text": "A plan, a crew and a plan B.",
+     "weights": {
+      "star": 1,
+      "action": 1,
+      "acting": 1,
+      "comedy": 1
+     }
+    },
+    {
+     "id": "family",
+     "name": "Family Entertainer",
+     "text": "Three generations in one row of the theatre.",
+     "weights": {
+      "star": 1,
+      "comedy": 1,
+      "acting": 1,
+      "boxoffice": 1
+     }
+    },
+    {
+     "id": "sports",
+     "name": "Sports Drama",
+     "text": "Underdog, training montage, final match.",
+     "weights": {
+      "acting": 2,
+      "action": 1,
+      "star": 1
+     }
+    },
+    {
+     "id": "folk",
+     "name": "Folk Fantasy",
+     "text": "Myth, drums and a climax nobody saw coming.",
+     "weights": {
+      "action": 2,
+      "acting": 1,
+      "boxoffice": 1
+     }
+    },
+    {
+     "id": "spy",
+     "name": "Spy Franchise",
+     "text": "Suits, gadgets and passports.",
+     "weights": {
+      "action": 2,
+      "star": 2
+     }
+    }
+   ],
+   "events": [
+    {
+     "id": "festival",
+     "name": "Festival release",
+     "text": "It opens on a long weekend.",
+     "beat": "opening",
+     "tone": "good",
+     "mult": 1.12
+    },
+    {
+     "id": "rain",
+     "name": "Rain-soaked Friday",
+     "text": "Half the city is stuck indoors.",
+     "beat": "opening",
+     "tone": "bad",
+     "mult": 0.9
+    },
+    {
+     "id": "clash",
+     "name": "Rival biggie clashes",
+     "text": "A bigger film grabs the screens.",
+     "beat": "opening",
+     "tone": "bad",
+     "mult": 0.88
+    },
+    {
+     "id": "cameo",
+     "name": "Surprise cameo",
+     "text": "A cameo goes viral before release.",
+     "beat": "opening",
+     "tone": "good",
+     "mult": 1.08
+    },
+    {
+     "id": "buzz",
+     "name": "Award buzz",
+     "text": "The festival screening wows everyone.",
+     "beat": "critics",
+     "tone": "good",
+     "add": 0.7
+    },
+    {
+     "id": "bomb",
+     "name": "Review bombing",
+     "text": "Someone is very angry online.",
+     "beat": "critics",
+     "tone": "bad",
+     "add": -0.6
+    },
+    {
+     "id": "reshoots",
+     "name": "Reshoots overrun",
+     "text": "The second half shows it.",
+     "beat": "critics",
+     "tone": "bad",
+     "add": -0.4
+    },
+    {
+     "id": "meme",
+     "name": "Meme goes viral",
+     "text": "One scene is on every phone.",
+     "beat": "legs",
+     "tone": "good",
+     "mult": 1.15
+    },
+    {
+     "id": "chartbuster",
+     "name": "Chartbuster song",
+     "text": "The song is everywhere for weeks.",
+     "beat": "legs",
+     "tone": "good",
+     "mult": 1.1
+    },
+    {
+     "id": "leak",
+     "name": "Leaked online",
+     "text": "A pirated copy beats the second weekend.",
+     "beat": "legs",
+     "tone": "bad",
+     "mult": 0.85
+    },
+    {
+     "id": "sleeper",
+     "name": "Sleeper hit",
+     "text": "Nobody expected it to run this long.",
+     "beat": "legs",
+     "tone": "good",
+     "mult": 1.2
+    },
+    {
+     "id": "ott",
+     "name": "Early OTT date",
+     "text": "Streaming arrives too soon.",
+     "beat": "legs",
+     "tone": "bad",
+     "mult": 0.9
+    }
+   ],
+   "curve": 1.7
+  }
+ },
+ "theme": {
+  "id": "movie",
+  "accent": "#e9b949"
+ },
+ "textSwaps": [
+  [
+   "went unsold",
+   "was passed over"
+  ],
+  [
+   "points",
+   "crores"
+  ],
+  [
+   "point",
+   "crore"
+  ],
+  [
+   "pts",
+   "crores"
+  ],
+  [
+   "players",
+   "actors"
+  ],
+  [
+   "player",
+   "actor"
+  ],
+  [
+   "franchises",
+   "studios"
+  ],
+  [
+   "franchise",
+   "studio"
+  ],
+  [
+   "teams",
+   "studios"
+  ],
+  [
+   "team",
+   "studio"
+  ],
+  [
+   "squad",
+   "cast"
+  ],
+  [
+   "all-rounder",
+   "Cameo"
+  ],
+  [
+   "captains",
+   "headliners"
+  ],
+  [
+   "captain",
+   "headliner"
+  ],
+  [
+   "purse",
+   "budget"
+  ],
+  [
+   "unsold",
+   "passed"
+  ],
+  [
+   "sold",
+   "signed"
+  ],
+  [
+   "signed",
+   "signed"
+  ],
+  [
+   "IPL",
+   "Movie"
+  ],
+  [
+   "tournament",
+   "opening weekend"
+  ],
+  [
+   "simulated",
+   "released"
+  ]
+ ],
+ "powerCopy": {
+  "demonetisation": "Tax raid: you pocket 5 crores. Every other live studio loses 5, but no more than 15 is taken in total (split evenly, richest first). A studio that hits 0 is shut down and banned.",
+  "adipurush_vfx": "Embargo: only you see the next actor on the block. Everyone else gets a glitching VFX card that never finishes loading, and bids blind.",
+  "what_do_you_even_do": "Wing it: borrow a random other headliner's power, picked only from powers that work right now. If it needs a target, you choose.",
+  "chai_break": "Script-reading break: pause the casting for up to 90 seconds. Only you can end it early. You read every studio's cast and budget and privately see the next 5 actors in the queue (a hidden one shows as ???).",
+  "lock_kiya_jaaye": "Double or nothing: the standing bid doubles and you sit out this actor. The host doesn't play.",
+  "broadcast_rights": "Satellite rights: you hold the rights for the next 2 lots. Every rival bid costs them 1 extra crore, paid to you.",
+  "chess_blundermaster": "Talent scout: privately see the next 3 actors in the queue (hidden ones show as ???).",
+  "mute_the_room": "Producer's veto: the room goes quiet. Nobody can bid against you on this lot; you win at the current bid plus 3. Exempt from rights fees.",
+  "parents_wala_sawaal": "Contract dispute: pick a rival studio that cannot bid on this lot and the next one.",
+  "kala_hiran": "Poach: pause and pick one of the last 10 signed rival actors, into a role you have open. You pay the price and the rival is refunded. 30 seconds; used even if you time out.",
+  "ghamand_tax": "Star tax: every studio with more budget than you pays you 5, richest first, until 15 are collected.",
+  "rakhi_ka_swayamvar": "Crowdfunding appeal: each rival may give you 3 crores (less in bigger games, total at most 15) or refuse. Refusers cannot bid on the next lot. On timeout they refuse.",
+  "travis_kelce_trade": "Casting swap: pause, pick one of the last 10 signed rival actors, then swap with one of your own same-role actors. No crores change. 30 seconds; used even if you time out.",
+  "kahan_hai_points": "Producer's advance: the richest rival (random tie-break) hands you 10 crores.",
+  "big_red_button": "Scandal: choose a rival studio. Two of its actors (fewer if the cast is smaller) walk out and leave the casting. That studio is refunded half of their purchase prices, rounded."
+ },
+ "ui": {
+  "title": "Marquee",
+  "kicker": "Movie cast auction",
+  "documentTitle": "Marquee: Movie Cast Auction",
+  "description": "Cast a film with friends: bid for actors, build a cast, then watch the opening weekend decide who made the hit.",
+  "stampSold": "Signed!",
+  "stampUnsold": "Passed",
+  "soldKicker": "Signed",
+  "blockKicker": "On the casting couch",
+  "introNoun": "actor",
+  "rulesTitle": "How to cast",
+  "rules": [
+   "Create or join a room, then pick a studio name and a co-owner.",
+   "Cast every role slot for the game type without spending more crores than your budget.",
+   "Actors come up one at a time. Bid or opt out before the timer runs out.",
+   "Keep enough budget to fill your remaining roles. A zero budget with open roles takes you out of the casting.",
+   "When casting ends, pick a headliner. Budget you have left becomes a marketing boost for opening day.",
+   "Then the release: every film opens the same weekend under the same genre card. Opening Friday, the critics, the weekend and the final gross decide the winner."
+  ],
+  "slotPick": {
+   "title": "Where does {name} fit?",
+   "sub": "A Cameo steps into one open role but fills just one spot. Tap an open role.",
+   "wait": "is placing",
+   "open": "Open · tap to place",
+   "keeper": "Open"
+  },
+  "slotGroups": [
+   [
+    "LED",
+    "Leads"
+   ],
+   [
+    "COL",
+    "Co-leads"
+   ],
+   [
+    "VIL",
+    "Villains"
+   ],
+   [
+    "CMD",
+    "Comic relief"
+   ],
+   [
+    "SUP",
+    "Supporting"
+   ]
+  ],
+  "statLabel": "Star ratings",
+  "captain": {
+   "kicker": "Choose your headliner",
+   "title": "Choose your headliner",
+   "lede": "The release date is locked. Pick the star your film is sold on.",
+   "body": "Your headliner's stats count for {boost}% more in every number. {left} of unspent budget becomes a marketing boost for opening day. Auto-picks if time runs out.",
+   "leftNoun": "budget"
+  },
+  "soldLine": "SIGNED by",
+  "unsoldLine": "Passed on."
+ }
+}
