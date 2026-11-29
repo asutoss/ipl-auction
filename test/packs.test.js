@@ -37,12 +37,12 @@ test("Zombie is a ready, selectable gauntlet pack with five stats and three mode
   assert.deepEqual(Object.keys(z.modes), ["last-stand", "safehouse", "convoy"]);
   assert.equal(z.defaultMode, "safehouse");
   const pub = listPublicPacks();
-  assert.deepEqual(pub.map((p) => p.id), ["ipl", "zombie"]);
+  assert.deepEqual(pub.map((p) => p.id), ["ipl", "movie", "zombie"]);
   assert.equal(pub[0].selectable, true);
-  assert.equal(pub[1].selectable, true);
-  assert.deepEqual(pub[1].modes.map((m) => m.id), ["last-stand", "safehouse", "convoy"]);
-  assert.equal(pub[1].finale.renderer, "seven-nights");
-  assert.equal(pub[1].features.boosters, false);
+  assert.equal(pub[2].selectable, true);
+  assert.deepEqual(pub[2].modes.map((m) => m.id), ["last-stand", "safehouse", "convoy"]);
+  assert.equal(pub[2].finale.renderer, "seven-nights");
+  assert.equal(pub[2].features.boosters, false);
 });
 
 test("public pack data hides server paths and unknown packs do not load", () => {
@@ -128,9 +128,9 @@ test("sockets: createRoom and setPack take a packId, unknown packs fail, and /ap
     const res = await fetch(`${url}/api/packs`);
     const body = await res.json();
     assert.equal(body.defaultPack, "ipl");
-    assert.deepEqual(body.packs.map((p) => [p.id, p.selectable]), [["ipl", true], ["zombie", true]]);
+    assert.deepEqual(body.packs.map((p) => [p.id, p.selectable]), [["ipl", true], ["movie", true], ["zombie", true]]);
     const health = await (await fetch(`${url}/api/health`)).json();
-    assert.deepEqual(health.packs.map((p) => p.id), ["ipl", "zombie"]);
+    assert.deepEqual(health.packs.map((p) => p.id), ["ipl", "movie", "zombie"]);
 
     const a = await connect();
     const badMode = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "zombie" });
@@ -173,7 +173,7 @@ test("sockets: createRoom and setPack take a packId, unknown packs fail, and /ap
 const fs = require("fs");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome-stable";
 
-test("360px theme picker: both themes selectable, picking Zombie re-themes and swaps the game types, switching back restores IPL, no overflow", { skip: !fs.existsSync(CHROME) }, async () => {
+test("360px theme picker: all three themes selectable, picking Zombie re-themes and swaps the game types, switching back restores IPL, no overflow", { skip: !fs.existsSync(CHROME) }, async () => {
   const puppeteer = require("puppeteer-core");
   const { start } = require("../server/index");
   const ctx = await start(0);
@@ -197,7 +197,7 @@ test("360px theme picker: both themes selectable, picking Zombie re-themes and s
     const home = await snap(page);
     assert.equal(home.overflow, 0);
     assert.equal(home.selected, "ipl");
-    assert.deepEqual(home.cards.map((c) => [c.id, c.disabled]), [["ipl", false], ["zombie", false]]);
+    assert.deepEqual(home.cards.map((c) => [c.id, c.disabled]), [["ipl", false], ["movie", false], ["zombie", false]]);
     assert.ok(home.cards.every((c) => c.inView && c.h >= 44));
     const iplModes = home.modes;
     assert.ok(iplModes.length >= 3 && !iplModes.includes("safehouse"));
@@ -209,6 +209,14 @@ test("360px theme picker: both themes selectable, picking Zombie re-themes and s
     assert.equal(z.overflow, 0);
     assert.deepEqual(z.modes, ["last-stand", "safehouse", "convoy"]);
     assert.match(z.title, /Last Light|Zombie/i);
+    // Movie Cast is selectable too, with its own game types.
+    await page.evaluate(() => document.querySelector('.theme-card[data-pack="movie"]').click());
+    const mv = await snap(page);
+    assert.equal(mv.selected, "movie");
+    assert.equal(mv.html, "movie");
+    assert.equal(mv.overflow, 0);
+    assert.deepEqual(mv.modes, ["short-film", "feature", "ensemble"]);
+    assert.match(mv.title, /Marquee|Movie/i);
     // Switching back restores the IPL game types and chrome.
     await page.evaluate(() => document.querySelector('.theme-card[data-pack="ipl"]').click());
     const back = await snap(page);
@@ -229,7 +237,7 @@ test("360px theme picker: both themes selectable, picking Zombie re-themes and s
     assert.equal(lobby.pack, "zombie");
     assert.equal(lobby.html, "zombie");
     assert.equal(lobby.overflow, 0);
-    assert.deepEqual(lobby.cards, [["ipl", false], ["zombie", false]]);
+    assert.deepEqual(lobby.cards, [["ipl", false], ["movie", false], ["zombie", false]]);
   } finally {
     await browser.close();
     ctx.io.close();
