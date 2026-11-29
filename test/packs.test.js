@@ -28,15 +28,21 @@ test("every pack on disk has a valid manifest", () => {
   }
 });
 
-test("Zombie is listed as coming soon and cannot be chosen", () => {
+test("Zombie is a ready, selectable gauntlet pack with five stats and three modes", () => {
   const z = getPack("zombie");
-  assert.equal(z.status, "coming-soon");
-  assert.equal(isSelectable(z), false);
+  assert.equal(z.status, "ready");
+  assert.equal(isSelectable(z), true);
+  assert.equal(z.family, "gauntlet");
+  assert.deepEqual(z.stats.map((s) => s.id), ["combat", "stealth", "medic", "tech", "grit"]);
+  assert.deepEqual(Object.keys(z.modes), ["last-stand", "safehouse", "convoy"]);
+  assert.equal(z.defaultMode, "safehouse");
   const pub = listPublicPacks();
   assert.deepEqual(pub.map((p) => p.id), ["ipl", "zombie"]);
   assert.equal(pub[0].selectable, true);
-  assert.equal(pub[1].selectable, false);
-  assert.equal(pub[1].modes, undefined);
+  assert.equal(pub[1].selectable, true);
+  assert.deepEqual(pub[1].modes.map((m) => m.id), ["last-stand", "safehouse", "convoy"]);
+  assert.equal(pub[1].finale.renderer, "seven-nights");
+  assert.equal(pub[1].features.boosters, false);
 });
 
 test("public pack data hides server paths and unknown packs do not load", () => {
@@ -78,19 +84,34 @@ test("a room carries its pack, and the finale resolver comes from the manifest",
   assert.equal(st.pack.dir, undefined);
 });
 
-test("host can keep IPL, cannot pick coming-soon packs, guests cannot choose", () => {
+test("host can switch theme in the lobby (mode and purse reset), guests cannot, unknown packs are refused", () => {
   const { GameRoom } = require("../server/game");
   const { players, meta } = loadPlayers();
   const room = new GameRoom({ code: "PACKTF", allPlayers: players, meta, mode: "rapid" });
   room.addPlayer("Ann", "s1");
   room.addPlayer("Bob", "s2");
   assert.equal(room.setPack("Ann", "ipl").ok, true);
-  assert.match(room.setPack("Ann", "zombie").error, /coming soon/);
   assert.match(room.setPack("Ann", "nope").error, /Unknown/);
   assert.match(room.setPack("Bob", "ipl").error, /host/);
+  assert.match(room.setPack("Ann", "zombie").error, /not available in this room/);
+  room.loadPackPool = (id) => loadPlayers(id);
+  assert.match(room.setPack("Bob", "zombie").error, /host/);
+  assert.equal(room.setPack("Ann", "zombie").ok, true);
+  assert.equal(room.packId, "zombie");
+  assert.equal(room.mode.id, "safehouse");
+  assert.equal(room.purseLakhs, 50);
+  assert.equal(room.allPlayers.length, 80);
+  assert.equal(room.getState("Ann").pack.id, "zombie");
+  assert.equal(room.setMode("Ann", "convoy").ok, true);
+  assert.equal(room.purseLakhs, 100);
+  assert.equal(room.franchises[0].purseLakhs, 100);
+  assert.match(room.setMode("Ann", "classical").error, /Unknown/);
+  assert.equal(room.setPack("Ann", "ipl").ok, true);
+  assert.equal(room.mode.id, "classical");
+  assert.equal(room.allPlayers.length, 337);
 });
 
-test("sockets: createRoom takes a packId, refuses coming-soon packs, and /api/packs lists both", async () => {
+test("sockets: createRoom and setPack take a packId, unknown packs fail, and /api/packs lists both", async () => {
   const { io: ioc } = require("socket.io-client");
   const { start } = require("../server/index");
   const ctx = await start(0);
@@ -107,26 +128,41 @@ test("sockets: createRoom takes a packId, refuses coming-soon packs, and /api/pa
     const res = await fetch(`${url}/api/packs`);
     const body = await res.json();
     assert.equal(body.defaultPack, "ipl");
-    assert.deepEqual(body.packs.map((p) => [p.id, p.selectable]), [["ipl", true], ["zombie", false]]);
+    assert.deepEqual(body.packs.map((p) => [p.id, p.selectable]), [["ipl", true], ["zombie", true]]);
     const health = await (await fetch(`${url}/api/health`)).json();
     assert.deepEqual(health.packs.map((p) => p.id), ["ipl", "zombie"]);
 
     const a = await connect();
-    const bad = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "zombie" });
-    assert.equal(bad.ok, false);
-    assert.match(bad.error, /coming soon/);
+    const badMode = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "zombie" });
+    assert.equal(badMode.ok, false);
+    assert.match(badMode.error, /Unknown game type for Zombie/);
     const unknown = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "nope" });
     assert.equal(unknown.ok, false);
     const ok = await ack(a, "createRoom", { name: "Ann", mode: "rapid", packId: "ipl" });
     assert.equal(ok.ok, true);
     assert.equal(ctx.manager.get(ok.code).packId, "ipl");
-    assert.equal((await ack(a, "setPack", { packId: "zombie" })).ok, false);
+    assert.equal((await ack(a, "setPack", { packId: "nope" })).ok, false);
+    assert.equal((await ack(a, "setPack", { packId: "zombie" })).ok, true);
+    assert.equal(ctx.manager.get(ok.code).packId, "zombie");
+    assert.equal((await ack(a, "setMode", { mode: "last-stand" })).ok, true);
+    assert.equal(ctx.manager.get(ok.code).mode.squadSize, 3);
     assert.equal((await ack(a, "setPack", { packId: "ipl" })).ok, true);
 
     const b = await connect();
     const dflt = await ack(b, "createRoom", { name: "Bob", mode: "bullet" });
     assert.equal(dflt.ok, true);
     assert.equal(ctx.manager.get(dflt.code).packId, "ipl");
+
+    const c = await connect();
+    const zr = await ack(c, "createRoom", { name: "Cy", mode: "convoy", packId: "zombie" });
+    assert.equal(zr.ok, true);
+    const zroom = ctx.manager.get(zr.code);
+    assert.equal(zroom.packId, "zombie");
+    assert.equal(zroom.mode.id, "convoy");
+    assert.equal(zroom.purseLakhs, 100);
+    assert.equal(zroom.allPlayers.length, 80);
+    const zdef = await ack(await connect(), "createRoom", { name: "Di", packId: "zombie" });
+    assert.equal(ctx.manager.get(zdef.code).mode.id, "safehouse");
   } finally {
     for (const s of sockets) s.close();
     ctx.io.close();
@@ -137,41 +173,63 @@ test("sockets: createRoom takes a packId, refuses coming-soon packs, and /api/pa
 const fs = require("fs");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome-stable";
 
-test("360px theme picker: IPL selected, Zombie coming soon and inert, no overflow, lobby shows the host picker", { skip: !fs.existsSync(CHROME) }, async () => {
+test("360px theme picker: both themes selectable, picking Zombie re-themes and swaps the game types, switching back restores IPL, no overflow", { skip: !fs.existsSync(CHROME) }, async () => {
   const puppeteer = require("puppeteer-core");
   const { start } = require("../server/index");
   const ctx = await start(0);
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] });
+  const snap = (page) => page.evaluate(() => ({
+    html: document.documentElement.dataset.pack,
+    title: document.title,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    selected: (document.querySelector(".theme-card.selected") || {}).dataset && document.querySelector(".theme-card.selected").dataset.pack,
+    modes: [...document.querySelectorAll("[data-mode]")].map((b) => b.dataset.mode),
+    cards: [...document.querySelectorAll(".theme-card")].map((b) => {
+      const r = b.getBoundingClientRect();
+      return { id: b.dataset.pack, disabled: b.disabled, inView: r.left >= 0 && r.right <= window.innerWidth, h: r.height };
+    }),
+  }));
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 360, height: 800 });
     await page.goto(`http://127.0.0.1:${ctx.port}/`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".theme-card");
-    const home = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
-      cards: [...document.querySelectorAll(".theme-card")].map((b) => {
-        const r = b.getBoundingClientRect();
-        return { id: b.dataset.pack, disabled: b.disabled, checked: b.getAttribute("aria-checked"), inView: r.left >= 0 && r.right <= window.innerWidth, h: r.height, badge: Boolean(b.querySelector(".theme-badge")) };
-      }),
-    }));
+    const home = await snap(page);
     assert.equal(home.overflow, 0);
-    assert.deepEqual(home.cards.map((c) => [c.id, c.disabled, c.checked, c.badge]), [["ipl", false, "true", false], ["zombie", true, "false", true]]);
+    assert.equal(home.selected, "ipl");
+    assert.deepEqual(home.cards.map((c) => [c.id, c.disabled]), [["ipl", false], ["zombie", false]]);
     assert.ok(home.cards.every((c) => c.inView && c.h >= 44));
+    const iplModes = home.modes;
+    assert.ok(iplModes.length >= 3 && !iplModes.includes("safehouse"));
     await page.type("#name", "Ashu");
     await page.evaluate(() => document.querySelector('.theme-card[data-pack="zombie"]').click());
-    assert.equal(await page.evaluate(() => document.querySelector(".theme-card.selected").dataset.pack), "ipl");
-    await page.click("#create");
+    const z = await snap(page);
+    assert.equal(z.selected, "zombie");
+    assert.equal(z.html, "zombie");
+    assert.equal(z.overflow, 0);
+    assert.deepEqual(z.modes, ["last-stand", "safehouse", "convoy"]);
+    assert.match(z.title, /Last Light|Zombie/i);
+    // Switching back restores the IPL game types and chrome.
+    await page.evaluate(() => document.querySelector('.theme-card[data-pack="ipl"]').click());
+    const back = await snap(page);
+    assert.equal(back.html, "ipl");
+    assert.equal(back.title, home.title);
+    assert.deepEqual(back.modes, iplModes);
+    // Create a Zombie room: the lobby carries the pack and the host picker.
+    await page.evaluate(() => document.querySelector('.theme-card[data-pack="zombie"]').click());
+    await page.evaluate(() => document.querySelector("#create").click());
     await page.waitForSelector("#lobby-theme");
     const lobby = await page.evaluate(() => ({
       pack: window.IplApp.state.pack.id,
       html: document.documentElement.dataset.pack,
+      mode: window.IplApp.state.mode && window.IplApp.state.mode.id,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       cards: [...document.querySelectorAll("#lobby-theme .theme-card")].map((b) => [b.dataset.pack, b.disabled]),
     }));
-    assert.equal(lobby.pack, "ipl");
-    assert.equal(lobby.html, "ipl");
+    assert.equal(lobby.pack, "zombie");
+    assert.equal(lobby.html, "zombie");
     assert.equal(lobby.overflow, 0);
-    assert.deepEqual(lobby.cards, [["ipl", false], ["zombie", true]]);
+    assert.deepEqual(lobby.cards, [["ipl", false], ["zombie", false]]);
   } finally {
     await browser.close();
     ctx.io.close();
