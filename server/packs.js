@@ -36,6 +36,27 @@ function validateManifest(m) {
   }
   if (!m.modes || !m.modes[m.defaultMode]) errs.push("defaultMode must name a mode");
   if (!m.finale || !m.finale.resolver) errs.push("finale.resolver is required");
+  for (const [id, mode] of Object.entries(m.modes || {})) {
+    for (const r of mode.roleIds || []) if (!roleIds.has(r)) errs.push(`mode ${id}: roleIds names unknown role ${r}`);
+    if (mode.flexAR) {
+      if (mode.roleIds && !roleIds.has(mode.flexRole)) errs.push(`mode ${id}: flexRole must be a role`);
+      for (const r of mode.flexAR.slots || []) if (!roleIds.has(r)) errs.push(`mode ${id}: flex slot ${r} is not a role`);
+    }
+  }
+  if (m.family === "gauntlet") {
+    if (!Array.isArray(m.stats) || !m.stats.length) errs.push("stats are required for a gauntlet pack");
+    const cfg = m.finale && m.finale.config;
+    const statIds = (m.stats || []).map((s) => s.id).join();
+    if (!cfg) errs.push("finale.config is required for a gauntlet pack");
+    else {
+      for (const e of require("./finale/gauntlet").validateConfig(cfg)) errs.push(`finale.config: ${e}`);
+      if ((cfg.stats || []).join() !== statIds) errs.push("finale.config.stats must match stats");
+    }
+  }
+  if (m.powerCopy) {
+    const known = new Set(require("../data/characters.json").map((c) => c.power && c.power.id));
+    for (const id of Object.keys(m.powerCopy)) if (!known.has(id)) errs.push(`powerCopy: unknown power ${id}`);
+  }
   return errs;
 }
 
@@ -92,8 +113,15 @@ function publicPack(pack) {
   };
   if (pack.status === "ready") {
     out.vocab = pack.vocab || {};
+    out.roles = pack.roles;
+    out.stats = pack.stats || null;
+    out.features = { boosters: true, formSwings: true, finalReplay: true, ...(pack.features || {}) };
+    out.finale = { resolver: pack.finale.resolver, renderer: pack.finale.renderer || null, leaderBoost: (pack.finale.config && pack.finale.config.leaderBoost) || null };
+    out.ui = pack.ui || {};
     out.defaultMode = pack.defaultMode;
-    out.modes = Object.values(pack.modes).map((m) => ({ id: m.id, name: m.name, squadSize: m.squadSize, blurb: m.blurb }));
+    const { publicMode } = require("./rules");
+    out.modes = Object.values(pack.modes).map((m) => publicMode(m));
+    out.textSwaps = pack.textSwaps || null;
     out.powerCopy = pack.powerCopy || {};
   }
   return out;

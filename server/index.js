@@ -12,6 +12,12 @@ const { DEFAULT_PURSE_LAKHS, DEFAULT_PURSE_POINTS, MIN_PLAYERS, MAX_PLAYERS, get
 const PORT = Number(process.env.PORT) || 3000;
 const DEFLATE_THRESHOLD = Number(process.env.DEFLATE_THRESHOLD) || 256;
 const { meta, players } = loadPlayers();
+// One loaded pool per theme pack, built on first use (IPL is warm at boot).
+const pools = new Map([[DEFAULT_PACK_ID, { meta, players }]]);
+function poolFor(packId) {
+  if (!pools.has(packId)) pools.set(packId, loadPlayers(packId));
+  return pools.get(packId);
+}
 
 const app = express();
 const publicDir = path.join(__dirname, "..", "public");
@@ -87,7 +93,7 @@ function clientKeys(socket) {
 function pushSnapshot(room) {
   for (const [, sock] of io.of("/").sockets) {
     if (sock.data && sock.data.code === room.code && sock.data.name) {
-      sock.emit("state", room.getState(sock.data.name));
+      sock.emit("state", room.wire(room.getState(sock.data.name)));
     }
   }
 }
@@ -102,7 +108,7 @@ function bindRoom(room) {
     // method (payload × recipients) and stays consistent with snapshots.
     for (const [, sock] of io.of("/").sockets) {
       if (sock.data && sock.data.code === room.code) {
-        sock.emit("delta", room.personalizeDelta ? room.personalizeDelta(evt, sock.data.name) : evt);
+        sock.emit("delta", room.wire(room.personalizeDelta ? room.personalizeDelta(evt, sock.data.name) : evt));
       }
     }
   });
@@ -138,7 +144,7 @@ function attach(socket, room, name) {
   socket.data.code = room.code;
   socket.data.name = name;
   socket.join(room.code);
-  socket.emit("state", room.getState(name));
+  socket.emit("state", room.wire(room.getState(name)));
   manager.onPlayerConnected(room);
 }
 
@@ -208,6 +214,19 @@ app.get(["/", "*"], sendIndex);
 io.on("connection", (socket) => {
   socket.data = { code: null, name: null };
 
+  // Themed rooms word their acks ("No survivor is on the block") the same as state.
+  socket.use((packet, next) => {
+    const last = packet.length - 1;
+    if (last > 0 && typeof packet[last] === "function") {
+      const ack = packet[last];
+      packet[last] = (res) => {
+        const room = socket.data.code ? getRoom(socket.data.code) : null;
+        ack(room ? room.wire(res) : res);
+      };
+    }
+    next();
+  });
+
   socket.on("createRoom", (payload = {}, cb) => {
     const name = normalizeName(payload.name);
     if (!name) return cb && cb({ ok: false, error: "Enter a team name." });
@@ -219,9 +238,15 @@ io.on("connection", (socket) => {
     const pack = getPack(payload.packId != null && payload.packId !== "" ? String(payload.packId) : DEFAULT_PACK_ID);
     if (!pack) return cb && cb({ ok: false, error: "Unknown theme." });
     if (!isSelectable(pack)) return cb && cb({ ok: false, error: `${pack.name} is coming soon.` });
-    const modeId = payload.mode != null && payload.mode !== "" ? payload.mode : DEFAULT_MODE;
-    const mode = getMode(modeId);
-    if (!mode) return cb && cb({ ok: false, error: "Unknown game type. Choose Classical, Rapid, or Bullet." });
+    const modeId = payload.mode != null && payload.mode !== "" ? payload.mode : (pack.id === DEFAULT_PACK_ID ? DEFAULT_MODE : pack.defaultMode);
+    const mode = getMode(modeId, pack.id);
+    if (!mode) {
+      return cb && cb({
+        ok: false,
+        error: pack.id === DEFAULT_PACK_ID ? "Unknown game type. Choose Classical, Rapid, or Bullet." : `Unknown game type for ${pack.name}.`,
+      });
+    }
+    const pool = poolFor(pack.id);
     const rawPurse = payload.pursePoints != null ? payload.pursePoints : payload.purseCrore;
     const purseLakhs = Number.isFinite(Number(rawPurse)) ? Math.round(Number(rawPurse)) : mode.purse;
     const timers = {};
@@ -261,11 +286,12 @@ io.on("connection", (socket) => {
       code,
       purseLakhs,
       timers,
-      allPlayers: players,
-      meta,
+      allPlayers: pool.players,
+      meta: pool.meta,
       mode: mode.id,
       packId: pack.id,
     });
+    room.loadPackPool = (id) => poolFor(id);
     room.isSocketLive = (id) => {
       const sock = io.sockets.sockets.get(id);
       return Boolean(sock && sock.connected);
@@ -310,6 +336,12 @@ io.on("connection", (socket) => {
     const room = getRoom(socket.data.code);
     if (!room) return cb && cb({ ok: false, error: "Join a room first." });
     cb && cb(room.setPack(socket.data.name, payload.packId));
+  });
+
+  socket.on("setMode", (payload = {}, cb) => {
+    const room = getRoom(socket.data.code);
+    if (!room) return cb && cb({ ok: false, error: "Join a room first." });
+    cb && cb(room.setMode(socket.data.name, payload.mode));
   });
 
   socket.on("setPurse", (payload = {}, cb) => {

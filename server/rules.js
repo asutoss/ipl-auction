@@ -119,7 +119,7 @@ function publicMode(mode) {
     compositionLabel: compositionLabel(m),
     flexAR: flexAROf(m),
     summary: `${m.name} · ${m.squadSize}-player squad`,
-    ...(m.roleIds ? { roleIds: [...m.roleIds], flexRole: flexRoleOf(m), slotStat: m.slotStat || null } : {}),
+    ...(m.roleIds ? { roleIds: [...m.roleIds], flexRole: flexRoleOf(m), slotStat: m.slotStat || null, flexNoun: m.flexNoun || null, flexSlotsText: m.flexSlotsText || null } : {}),
   };
 }
 

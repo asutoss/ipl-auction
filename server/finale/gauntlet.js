@@ -13,6 +13,7 @@
  *   escalation     difficulty rise per step through the deck (default 0.04)
  *   variance       +-fraction of luck on each roll (default 0.12)
  *   leaderBoost    multiplier on the team leader's stats (default 1)
+ *   rationHp       { perRation, cap }: unspent purse becomes extra starting HP
  *   squadSize      divisor for team strength, so losing people hurts
  *   scenarios[]    { id, name, text, weights:{stat:n}, difficulty, damage, lethality }
  *   boss           optional last scenario, same shape, always played
@@ -110,12 +111,21 @@ function resolve(teams, seed, opts = {}) {
   const errs = validateConfig(config);
   if (errs.length) throw new Error(`Invalid gauntlet config: ${errs.join("; ")}`);
   const c = cfg(config);
+  if (opts.mode && Number(opts.mode.squadSize) > 0) c.squadSize = Number(opts.mode.squadSize);
   const deck = drawDeck(config, seed);
   const sorted = [...teams].sort((a, b) => String(a.name).localeCompare(String(b.name)));
 
+  // Unspent purse becomes extra starting HP, so saving rations pays (config.rationHp).
+  const rationHp = (team) => {
+    const r = c.rationHp;
+    if (!r) return 0;
+    return Math.min(Number(r.cap) || 0, Math.floor((Math.max(0, Number(team.purseLakhs) || 0)) * (Number(r.perRation) || 0)));
+  };
+
   const state = sorted.map((team) => ({
     team,
-    hp: Number(c.startHp),
+    bonusHp: rationHp(team),
+    hp: Number(c.startHp) + rationHp(team),
     alive: (team.squad || []).map((m) => memberStats(m, team, c)),
     cleared: 0,
     out: false,
@@ -203,6 +213,8 @@ function resolve(teams, seed, opts = {}) {
     franchiseName: st.team.name,
     survived: !st.out,
     hp: st.hp,
+    startHp: Number(c.startHp) + st.bonusHp,
+    bonusHp: st.bonusHp,
     cleared: st.cleared,
     alive: st.alive.length,
     lost: st.lost,

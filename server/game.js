@@ -12,6 +12,7 @@ const REJOIN_GRACE_MS = Number(process.env.REJOIN_GRACE_MS) || 2 * 60 * 1000;
 const { overallRating, derivedFielding, officialHeadshotUrl } = require("./players");
 const { getPack, publicPack, isSelectable, DEFAULT_PACK_ID } = require("./packs");
 const { getResolver } = require("./finale");
+const { themeWire } = require("../public/vocab");
 const { simulateTournament, pickCaptainIfMissing, rollTeamForm, squadStrengthBreakdown } = require("./simulate");
 const { findFinalMatch, buildFinalTimeline } = require("./final-timeline");
 const { squadInBattingOrder } = require("./match-sim");
@@ -20,6 +21,7 @@ const { shortenPowerReason } = require("../public/power-reasons");
 const {
   ROLES,
   rolesOf,
+  flexWords,
   roleLabel,
   roleArticle,
   MIN_PLAYERS,
@@ -37,6 +39,7 @@ const {
   roleStillNeeded,
   pendingSlots,
   resolveMode,
+  getMode,
   publicMode,
   bidIncrement,
   nextBidAmount,
@@ -130,7 +133,7 @@ class GameRoom extends EventEmitter {
     this.code = code;
     this.pack = getPack(packId) || getPack(DEFAULT_PACK_ID);
     this.packId = this.pack.id;
-    this.mode = resolveMode(mode);
+    this.mode = resolveMode(typeof mode === "string" ? (getMode(mode, this.pack.id) || mode) : mode);
     this.modeId = this.mode.id;
     this.purseLakhs = purseLakhs != null && Number.isFinite(Number(purseLakhs))
       ? Math.round(Number(purseLakhs))
@@ -573,7 +576,7 @@ class GameRoom extends EventEmitter {
       muteByKey: this.auction.muteByKey || null,
       lockFlip: this.packLockFlip(),
       playerIntro: this.packPlayerIntro(),
-      nextHeadshot: officialHeadshotUrl(this.queue && this.queue[0] && this.queue[0].headshot),
+      nextHeadshot: officialHeadshotUrl(this.queue && this.queue[0] && this.queue[0].headshot) || ((this.queue && this.queue[0] && this.queue[0].photo) || null),
     };
   }
 
@@ -737,8 +740,60 @@ class GameRoom extends EventEmitter {
     const next = getPack(String(packId || ""));
     if (!next) return { ok: false, error: "Unknown theme." };
     if (!isSelectable(next)) return { ok: false, error: `${next.name} is coming soon.` };
-    if (next.id !== this.pack.id) return { ok: false, error: "Switching themes is not available yet." };
+    if (next.id === this.pack.id) return { ok: true };
+    if (typeof this.loadPackPool !== "function") return { ok: false, error: "Switching themes is not available in this room." };
+    let pool;
+    try {
+      pool = this.loadPackPool(next.id);
+    } catch (e) {
+      return { ok: false, error: `${next.name} could not be loaded.` };
+    }
+    const mode = getMode(next.defaultMode, next.id);
+    if (!mode || !pool) return { ok: false, error: `${next.name} is not ready.` };
+    this.pack = next;
+    this.packId = next.id;
+    this.allPlayers = pool.players;
+    this.meta = pool.meta || {};
+    this.mode = resolveMode(mode);
+    this.modeId = this.mode.id;
+    this.purseLakhs = this.mode.purse;
+    for (const team of this.franchises) team.purseLakhs = this.purseLakhs;
+    this.bump("lobby");
     return { ok: true };
+  }
+
+  /** Host picks the game type (squad size and quota) from the current theme's modes. */
+  setMode(byName, modeId) {
+    const f = this.findByName(byName);
+    if (!f || f.key !== this.hostKey) return { ok: false, error: "Only the host can choose the game type." };
+    if (this.phase !== "lobby") return { ok: false, error: "The game type is locked once the auction starts." };
+    const mode = getMode(String(modeId || ""), this.pack.id);
+    if (!mode) return { ok: false, error: "Unknown game type." };
+    if (mode.id === this.mode.id) return { ok: true };
+    this.mode = resolveMode(mode);
+    this.modeId = this.mode.id;
+    this.purseLakhs = this.mode.purse;
+    for (const team of this.franchises) team.purseLakhs = this.purseLakhs;
+    this.bump("lobby");
+    return { ok: true };
+  }
+
+  /** Words server text and wire payloads in the room's theme (no-op for IPL). */
+  wire(payload) {
+    if (!this.pack.textSwaps || !payload) return payload;
+    const protect = [
+      ...this.franchises.flatMap((f) => [f.name, f.franchise && f.franchise.name, f.franchise && f.franchise.realName]),
+      ...this.allPlayers.map((pl) => pl.name),
+    ].filter(Boolean);
+    return themeWire(payload, this.pack, protect);
+  }
+
+  isGauntlet() {
+    return this.pack.family === "gauntlet";
+  }
+
+  hasFeature(name) {
+    return !(this.pack.features && this.pack.features[name] === false);
   }
 
   /** Host picks how long each lot (and each bid reset) runs: 10, 15 or 25 seconds. */
@@ -1535,6 +1590,7 @@ class GameRoom extends EventEmitter {
   }
 
   prepareFinalTimeline() {
+    if (this.isGauntlet()) return null;
     if (this.finalTimeline) return this.finalTimeline;
     const match = findFinalMatch(this.tournament);
     if (!match) return null;
@@ -1660,6 +1716,13 @@ class GameRoom extends EventEmitter {
   }
 
   startResultsReveal() {
+    if (this.isGauntlet()) {
+      // The night-by-night reveal is played by each client from the finale beats.
+      this.resultsReveal = null;
+      this.finalTimeline = null;
+      this.bump("results");
+      return;
+    }
     const positions = (this.tournament && this.tournament.positions) || [];
     const step = this.resultsRevealDelayMs();
     const finalMs = this.finalMatchDelayMs();
@@ -1791,7 +1854,7 @@ class GameRoom extends EventEmitter {
     if (!sc) return { ok: true, already: true };
     if (sc.teamKey !== team.key) return { ok: false, error: `Only ${sc.teamName} can place ${sc.playerName}.` };
     if (!sc.openSlots.includes(slot)) {
-      return { ok: false, error: "Pick an open batting or bowling spot." };
+      return { ok: false, error: `Pick an open ${flexWords(this.mode).slots} spot.` };
     }
     this.clearTimer();
     this.revealUntil = null;
@@ -1842,6 +1905,7 @@ class GameRoom extends EventEmitter {
 
   maybeRevealForm(team, opts = {}) {
     if (!team) return false;
+    if (!this.hasFeature("formSwings")) return false;
     if (team.formPct != null) return false;
     if (!isSquadComplete(team.squad, this.mode)) return false;
     const rng = this.rng && typeof this.rng.random === "function" ? this.rng : this.rng;
@@ -2330,7 +2394,7 @@ class GameRoom extends EventEmitter {
       if (!f.squad.some((s) => s.player.id === f.captainId)) f.captainId = null;
     }
     const needingCaptain = this.activeFranchises().filter((f) => !f.captainId && f.squad.length);
-    const shopOpen = this.activeFranchises().some((f) => canAffordAny(f, this.purseLakhs));
+    const shopOpen = this.hasFeature("boosters") && this.activeFranchises().some((f) => canAffordAny(f, this.purseLakhs));
     if (needingCaptain.length === 0 && !shopOpen) {
       this.finishCaptains();
       return;
@@ -2344,14 +2408,14 @@ class GameRoom extends EventEmitter {
     if (this.phase !== "captains") return;
     const needing = this.activeFranchises().filter((f) => !f.captainId && f.squad.length);
     if (needing.length) return;
-    if (this.activeFranchises().some((f) => canAffordAny(f, this.purseLakhs))) return;
+    if (this.hasFeature("boosters") && this.activeFranchises().some((f) => canAffordAny(f, this.purseLakhs))) return;
     this.finishCaptains();
   }
 
   buyBooster(byName, boosterId, targetName) {
     const gate = this.requireUnpaused();
     if (!gate.ok) return gate;
-    if (this.phase !== "captains" || this.formBoostReveal) return { ok: false, error: "The booster shop is closed." };
+    if (this.phase !== "captains" || this.formBoostReveal || !this.hasFeature("boosters")) return { ok: false, error: "The booster shop is closed." };
     const team = this.findByName(byName);
     if (!team) return { ok: false, error: "You are not in this room." };
     if (team.eliminated) return { ok: false, error: "Your franchise has been eliminated." };
@@ -2472,7 +2536,7 @@ class GameRoom extends EventEmitter {
     for (const f of this.activeFranchises()) {
       f.captainId = pickCaptainIfMissing(f);
     }
-    const changes = applyFormBoosters(this.franchises || [], this.rng);
+    const changes = this.hasFeature("formSwings") ? applyFormBoosters(this.franchises || [], this.rng) : [];
     const revealMs = Math.max(0, Number(this.timers.formBoostRevealMs) || 0);
     if (changes.length && revealMs > 0) {
       this.captainEndsAt = null;
@@ -2533,6 +2597,7 @@ class GameRoom extends EventEmitter {
         leaguePosition: null,
         points: 0,
         nrr: 0,
+        ...(this.isGauntlet() ? { survived: false, hp: 0, cleared: 0, alive: 0, lost: [] } : {}),
       });
     }
     this.tournament = result;
@@ -2543,6 +2608,18 @@ class GameRoom extends EventEmitter {
   }
 
   packTeamStrength(team) {
+    if (this.isGauntlet()) {
+      const prof = require("./finale/gauntlet").profile(team, this.pack.finale.config);
+      const total = Object.values(prof).reduce((a, n) => a + n, 0);
+      return {
+        squadScore: Math.round(total),
+        battingStrength: 0,
+        bowlingStrength: 0,
+        fieldingStrength: 0,
+        overallStrength: Math.round(total),
+        statTotals: prof,
+      };
+    }
     const b = squadStrengthBreakdown(team, this.mode);
     return {
       squadScore: b.score,
@@ -2568,9 +2645,10 @@ class GameRoom extends EventEmitter {
     const playoffs = t.playoffs || {};
     for (const pos of t.positions) {
       const team = this.franchises.find((f) => f.name === pos.name);
+      if (this.isGauntlet()) pos.finish = pos.eliminated ? pos.title : (pos.survived ? "Survived" : pos.title);
       pos.formPct = team && team.formPct != null ? team.formPct : (pos.formPct != null ? pos.formPct : null);
       this.applyStrengthFields(pos, team);
-      pos.finish = this.finishLabel(pos, playoffs);
+      if (!this.isGauntlet()) pos.finish = this.finishLabel(pos, playoffs);
       if (team && team.franchise) {
         pos.characterId = pos.characterId || characterIdOf(team.franchise);
         pos.identityId = pos.identityId || pos.characterId;
@@ -2672,6 +2750,19 @@ class GameRoom extends EventEmitter {
   summarizeTournament(includeMatches) {
     const t = this.tournament;
     if (!t) return null;
+    if (t.family === "gauntlet") {
+      return {
+        family: "gauntlet",
+        seed: t.seed,
+        deck: t.deck,
+        beats: t.beats,
+        positions: t.positions,
+        champion: t.champion,
+        survivors: t.survivors,
+        awards: [],
+        teams: this.packTeamReports(),
+      };
+    }
     const summary = {
       seed: t.seed,
       table: t.table,
@@ -2748,9 +2839,10 @@ class GameRoom extends EventEmitter {
         formPct: f.formPct != null ? f.formPct : (row && row.formPct != null ? row.formPct : null),
         ...this.packTeamStrength(f),
         finish: pos ? (pos.finish || this.finishLabel(pos, t.playoffs || {})) : (f.eliminated ? "Eliminated" : null),
+        ...(this.isGauntlet() && pos ? { survived: Boolean(pos.survived), hp: pos.hp, startHp: pos.startHp, cleared: pos.cleared, alive: pos.alive, casualties: pos.lost || [] } : {}),
         coOwner: pos && pos.coOwner ? pos.coOwner : (displayName(f) || null),
         topPerformerId,
-        squad: squadInBattingOrder(f).map((s) => ({
+        squad: (this.isGauntlet() ? (f.squad || []) : squadInBattingOrder(f)).map((s) => ({
           player: s.player,
           priceLakhs: s.priceLakhs,
           ...(s.slot ? { slot: s.slot } : {}),
@@ -3487,7 +3579,7 @@ class GameRoom extends EventEmitter {
     if (!this.tournament) return null;
     return {
       leagueMatches: this.tournament.leagueMatches || [],
-      playoffMatches: this.tournament.playoffs.matches || [],
+      playoffMatches: (this.tournament.playoffs && this.tournament.playoffs.matches) || [],
       moments: this.tournament.moments || [],
       playerStats: this.tournament.playerStats || {},
       teams: this.packTeamReports(),
@@ -3589,8 +3681,8 @@ class GameRoom extends EventEmitter {
       captainEndsAt: this.captainEndsAt,
       formBoostReveal: this.phase === "formBoosts" ? this.packFormBoostReveal() : null,
       prepFeed: this.prepFeed || [],
-      boosterCatalog: this.phase === "captains" && !this.formBoostReveal ? publicCatalog(this.purseLakhs) : [],
-      boosterPreview: this.phase === "lobby" || this.phase === "auction" ? publicCatalog(this.purseLakhs).map((b) => ({ id: b.id, name: b.name, pricePoints: b.pricePoints })) : [],
+      boosterCatalog: this.phase === "captains" && !this.formBoostReveal && this.hasFeature("boosters") ? publicCatalog(this.purseLakhs) : [],
+      boosterPreview: this.hasFeature("boosters") && (this.phase === "lobby" || this.phase === "auction") ? publicCatalog(this.purseLakhs).map((b) => ({ id: b.id, name: b.name, pricePoints: b.pricePoints })) : [],
       captainsPending: this.phase === "captains" && !this.formBoostReveal
         ? this.activeFranchises().filter((f) => !f.captainId && f.squad.length).map((f) => ({
             name: f.name,
