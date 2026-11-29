@@ -218,6 +218,7 @@ function maskPeekPreview(room, raw) {
       batting: p.batting,
       bowling: p.bowling,
       fielding: p.fielding,
+      ...(p.stats ? { stats: p.stats, photo: p.photo } : {}),
     };
   });
 }
@@ -316,7 +317,7 @@ function lockBidCeiling(room, leader) {
   const purse = Math.max(0, Number(leader.purseLakhs) || 0);
   const after = neededAfterPurchase(leader.squad || [], room.auction.nominee, room.mode);
   const reserve = after
-    ? ROLES.reduce((sum, role) => sum + (after.needed[role] || 0), 0) * BASE_PRICE_POINTS
+    ? Object.values(after.needed).reduce((sum, n) => sum + (n || 0), 0) * BASE_PRICE_POINTS
     : 0;
   return purse - reserve;
 }

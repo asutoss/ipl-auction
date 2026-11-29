@@ -1,4 +1,4 @@
-const { ROLES, resolveMode, remainingQuota, flexAROf, arStateOf } = require("./rules");
+const { resolveMode, remainingQuota, flexAROf, arStateOf, rolesOf, flexRoleOf } = require("./rules");
 const { shuffle, resolveRng } = require("./random");
 
 const MARQUEE_WINDOW = 10;
@@ -159,8 +159,8 @@ function expectedAuctionComposition(mode, numTeams) {
   const n = Math.max(0, Math.floor(Number(numTeams) || 0));
   const counts = {};
   let total = 0;
-  for (const role of ROLES) {
-    const c = role === "AR" && flexAROf(m) ? flexARPickCount(m, n) : rolePickCount(m.quota[role] || 0, n);
+  for (const role of rolesOf(m)) {
+    const c = role === flexRoleOf(m) && flexAROf(m) ? flexARPickCount(m, n) : rolePickCount(m.quota[role] || 0, n);
     counts[role] = c;
     total += c;
   }
@@ -195,14 +195,14 @@ function buildAuctionList(allPlayers, mode, numTeams, rng) {
   const r = resolveRng(rng);
   const m = resolveMode(mode);
   const n = Math.max(0, Math.floor(Number(numTeams) || 0));
-  const byRole = Object.fromEntries(ROLES.map((role) => [role, []]));
+  const byRole = Object.fromEntries(rolesOf(m).map((role) => [role, []]));
   for (const p of allPlayers || []) {
     if (p && p.role && byRole[p.role]) byRole[p.role].push(p);
   }
   const picked = [];
   const used = new Set();
-  for (const role of ROLES) {
-    const need = role === "AR" && flexAROf(m) ? flexARPickCount(m, n) : rolePickCount(m.quota[role] || 0, n);
+  for (const role of rolesOf(m)) {
+    const need = role === flexRoleOf(m) && flexAROf(m) ? flexARPickCount(m, n) : rolePickCount(m.quota[role] || 0, n);
     if (need <= 0) continue;
     const pool = shuffle(byRole[role], r).filter((p) => p && !used.has(p.id));
     const take = pool.slice(0, need);
@@ -224,14 +224,14 @@ function extraPlayersForNeeds({ allPlayers, mode, teams, usedIds, rng, prefix })
   const needy = (teams || []).filter(Boolean);
   if (!needy.length) return [];
   const used = usedPlayerIds([usedIds]);
-  const byRole = Object.fromEntries(ROLES.map((role) => [role, []]));
+  const byRole = Object.fromEntries(rolesOf(m).map((role) => [role, []]));
   for (const p of allPlayers || []) {
     if (p && p.role && byRole[p.role] && !used.has(p.id)) byRole[p.role].push(p);
   }
   const extras = [];
-  for (const role of ROLES) {
+  for (const role of rolesOf(m)) {
     const slotsLeft = needy.reduce((sum, team) => {
-      if (role === "AR" && flexAROf(m)) return sum + (arStateOf(team.squad || [], m).canTake ? 1 : 0);
+      if (role === flexRoleOf(m) && flexAROf(m)) return sum + (arStateOf(team.squad || [], m).canTake ? 1 : 0);
       const left = remainingQuota(team.squad || [], m);
       return sum + (left[role] || 0);
     }, 0);

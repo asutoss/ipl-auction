@@ -19,6 +19,7 @@ const { captainBonusFields, packCaptainBonus } = require("./captaincy");
 const { shortenPowerReason } = require("../public/power-reasons");
 const {
   ROLES,
+  rolesOf,
   roleLabel,
   roleArticle,
   MIN_PLAYERS,
@@ -1019,7 +1020,7 @@ class GameRoom extends EventEmitter {
   neededRoles() {
     const roles = new Set();
     for (const f of this.incompleteTeams()) {
-      for (const role of ROLES) {
+      for (const role of rolesOf(this.mode)) {
         if (roleStillNeeded(f.squad, this.mode, role) > 0) roles.add(role);
       }
     }

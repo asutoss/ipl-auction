@@ -1,9 +1,16 @@
-const { getPack, DEFAULT_PACK_ID } = require("./packs");
+const { getPack, listPackIds, DEFAULT_PACK_ID } = require("./packs");
 
 // Roles and modes come from the default theme pack (IPL). Other packs bring their own.
 const DEFAULT_PACK = getPack(DEFAULT_PACK_ID);
 const ROLES = DEFAULT_PACK.roles.map((r) => r.id);
+const DEFAULT_ROLES = ROLES;
 const ROLE_LABELS = Object.fromEntries(DEFAULT_PACK.roles.map((r) => [r.id, r.label]));
+
+// Role labels for every ready pack, so messages name roles right in any theme.
+for (const id of listPackIds()) {
+  const pk = getPack(id);
+  if (pk && pk.status === "ready") for (const r of pk.roles) if (!ROLE_LABELS[r.id]) ROLE_LABELS[r.id] = r.label;
+}
 
 function roleLabel(role) {
   return ROLE_LABELS[role] || "player";
@@ -29,9 +36,37 @@ const MAX_PLAYERS = 10;
 const MODES = DEFAULT_PACK.modes;
 const DEFAULT_MODE = DEFAULT_PACK.defaultMode;
 
+/**
+ * Role ids for a mode. IPL modes carry none and use the default four; other
+ * packs list their own in `roleIds`, and name their flexible role in `flexRole`.
+ */
+function rolesOf(mode) {
+  const m = mode == null ? null : resolveMode(mode);
+  return (m && m.roleIds) || ROLES;
+}
+
+function flexRoleOf(mode) {
+  const m = mode == null ? null : resolveMode(mode);
+  return (m && m.flexRole) || "AR";
+}
+
+/** Words for the flexible role, so messages read right in each theme. */
+function flexWords(mode) {
+  const m = mode == null ? null : resolveMode(mode);
+  const noun = (m && m.flexNoun) || "all-rounder";
+  return { noun, article: /^[aeiou]/i.test(noun) ? "an" : "a", slots: (m && m.flexSlotsText) || "batting or bowling" };
+}
+
+/** Currency words for a mode ("points" by default). */
+function currencyWords(mode) {
+  const m = mode == null ? null : resolveMode(mode);
+  const c = (m && m.currency) || {};
+  return { plural: c.plural || "points", singular: c.singular || "point" };
+}
+
 function compositionLabel(mode) {
   const m = resolveMode(mode);
-  return ["BAT", "WK", "AR", "BOWL"]
+  return rolesOf(m)
     .filter((r) => (m.quota[r] || 0) > 0)
     .map((r) => `${m.quota[r]} ${r}`)
     .join(" · ");
@@ -48,8 +83,12 @@ function flexAROf(mode) {
   return { max: Math.floor(Number(m.flexAR.max)), slots: [...(m.flexAR.slots || ["BAT", "BOWL"])] };
 }
 
-function getMode(id) {
+function getMode(id, packId) {
   const key = String(id || "").toLowerCase().trim();
+  if (packId && packId !== DEFAULT_PACK_ID) {
+    const pack = getPack(packId);
+    return (pack && pack.modes && pack.modes[key]) || null;
+  }
   return MODES[key] || null;
 }
 
@@ -80,6 +119,7 @@ function publicMode(mode) {
     compositionLabel: compositionLabel(m),
     flexAR: flexAROf(m),
     summary: `${m.name} · ${m.squadSize}-player squad`,
+    ...(m.roleIds ? { roleIds: [...m.roleIds], flexRole: flexRoleOf(m), slotStat: m.slotStat || null } : {}),
   };
 }
 
@@ -158,12 +198,13 @@ const FRANCHISES = IDENTITIES;
  * also shows up in `AR` as an informational count (AR has no quota there).
  */
 function roleCounts(squad, mode) {
-  const counts = { BAT: 0, WK: 0, AR: 0, BOWL: 0 };
+  const counts = Object.fromEntries(rolesOf(mode).map((r) => [r, 0]));
   const flex = mode != null ? flexAROf(mode) : null;
+  const flexRole = flexRoleOf(mode);
   for (const slot of squad || []) {
     const role = slot.player.role;
     if (counts[role] != null) counts[role] += 1;
-    if (flex && role === "AR" && counts[slot.slot] != null && flex.slots.includes(slot.slot)) {
+    if (flex && role === flexRole && counts[slot.slot] != null && flex.slots.includes(slot.slot)) {
       counts[slot.slot] += 1;
     }
   }
@@ -174,7 +215,8 @@ function roleCounts(squad, mode) {
 function arStateOf(squad, mode) {
   const flex = flexAROf(mode);
   if (!flex) return { flex: false, has: false, count: 0, open: [], canTake: false };
-  const count = (squad || []).filter((s) => s.player && s.player.role === "AR").length;
+  const flexRole = flexRoleOf(mode);
+  const count = (squad || []).filter((s) => s.player && s.player.role === flexRole).length;
   const left = remainingQuota(squad, mode);
   const open = flex.slots.filter((r) => (left[r] || 0) > 0);
   return { flex: true, has: count > 0, count, open, canTake: count < flex.max && open.length > 0 };
@@ -188,6 +230,20 @@ function arStateOf(squad, mode) {
 function defaultArSlot(squad, player, mode, open) {
   const options = open || arStateOf(squad, mode).open;
   if (options.length <= 1) return options[0] || null;
+  const m = resolveMode(mode);
+  if (m.slotStat) {
+    // Other packs: each flex slot is judged by one stat; ties go to the slot with more spots left, then the last slot.
+    const stats = (player && player.stats) || {};
+    const slots = options.filter((r) => m.slotStat[r]);
+    const score = (r) => Number(stats[m.slotStat[r]]) || 0;
+    const best = Math.max(...slots.map(score));
+    const top = slots.filter((r) => score(r) === best);
+    if (top.length === 1) return top[0];
+    const left = remainingQuota(squad, mode);
+    const most = Math.max(...top.map((r) => left[r] || 0));
+    const roomy = top.filter((r) => (left[r] || 0) === most);
+    return roomy[roomy.length - 1];
+  }
   const bat = Number(player && player.batting) || 0;
   const bowl = Number(player && player.bowling) || 0;
   if (bat !== bowl) return bowl > bat ? "BOWL" : "BAT";
@@ -202,7 +258,7 @@ function defaultArSlot(squad, player, mode, open) {
  * BAT or BOWL spot), else 0; everywhere else it is the plain role quota left.
  */
 function roleStillNeeded(squad, mode, role) {
-  if (role === "AR" && flexAROf(mode)) return arStateOf(squad, mode).canTake ? 1 : 0;
+  if (role === flexRoleOf(mode) && flexAROf(mode)) return arStateOf(squad, mode).canTake ? 1 : 0;
   return remainingQuota(squad, mode)[role] || 0;
 }
 
@@ -214,7 +270,7 @@ function remainingQuota(squad, mode) {
   const have = roleCounts(squad, mode);
   const left = {};
   const quota = resolveMode(mode).quota;
-  for (const role of ROLES) left[role] = Math.max(0, (quota[role] || 0) - have[role]);
+  for (const role of rolesOf(mode)) left[role] = Math.max(0, (quota[role] || 0) - have[role]);
   return left;
 }
 
@@ -229,13 +285,13 @@ function slotsLeft(squad, mode) {
 function isSquadComplete(squad, mode) {
   const have = roleCounts(squad || [], mode);
   const quota = resolveMode(mode).quota;
-  return ROLES.every((r) => (have[r] || 0) >= (quota[r] || 0));
+  return rolesOf(mode).every((r) => (have[r] || 0) >= (quota[r] || 0));
 }
 
 /** Remaining role slots a team still needs to complete the mode's squad. */
 function pendingSlots(squad, mode) {
   const left = remainingQuota(squad || [], mode);
-  return ROLES.reduce((s, r) => s + (left[r] || 0), 0);
+  return rolesOf(mode).reduce((s, r) => s + (left[r] || 0), 0);
 }
 
 /** Minimum raise is +1 point. Buttons offer +1, +2 or +5. */
@@ -271,10 +327,12 @@ const formatLakhs = formatPoints;
  */
 function minCostToFill(needed, overseasLeft, available) {
   const need = { ...needed };
+  // The default roles, plus any others the caller's quota names (other packs).
+  const ROLES = [...new Set([...DEFAULT_ROLES, ...Object.keys(need)])];
   const totalNeed = ROLES.reduce((s, r) => s + Math.max(0, need[r] || 0), 0);
   if (totalNeed === 0) return 0;
 
-  const byRole = { BAT: [], WK: [], AR: [], BOWL: [] };
+  const byRole = Object.fromEntries(ROLES.map((r) => [r, []]));
   for (const p of available) {
     if (byRole[p.role]) byRole[p.role].push(p);
   }
@@ -352,7 +410,7 @@ function minCostBestEffort(needed, overseasLeft, available) {
 
 function neededAfterPurchase(squad, player, mode) {
   const needed = remainingQuota(squad, mode);
-  if (player.role === "AR" && flexAROf(mode)) {
+  if (player.role === flexRoleOf(mode) && flexAROf(mode)) {
     const ar = arStateOf(squad, mode);
     if (!ar.canTake) return null;
     const slot = defaultArSlot(squad, player, mode, ar.open);
@@ -398,10 +456,11 @@ function canAddToSquad(squad, player, mode) {
     return { ok: false, reason: "Your squad is already full." };
   }
   if (!canTakeRole(squad, player, mode)) {
-    if (player.role === "AR" && flexAROf(mode)) {
+    if (player.role === flexRoleOf(mode) && flexAROf(mode)) {
       const ar = arStateOf(squad, mode);
-      if (ar.has) return { ok: false, reason: "You already have your one all-rounder." };
-      return { ok: false, reason: "No batting or bowling spot is free for an all-rounder." };
+      const w = flexWords(mode);
+      if (ar.has) return { ok: false, reason: `You already have your one ${w.noun}.` };
+      return { ok: false, reason: `No ${w.slots} spot is free for ${w.article} ${w.noun}.` };
     }
     return { ok: false, reason: `Your ${player.role} quota is full.` };
   }
@@ -417,7 +476,7 @@ function makeSquadEntry(squad, player, priceLakhs, mode, opts = {}) {
   const entry = { player, priceLakhs };
   let choice = false;
   let open = [];
-  if (player && player.role === "AR" && flexAROf(mode)) {
+  if (player && player.role === flexRoleOf(mode) && flexAROf(mode)) {
     const ar = arStateOf(squad, mode);
     open = ar.open;
     choice = open.length > 1;
@@ -458,16 +517,17 @@ function canBidFor(franchise, player, amountLakhs, available, opts = {}) {
   if (!after) {
     return { ok: false, reason: `Your ${player.role} quota is full.` };
   }
+  const cw = currencyWords(mode);
   if (amountLakhs > franchise.purseLakhs) {
-    return { ok: false, reason: "Not enough points for this bid." };
+    return { ok: false, reason: `Not enough ${cw.plural} for this bid.` };
   }
   const requireReserve = opts.requireReserve !== false;
   if (requireReserve) {
-    const reserve = ROLES.reduce((s, r) => s + (after.needed[r] || 0), 0) * BASE_PRICE_POINTS;
+    const reserve = Object.values(after.needed).reduce((s, n) => s + (n || 0), 0) * BASE_PRICE_POINTS;
     if (franchise.purseLakhs - amountLakhs < reserve) {
       return {
         ok: false,
-        reason: "Bid would leave too little purse to complete your squad (1 point per remaining slot).",
+        reason: `Bid would leave too little purse to complete your squad (1 ${cw.singular} per remaining slot).`,
       };
     }
   }
@@ -504,6 +564,10 @@ module.exports = {
   listModes,
   compositionLabel,
   flexAROf,
+  rolesOf,
+  flexRoleOf,
+  flexWords,
+  currencyWords,
   arStateOf,
   defaultArSlot,
   roleStillNeeded,

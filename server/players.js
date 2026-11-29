@@ -26,6 +26,7 @@ function officialHeadshotUrl(raw) {
 function loadPlayers(packId) {
   const pack = getPack(packId);
   const raw = JSON.parse(fs.readFileSync(pack.itemsPath || DATA_PATH, "utf8"));
+  if (pack.id !== "ipl") return loadStatItems(pack, raw);
   const players = (raw.players || []).map((p) => {
     const row = {
       id: p.id,
@@ -46,8 +47,43 @@ function loadPlayers(packId) {
   return { meta: raw.meta || {}, players };
 }
 
+/**
+ * Items for packs that rate by a stats map (Zombie): five stats from 0 to 100,
+ * a role, and a photo. Everything the auction needs besides batting and bowling.
+ */
+function loadStatItems(pack, raw) {
+  const roles = new Set(pack.roles.map((r) => r.id));
+  const players = (raw.players || []).map((p) => {
+    if (!roles.has(p.role)) throw new Error(`Pack ${pack.id}: ${p.id} has unknown role ${p.role}`);
+    for (const s of pack.stats) {
+      if (!Number.isFinite(Number(p.stats && p.stats[s.id]))) throw new Error(`Pack ${pack.id}: ${p.id} is missing stat ${s.id}`);
+    }
+    return {
+      id: p.id,
+      name: p.name,
+      role: p.role,
+      overseas: false,
+      country: p.country || "",
+      basePriceLakhs: BASE_PRICE_POINTS,
+      stats: Object.fromEntries(pack.stats.map((s) => [s.id, Number(p.stats[s.id])])),
+      marquee: Boolean(p.marquee),
+      photo: p.photo || `/packs/${pack.id}/${p.id}.webp`,
+      blurb: p.blurb || "",
+    };
+  });
+  return { meta: raw.meta || {}, players };
+}
+
+/** Rating for stat-based items: the best stat counts most, then the next two. */
+function statRating(stats) {
+  const v = Object.values(stats || {}).map(Number).filter(Number.isFinite).sort((a, b) => b - a);
+  if (!v.length) return 0;
+  return (v[0] || 0) * 0.5 + (v[1] || v[0]) * 0.3 + (v[2] || v[0]) * 0.2;
+}
+
 function overallRating(player) {
   if (!player) return 0;
+  if (player.stats) return statRating(player.stats);
   switch (player.role) {
     case "BAT":
       return player.batting * 0.9 + player.bowling * 0.1;
@@ -64,6 +100,7 @@ function overallRating(player) {
 
 function derivedFielding(player) {
   if (!player) return 0;
+  if (player.stats) return statRating(player.stats);
   // No separate fielding or keeping column exists in the player pool.
   // Keepers are judged mainly on batting class (plus a little bowling);
   // everyone else uses overall class. Matches are simulated with this value.
