@@ -1,0 +1,106 @@
+/* Movie Cast theme. Everything is keyed on html[data-pack="movie"] (or the Scorecard
+   classes, which only exist in a movie room), so IPL and Zombie are untouched.
+   The reveal reuses the .nights-* layout from theme-zombie.css. */
+
+html[data-pack="movie"] {
+  --bg: #0c0a0f;
+  --bg-2: #14101a;
+  --card: #1b1522;
+  --card-2: #271d30;
+  --line: rgba(233, 185, 73, 0.26);
+  --gold: #e9b949;
+  --gold-2: #f6d98b;
+  --orange: #e9b949;
+  --text: #f7f1e6;
+  --muted: #b8aebf;
+  --danger: #ff5d6c;
+  --ok: #8fd694;
+  --pitch: #241a2d;
+  --pitch-2: #160f1d;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+html[data-pack="movie"],
+html[data-pack="movie"] body { background: #0c0a0f; }
+html[data-pack="movie"] body {
+  background-image:
+    radial-gradient(900px 420px at 50% -10%, rgba(233, 185, 73, 0.15), transparent 60%),
+    radial-gradient(700px 380px at 100% 10%, rgba(120, 20, 60, 0.3), transparent 55%);
+}
+html[data-pack="movie"] .stadium {
+  background:
+    radial-gradient(900px 420px at 50% -8%, rgba(233, 185, 73, 0.16), transparent 58%),
+    radial-gradient(600px 400px at 0% 100%, rgba(110, 20, 60, 0.38), transparent 60%),
+    linear-gradient(180deg, #130d18 0%, #0e0912 55%, #09060c 100%);
+}
+html[data-pack="movie"] .stadium-pitch,
+html[data-pack="movie"] .stadium-crowd,
+html[data-pack="movie"] .stadium-floods,
+html[data-pack="movie"] .auction-stumps { display: none; }
+html[data-pack="movie"] .brand-ball { display: none; }
+html[data-pack="movie"] .brand::before {
+  content: "\2605";
+  color: var(--gold);
+  font-size: 26px;
+  filter: drop-shadow(0 0 8px rgba(233, 185, 73, 0.75));
+}
+html[data-pack="movie"] .btn { background: var(--gold); color: #1d1300; }
+html[data-pack="movie"] .btn.secondary { background: transparent; color: var(--text); border: 1px solid rgba(233, 185, 73, 0.4); }
+html[data-pack="movie"] input,
+html[data-pack="movie"] select { background: #120d17; border-color: rgba(233, 185, 73, 0.3); }
+html[data-pack="movie"] .panel { background: linear-gradient(180deg, rgba(233, 185, 73, 0.05), transparent 45%), var(--card); }
+html[data-pack="movie"] .btn:not(.secondary):not(.danger):not(.bid-amt):not(.bid-optout)::before { display: none; }
+
+/* Role tags */
+.tag.role-LED { background: #3a2a0c; color: #ffd36a; }
+.tag.role-COL { background: #3b1730; color: #ff9fd0; }
+.tag.role-VIL { background: #381414; color: #ff8a80; }
+.tag.role-CMD { background: #14303a; color: #8fd8ee; }
+.tag.role-SUP { background: #1c2f1c; color: #a6e39a; }
+.tag.role-CAM { background: #2c1a3d; color: #d2aaff; }
+.player-headshot.role-LED .player-headshot-fallback { background-color: #3a2a0c; color: #ffd36a; }
+.player-headshot.role-COL .player-headshot-fallback { background-color: #3b1730; color: #ff9fd0; }
+.player-headshot.role-VIL .player-headshot-fallback { background-color: #381414; color: #ff8a80; }
+.player-headshot.role-CMD .player-headshot-fallback { background-color: #14303a; color: #8fd8ee; }
+.player-headshot.role-SUP .player-headshot-fallback { background-color: #1c2f1c; color: #a6e39a; }
+.player-headshot.role-CAM .player-headshot-fallback { background-color: #2c1a3d; color: #d2aaff; }
+
+/* Photo cut-outs: gold rim and a spotlight behind */
+html[data-pack="movie"] .player-headshot.is-photo {
+  background: radial-gradient(circle at 50% 38%, #3b2a12 0%, #140d08 72%);
+  box-shadow: inset 0 0 0 2px rgba(233, 185, 73, 0.6), 0 0 0 3px rgba(14, 8, 4, 0.9), 0 6px 18px rgba(233, 185, 73, 0.2);
+}
+
+/* ===== Release reveal (Scorecard) ===== */
+html[data-pack="movie"] .nights::before { background: radial-gradient(120% 60% at 50% -10%, rgba(233, 185, 73, 0.18), transparent 60%); }
+html[data-pack="movie"] .nights.is-boss::before { background: radial-gradient(120% 70% at 50% -10%, rgba(233, 185, 73, 0.34), transparent 62%); }
+html[data-pack="movie"] .nights-progress i.done { background: rgba(233, 185, 73, 0.55); }
+html[data-pack="movie"] .nights-progress i.now { background: var(--gold); box-shadow: 0 0 10px rgba(233, 185, 73, 0.85); }
+html[data-pack="movie"] .nights.is-boss .nights-title { color: var(--gold-2); text-shadow: 0 0 20px rgba(233, 185, 73, 0.5); }
+html[data-pack="movie"] .nights-hp i { background: linear-gradient(90deg, #8d5a14, #e9b949 65%, #f6d98b); }
+html[data-pack="movie"] .nights-row.is-held .nights-hp i,
+html[data-pack="movie"] .nights-rank.is-held .nights-hp i { background: linear-gradient(90deg, #c88a1a, #ffd36a 70%, #fff0b8); }
+html[data-pack="movie"] .nights-row.is-held { border-color: rgba(233, 185, 73, 0.4); border-left-color: var(--c, var(--gold)); }
+html[data-pack="movie"] .nights-chip.held { background: rgba(233, 185, 73, 0.2); color: #ffd36a; }
+html[data-pack="movie"] .nights-chip.hit { background: rgba(255, 255, 255, 0.09); color: #d8cfe0; }
+html[data-pack="movie"] .nights-hero { background: radial-gradient(100% 120% at 50% 0%, rgba(233, 185, 73, 0.22), transparent 70%); }
+html[data-pack="movie"] .nights-hero h2 { text-shadow: 0 0 22px rgba(233, 185, 73, 0.5); }
+html[data-pack="movie"] .nights-pos { color: var(--gold-2); }
+
+.sc-genre { text-align: left; margin: 14px 0 6px; padding: 14px 14px 12px; border-radius: 14px; border: 1px solid rgba(233, 185, 73, 0.35); background: rgba(233, 185, 73, 0.07); }
+.sc-genre .kicker { margin: 0 0 4px; }
+.sc-genre-name { margin: 0 0 4px; font-family: var(--display); font-size: 28px; line-height: 1.05; color: var(--gold-2); }
+.sc-counts { margin: 6px 0 0; font-size: 13px; color: var(--text); }
+.sc-counts strong { color: var(--gold-2); }
+.sc-counts span { display: block; color: var(--muted); margin-top: 2px; }
+.sc-detail { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.sc-event { margin: 4px 0 0; font-size: 12px; line-height: 1.35; padding: 6px 9px; border-radius: 10px; min-width: 0; overflow-wrap: anywhere; }
+.sc-event strong { font-weight: 800; margin-right: 4px; }
+.sc-event span { color: var(--muted); }
+.sc-event.is-good { background: rgba(143, 214, 148, 0.12); border: 1px solid rgba(143, 214, 148, 0.3); color: #b8ecbb; }
+.sc-event.is-bad { background: rgba(255, 93, 108, 0.1); border: 1px solid rgba(255, 93, 108, 0.28); color: #ffb0b8; }
+.sc-intro .sc-genre { text-align: left; }
+.sc-beat .nights-hp { height: 22px; }
+.sc-beat .nights-hp b { font-size: 12px; }
+
+/* The number sits on the bar's right end, where the fill is brightest: keep it readable. */
+html[data-pack="movie"] .nights-hp b { color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.9); }

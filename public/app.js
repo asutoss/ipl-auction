@@ -142,8 +142,9 @@ let selectedMode = "classical";
 const THEME_FALLBACK = [
   { id: "ipl", name: "IPL Auction", tagline: "Build an XI, then a full simulated season.", status: "ready", selectable: true, theme: { accent: "#f5c518" } },
   { id: "zombie", name: "Zombie Apocalypse", tagline: "Recruit a survivor squad. Outlast seven nights.", status: "ready", selectable: true, theme: { accent: "#ff7a1a" } },
+  { id: "movie", name: "Movie Cast", tagline: "Cast a film. Win the opening weekend.", status: "ready", selectable: true, theme: { accent: "#e9b949" } },
 ];
-const THEME_ICONS = { ipl: "\u{1F3CF}", zombie: "\u{1F9DF}" };
+const THEME_ICONS = { ipl: "\u{1F3CF}", zombie: "\u{1F9DF}", movie: "\u{1F3AC}" };
 let themePacks = THEME_FALLBACK;
 let selectedPack = "ipl";
 if (typeof fetch === "function" && typeof window !== "undefined") {
@@ -767,12 +768,12 @@ function fillSoldModal(evt) {
   const line = document.getElementById("sold-line");
   if (line) {
     if (evt.type === "skipped") {
-      line.textContent = evt.reason || (packId() === "ipl" ? "Went unsold." : "Left behind.");
+      line.textContent = evt.reason || packUi("unsoldLine", packId() === "ipl" ? "Went unsold." : "Left behind.");
     } else if (unsold) {
-      line.innerHTML = packId() === "ipl" ? "Went unsold." : "Left behind.";
+      line.innerHTML = esc(packUi("unsoldLine", packId() === "ipl" ? "Went unsold." : "Left behind."));
     } else {
       const buyer = esc(evt.buyerName || evt.short || "a team");
-      line.innerHTML = `${packId() === "ipl" ? "SOLD to" : "RECRUITED by"} <span class="sold-buyer"><span class="sold-buyer-swatch" aria-hidden="true"></span><strong>${buyer}</strong></span> for ${money(evt.priceLakhs)}`;
+      line.innerHTML = `${esc(packUi("soldLine", packId() === "ipl" ? "SOLD to" : "RECRUITED by"))} <span class="sold-buyer"><span class="sold-buyer-swatch" aria-hidden="true"></span><strong>${buyer}</strong></span> for ${money(evt.priceLakhs)}`;
     }
   }
   return modal;
@@ -2035,7 +2036,8 @@ function leaderLine(a) {
 
 function bidParts(points) {
   const n = Number(points) || 0;
-  return { n, unit: n === 1 ? "pt" : "pts" };
+  const c = currencyWords();
+  return { n, unit: n === 1 ? c.singular : c.plural };
 }
 
 function youAreLeading(a, you) {
@@ -2227,7 +2229,7 @@ function bidButtonsHtml(a) {
   const extras = rest
     .map((o) => `<button class="btn bid-amt bid-extra ${o.enabled ? "" : "is-disabled"}" data-step="${o.step}" aria-label="Bid ${o.amount} points" ${o.enabled ? "" : 'aria-disabled="true"'}>
         <span class="bid-amt-num">${o.amount}</span>
-        <span class="bid-amt-unit">pt${o.amount === 1 ? "" : "s"}</span>
+        <span class="bid-amt-unit">${esc(bidParts(o.amount).unit)}</span>
       </button>`)
     .join("");
   const extrasWrap = extras ? `<div class="bid-raises bid-extras">${extras}</div>` : "";
@@ -2505,7 +2507,7 @@ function syncBidActions(a) {
       const num = extras[i].querySelector(".bid-amt-num");
       if (num) num.textContent = String(o.amount);
       const unit = extras[i].querySelector(".bid-amt-unit");
-      if (unit) unit.textContent = `pt${o.amount === 1 ? "" : "s"}`;
+      if (unit) unit.textContent = bidParts(o.amount).unit;
     });
     opt.disabled = !model.canOptOut;
     lastAuctionPatch.bidRebuilt = false;
@@ -2955,16 +2957,21 @@ function captainView() {
     .join("");
   const board = (state.franchises || []).map((f) => prepCard(f)).join("");
   if (gauntlet) {
+    const cap = packUi("captain", {}) || {};
+    const boost = String(Math.round(((curPack().finale || {}).leaderBoost || 1.15) * 100 - 100));
+    const body = (cap.body || "Your leader's stats count for {boost}% more on every night. {left} left over becomes extra starting HP. Auto-picks if time runs out.")
+      .replace("{boost}", boost)
+      .replace("{left}", you ? money(you.purseLakhs) : "Anything");
     return `
     <section class="prep-screen is-gauntlet" id="prep-screen">
       <header class="prep-timer-bar">
-        <p class="lbl">Choose your leader</p>
+        <p class="lbl">${esc(cap.kicker || "Choose your leader")}</p>
         <div class="prep-clock" id="prep-clock">${left}</div>
-        <p class="lede">The night is coming. Pick who leads your camp.</p>
+        <p class="lede">${esc(cap.lede || "The night is coming. Pick who leads your camp.")}</p>
       </header>
       <div class="panel prep-you">
-        <h2>Choose your leader</h2>
-        <p class="lede">Your leader's stats count for ${esc(String(Math.round(((curPack().finale || {}).leaderBoost || 1.15) * 100 - 100)))}% more on every night. ${you ? `${money(you.purseLakhs)} left over becomes extra starting HP.` : ""} Auto-picks if time runs out.</p>
+        <h2>${esc(cap.title || "Choose your leader")}</h2>
+        <p class="lede">${esc(body)}</p>
         <div class="captain-grid">${picks}</div>
       </div>
       ${tickerView()}
@@ -3551,9 +3558,11 @@ function fillResultsTeamSheet(name) {
   const cid = characterIdOf(team);
   const mark = teamMark({ id: cid, characterId: cid, color: team.color, color2: team.color2, text: team.text }, "lg", team.name);
   const form = formPctOf(team) != null ? formLabel(team) : "";
-  const record = team.survived != null
-    ? (team.survived ? `${team.hp} HP · ${team.alive} alive` : `${(team.casualties || []).length} lost`)
-    : resultRecord(team);
+  const record = team.recordText
+    ? team.recordText
+    : team.survived != null
+      ? (team.survived ? `${team.hp} HP · ${team.alive} alive` : `${(team.casualties || []).length} lost`)
+      : resultRecord(team);
   const rows = (team.squad || []).map((s) => {
     const p = s.player || {};
     const shotId = `sheet-shot-${esc(p.id || "")}`;
@@ -3562,7 +3571,7 @@ function fillResultsTeamSheet(name) {
     return `<li class="sheet-player ${top ? "is-top" : ""}">
       <div class="sheet-shot" id="${shotId}"></div>
       <div class="sheet-player-body">
-        <p class="sheet-player-name">${s.isCaptain ? `<span class="cap">${packId() === "ipl" ? "CAP" : "LEAD"}</span> ` : ""}${esc(s.isCaptain && team.survived == null ? captainRevealText(p.name || "", team) : (p.name || ""))}${top ? ' <span class="sheet-top-tag">Top performer</span>' : ""}${(team.casualties || []).some((c) => c.id === p.id) ? ' <span class="sheet-top-tag is-lost">Lost</span>' : ""}</p>
+        <p class="sheet-player-name">${s.isCaptain ? `<span class="cap">${packId() === "ipl" ? "CAP" : "LEAD"}</span> ` : ""}${esc(s.isCaptain && team.survived == null && !team.recordText ? captainRevealText(p.name || "", team) : (p.name || ""))}${top ? ' <span class="sheet-top-tag">Top performer</span>' : ""}${(team.casualties || []).some((c) => c.id === p.id) ? ' <span class="sheet-top-tag is-lost">Lost</span>' : ""}</p>
         <p class="sheet-player-meta">${roleTagFor(s)} · ${money(s.priceLakhs)}</p>
         <p class="sheet-player-stats">${lines}</p>
       </div>
@@ -3646,6 +3655,15 @@ function auctionAwardsHtml() {
 
 /** Seven Nights: which night the room is watching. Each client plays the beats locally. */
 let nightsPlay = null;
+
+/** The pack's finale renderer: Seven Nights (gauntlet) or the Scorecard reveal (movie). */
+function finaleRenderer() {
+  const r = curPack() && curPack().finale && curPack().finale.renderer;
+  return (r === "scorecard" && window.IplScorecard) || window.IplSevenNights;
+}
+function isBeatFinale(t) {
+  return Boolean(t && (t.family === "gauntlet" || t.family === "scorecard"));
+}
 const NIGHT_MS = 5200;
 
 function nightsKey() {
@@ -3664,7 +3682,7 @@ function nightsState() {
 
 function nightsSetShown(n) {
   const play = nightsState();
-  const total = IplSevenNights.nightCount(state.tournament);
+  const total = finaleRenderer().nightCount(state.tournament);
   play.shown = Math.max(0, Math.min(total + 1, n));
   if (play.timer) clearTimeout(play.timer);
   play.timer = null;
@@ -3673,7 +3691,7 @@ function nightsSetShown(n) {
 
 function nightsSchedule() {
   const play = nightsState();
-  const total = IplSevenNights.nightCount(state.tournament);
+  const total = finaleRenderer().nightCount(state.tournament);
   if (play.timer || play.shown > total) return;
   if (state.paused) return;
   play.timer = setTimeout(() => {
@@ -3699,25 +3717,26 @@ function nightsMark(team) {
 function nightsView() {
   const t = state.tournament;
   const play = nightsState();
-  const total = IplSevenNights.nightCount(t);
+  const total = finaleRenderer().nightCount(t);
   const ctx = {
     t,
     shown: play.shown,
     teams: nightsTeams(),
     squadSize: state.squadSize || modeInfo().squadSize,
     mark: nightsMark,
+    stats: packStats() || [],
     settled: play.settledFor === play.shown,
   };
-  if (play.shown <= 0) return IplSevenNights.introHtml(ctx);
-  if (play.shown > total) return IplSevenNights.finalHtml(ctx);
-  return IplSevenNights.nightHtml(ctx);
+  if (play.shown <= 0) return finaleRenderer().introHtml(ctx);
+  if (play.shown > total) return finaleRenderer().finalHtml(ctx);
+  return finaleRenderer().nightHtml(ctx);
 }
 
 function wireNights() {
   const t = state && state.tournament;
-  if (!t || t.family !== "gauntlet") return;
+  if (!isBeatFinale(t)) return;
   const play = nightsState();
-  const total = IplSevenNights.nightCount(t);
+  const total = finaleRenderer().nightCount(t);
   document.getElementById("nights-next")?.addEventListener("click", () => nightsSetShown(play.shown + 1));
   document.getElementById("nights-skip")?.addEventListener("click", () => nightsSetShown(total + 1));
   document.getElementById("nights-replay")?.addEventListener("click", () => nightsSetShown(0));
@@ -3731,14 +3750,14 @@ function wireNights() {
   if (play.shown > total && window.IplFx && typeof IplFx.celebrateChampion === "function" && play.celebrated !== play.key) {
     play.celebrated = play.key;
     const champ = (t.positions || [])[0];
-    if (champ && champ.survived) IplFx.celebrateChampion({ colors: [champ.color, champ.color2, "#ff7a1a", "#ffffff"].filter(Boolean) });
+    if (champ && (champ.survived || t.family === "scorecard")) IplFx.celebrateChampion({ colors: [champ.color, champ.color2, "#ff7a1a", "#ffffff"].filter(Boolean) });
   }
   nightsSchedule();
 }
 
 function resultsView() {
   const t = state.tournament;
-  if (t && t.family === "gauntlet") return `<section class="results is-gauntlet">${nightsView()}</section>`;
+  if (isBeatFinale(t)) return `<section class="results is-gauntlet is-${esc(t.family)}">${nightsView()}</section>`;
   if (!t) {
     return `<section class="panel"><h2><span class="cricket-spinner" aria-hidden="true"></span>Simulating…</h2><p class="lede">Results incoming.</p></section>`;
   }
@@ -4618,7 +4637,7 @@ function wireCurrent() {
     });
   }
   bindResultsTeamSheet();
-  if (state.tournament && state.tournament.family === "gauntlet") wireNights();
+  if (isBeatFinale(state.tournament)) wireNights();
   else maybeCelebrateChampion();
   document.getElementById("final-scorecard-toggle")?.addEventListener("click", () => {
     finalScorecardOpen = !finalScorecardOpen;
