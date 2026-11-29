@@ -133,3 +133,48 @@ test("sockets: createRoom takes a packId, refuses coming-soon packs, and /api/pa
     await new Promise((resolve) => ctx.server.close(() => resolve()));
   }
 });
+
+const fs = require("fs");
+const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome-stable";
+
+test("360px theme picker: IPL selected, Zombie coming soon and inert, no overflow, lobby shows the host picker", { skip: !fs.existsSync(CHROME) }, async () => {
+  const puppeteer = require("puppeteer-core");
+  const { start } = require("../server/index");
+  const ctx = await start(0);
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 360, height: 800 });
+    await page.goto(`http://127.0.0.1:${ctx.port}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".theme-card");
+    const home = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      cards: [...document.querySelectorAll(".theme-card")].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { id: b.dataset.pack, disabled: b.disabled, checked: b.getAttribute("aria-checked"), inView: r.left >= 0 && r.right <= window.innerWidth, h: r.height, badge: Boolean(b.querySelector(".theme-badge")) };
+      }),
+    }));
+    assert.equal(home.overflow, 0);
+    assert.deepEqual(home.cards.map((c) => [c.id, c.disabled, c.checked, c.badge]), [["ipl", false, "true", false], ["zombie", true, "false", true]]);
+    assert.ok(home.cards.every((c) => c.inView && c.h >= 44));
+    await page.type("#name", "Ashu");
+    await page.evaluate(() => document.querySelector('.theme-card[data-pack="zombie"]').click());
+    assert.equal(await page.evaluate(() => document.querySelector(".theme-card.selected").dataset.pack), "ipl");
+    await page.click("#create");
+    await page.waitForSelector("#lobby-theme");
+    const lobby = await page.evaluate(() => ({
+      pack: window.IplApp.state.pack.id,
+      html: document.documentElement.dataset.pack,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      cards: [...document.querySelectorAll("#lobby-theme .theme-card")].map((b) => [b.dataset.pack, b.disabled]),
+    }));
+    assert.equal(lobby.pack, "ipl");
+    assert.equal(lobby.html, "ipl");
+    assert.equal(lobby.overflow, 0);
+    assert.deepEqual(lobby.cards, [["ipl", false], ["zombie", true]]);
+  } finally {
+    await browser.close();
+    ctx.io.close();
+    await new Promise((resolve) => ctx.server.close(() => resolve()));
+  }
+});

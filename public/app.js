@@ -138,6 +138,19 @@ let stayOnHome = false;
 let endingByUs = false;
 let bootGen = 0;
 let selectedMode = "classical";
+// Theme packs for the picker. The fallback matches the server list; /api/packs refreshes it.
+const THEME_FALLBACK = [
+  { id: "ipl", name: "IPL Auction", tagline: "Build an XI, then a full simulated season.", status: "ready", selectable: true, theme: { accent: "#f5c518" } },
+  { id: "zombie", name: "Zombie Apocalypse", tagline: "Recruit a survivor squad. Outlast seven nights.", status: "coming-soon", selectable: false, theme: { accent: "#ff7a1a" } },
+];
+const THEME_ICONS = { ipl: "\u{1F3CF}", zombie: "\u{1F9DF}" };
+let themePacks = THEME_FALLBACK;
+let selectedPack = "ipl";
+if (typeof fetch === "function" && typeof window !== "undefined") {
+  fetch("/api/packs").then((r) => (r.ok ? r.json() : null)).then((body) => {
+    if (body && Array.isArray(body.packs) && body.packs.length) themePacks = body.packs;
+  }).catch(() => {});
+}
 // What the player has typed on the start page, kept across re-renders (failed create/join).
 let homeDraft = null;
 let bidDraft = null;
@@ -1197,6 +1210,19 @@ function gameModeCards() {
   }).join("");
 }
 
+/** Theme cards for the host. Coming-soon packs show but cannot be chosen. */
+function themeCards(selectedId) {
+  return themePacks.map((t) => {
+    const soon = !t.selectable;
+    const on = !soon && selectedId === t.id;
+    const accent = (t.theme && t.theme.accent) || "#f5c518";
+    return `<button type="button" class="theme-card ${on ? "selected" : ""} ${soon ? "soon" : ""}" data-pack="${esc(t.id)}" role="radio" aria-checked="${on ? "true" : "false"}" ${soon ? 'aria-disabled="true" disabled' : ""} style="--accent:${esc(accent)}">
+      <span class="theme-icon" aria-hidden="true">${THEME_ICONS[t.id] || ""}</span>
+      <span class="theme-info"><strong>${esc(t.name)}</strong><small>${esc(t.tagline || "")}</small>${soon ? '<span class="theme-badge">Coming soon</span>' : ""}</span>
+    </button>`;
+  }).join("");
+}
+
 function parkRulesButton() {
   const rulesBtn = document.getElementById("open-rules");
   const topbar = document.querySelector(".topbar");
@@ -1236,6 +1262,8 @@ function phaseLabel(phase) {
 
 function renderTop() {
   parkRulesButton();
+  // Lets a pack restyle the page later (CSS can key off html[data-pack]).
+  document.documentElement.dataset.pack = (state && state.pack && state.pack.id) || selectedPack || "ipl";
   if (!state || !state.code || state.phase === "ended") {
     topMeta.hidden = true;
     topMeta.innerHTML = "";
@@ -1332,6 +1360,10 @@ function homeView() {
       <section class="hero">
         <div class="panel">
           <h2>Create a room</h2>
+          <div class="game-mode-block theme-block">
+            <p class="game-mode-label" id="theme-label">Theme</p>
+            <div class="theme-cards" role="radiogroup" aria-labelledby="theme-label">${themeCards(selectedPack)}</div>
+          </div>
           <div class="game-mode-block">
             <p class="game-mode-label" id="game-type-label">Game type</p>
             <div class="game-modes" role="radiogroup" aria-labelledby="game-type-label">${gameModeCards()}</div>
@@ -1376,6 +1408,16 @@ function boosterPreviewHtml() {
   return `<details class="booster-preview" id="booster-preview" ${boosterPreviewOpen ? "open" : ""}>
       <summary>Boosters after the auction: ${lo === hi ? money(lo) : `${lo}–${money(hi)}`}. Save points if you want one.</summary>
       <ul>${rows}</ul>
+    </details>`;
+}
+
+/** Host: collapsible theme picker. Everyone else: the theme name. */
+function themeLobbyHtml(isHost) {
+  const cur = (state && state.pack) || themePacks.find((t) => t.id === selectedPack) || themePacks[0];
+  if (!isHost) return `<p class="lobby-theme">Theme · <strong>${esc(cur.name)}</strong></p>`;
+  return `<details class="lobby-theme-picker" id="lobby-theme">
+      <summary>Theme · <strong>${esc(cur.name)}</strong></summary>
+      <div class="theme-cards" role="radiogroup" aria-label="Theme">${themeCards(cur.id)}</div>
     </details>`;
 }
 
@@ -1470,6 +1512,7 @@ function lobbyView() {
         </div>
       </div>
       <div class="lobby-settings">
+        ${themeLobbyHtml(isHost)}
         <p class="lobby-mode">${esc(mode.name)} · ${esc(mode.compositionLabel)}${mode.flexAR ? " · 1 AR may fill a BAT or BOWL spot" : ""}</p>
         ${purseSelect}
         ${timerSelect}
@@ -4099,6 +4142,18 @@ function wireHome() {
   nameEl?.addEventListener("keydown", submitFromEnter);
   codeEl?.addEventListener("keydown", submitFromEnter);
   document.getElementById("go-home")?.addEventListener("click", () => goHome());
+  document.querySelectorAll(".theme-card[data-pack]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-pack") || "ipl";
+      if (btn.disabled) return;
+      selectedPack = id;
+      document.querySelectorAll(".theme-card[data-pack]").forEach((b) => {
+        const on = b.getAttribute("data-pack") === id;
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    });
+  });
   document.querySelectorAll("[data-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectedMode = btn.getAttribute("data-mode") || "classical";
@@ -4115,7 +4170,7 @@ function wireHome() {
     lastError = "";
     const name = (nameEl?.value || "").trim();
     saveDraft();
-    const res = await emit("createRoom", { name, mode: selectedMode });
+    const res = await emit("createRoom", { name, mode: selectedMode, packId: selectedPack });
     submitting = false;
     if (!res.ok) {
       lastError = res.error || "Could not create room.";
@@ -4156,6 +4211,13 @@ function wireCurrent() {
     document.getElementById("bid-timer")?.addEventListener("change", async (e) => {
       const res = await emit("setBidTimer", { seconds: Number(e.target.value) });
       if (res && !res.ok) toast(res.error || "Could not change the bid timer.");
+    });
+    document.querySelectorAll("#lobby-theme .theme-card[data-pack]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (btn.disabled) return;
+        const res = await emit("setPack", { packId: btn.getAttribute("data-pack") });
+        if (res && !res.ok) toast(res.error || "Could not change the theme.");
+      });
     });
     document.getElementById("purse")?.addEventListener("change", async (e) => {
       await emit("setPurse", { pursePoints: Number(e.target.value) });
