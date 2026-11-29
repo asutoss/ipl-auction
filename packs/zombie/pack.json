@@ -1,0 +1,17 @@
+{
+  "id": "zombie",
+  "name": "Zombie Apocalypse",
+  "tagline": "Recruit the last squad standing. Survive seven nights.",
+  "version": 0,
+  "status": "coming-soon",
+  "visibility": "public",
+  "family": "gauntlet",
+  "currency": {
+    "name": "rations",
+    "short": "rations"
+  },
+  "theme": {
+    "id": "zombie",
+    "accent": "#ff7a1a"
+  }
+}

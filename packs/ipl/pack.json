@@ -1,0 +1,144 @@
+{
+  "id": "ipl",
+  "name": "IPL Auction",
+  "tagline": "Classic cricket auction: build an XI, then a full simulated season.",
+  "version": 1,
+  "status": "ready",
+  "visibility": "public",
+  "family": "tournament",
+  "currency": {
+    "name": "points",
+    "short": "pts"
+  },
+  "vocab": {
+    "team": "franchise",
+    "item": "player",
+    "lot": "lot",
+    "squad": "squad",
+    "leader": "captain",
+    "sold": "SOLD",
+    "unsold": "Unsold",
+    "auction": "auction"
+  },
+  "roles": [
+    {
+      "id": "BAT",
+      "label": "batter",
+      "short": "BAT"
+    },
+    {
+      "id": "WK",
+      "label": "wicket-keeper",
+      "short": "WK"
+    },
+    {
+      "id": "AR",
+      "label": "all-rounder",
+      "short": "AR"
+    },
+    {
+      "id": "BOWL",
+      "label": "bowler",
+      "short": "BOWL"
+    }
+  ],
+  "items": "items.json",
+  "defaultMode": "classical",
+  "modes": {
+    "classical": {
+      "id": "classical",
+      "name": "Classical",
+      "blurb": "Full IPL-style auction",
+      "quota": {
+        "BAT": 4,
+        "WK": 1,
+        "AR": 2,
+        "BOWL": 4
+      },
+      "squadSize": 11,
+      "purse": 100,
+      "purseOptions": [
+        50,
+        75,
+        100,
+        120,
+        150
+      ],
+      "overs": 20,
+      "expectedBatters": 7,
+      "expectedBowlers": 6,
+      "maxOversPerBowler": 4
+    },
+    "rapid": {
+      "id": "rapid",
+      "name": "Rapid",
+      "blurb": "Five-player sprint",
+      "quota": {
+        "BAT": 2,
+        "WK": 1,
+        "AR": 0,
+        "BOWL": 2
+      },
+      "squadSize": 5,
+      "purse": 50,
+      "purseOptions": [
+        30,
+        40,
+        50,
+        65,
+        80
+      ],
+      "overs": 10,
+      "expectedBatters": 3,
+      "expectedBowlers": 2,
+      "maxOversPerBowler": 5,
+      "flexAR": {
+        "max": 1,
+        "slots": [
+          "BAT",
+          "BOWL"
+        ]
+      }
+    },
+    "bullet": {
+      "id": "bullet",
+      "name": "Bullet",
+      "blurb": "Three-player dash",
+      "quota": {
+        "BAT": 1,
+        "WK": 1,
+        "AR": 0,
+        "BOWL": 1
+      },
+      "squadSize": 3,
+      "purse": 30,
+      "purseOptions": [
+        20,
+        25,
+        30,
+        40,
+        50
+      ],
+      "overs": 2,
+      "expectedBatters": 2,
+      "expectedBowlers": 1,
+      "maxOversPerBowler": 2,
+      "flexAR": {
+        "max": 1,
+        "slots": [
+          "BAT",
+          "BOWL"
+        ]
+      }
+    }
+  },
+  "finale": {
+    "resolver": "ipl-tournament",
+    "renderer": "ball-by-ball"
+  },
+  "theme": {
+    "id": "cricket",
+    "accent": "#f5c518"
+  },
+  "powerCopy": {}
+}

@@ -3,7 +3,10 @@ const path = require("path");
 const { BASE_PRICE_POINTS } = require("./rules");
 const { registerCaptainMatches } = require("./captaincy");
 
-const DATA_PATH = path.join(__dirname, "..", "data", "players.json");
+const { getPack } = require("./packs");
+
+// The item pool lives in the theme pack (IPL by default): packs/ipl/items.json.
+const DATA_PATH = getPack().itemsPath;
 
 function officialHeadshotUrl(raw) {
   if (!raw || typeof raw !== "string") return null;
@@ -20,8 +23,9 @@ function officialHeadshotUrl(raw) {
   }
 }
 
-function loadPlayers() {
-  const raw = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
+function loadPlayers(packId) {
+  const pack = getPack(packId);
+  const raw = JSON.parse(fs.readFileSync(pack.itemsPath || DATA_PATH, "utf8"));
   const players = (raw.players || []).map((p) => {
     const row = {
       id: p.id,

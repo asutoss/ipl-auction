@@ -1,10 +1,9 @@
-const ROLES = ["BAT", "WK", "AR", "BOWL"];
-const ROLE_LABELS = {
-  BAT: "batter",
-  WK: "wicket-keeper",
-  AR: "all-rounder",
-  BOWL: "bowler",
-};
+const { getPack, DEFAULT_PACK_ID } = require("./packs");
+
+// Roles and modes come from the default theme pack (IPL). Other packs bring their own.
+const DEFAULT_PACK = getPack(DEFAULT_PACK_ID);
+const ROLES = DEFAULT_PACK.roles.map((r) => r.id);
+const ROLE_LABELS = Object.fromEntries(DEFAULT_PACK.roles.map((r) => [r.id, r.label]));
 
 function roleLabel(role) {
   return ROLE_LABELS[role] || "player";
@@ -27,51 +26,8 @@ const DEFAULT_PURSE_LAKHS = DEFAULT_PURSE_POINTS; // amounts are in points
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 10;
 
-const MODES = {
-  classical: {
-    id: "classical",
-    name: "Classical",
-    blurb: "Full IPL-style auction",
-    quota: { BAT: 4, WK: 1, AR: 2, BOWL: 4 },
-    squadSize: 11,
-    purse: 100,
-    purseOptions: [50, 75, 100, 120, 150],
-    overs: 20,
-    expectedBatters: 7, // 4 BAT + 1 WK + 2 AR
-    expectedBowlers: 6, // 2 AR + 4 BOWL
-    maxOversPerBowler: 4,
-  },
-  rapid: {
-    id: "rapid",
-    name: "Rapid",
-    blurb: "Five-player sprint",
-    quota: { BAT: 2, WK: 1, AR: 0, BOWL: 2 },
-    squadSize: 5,
-    purse: 50,
-    purseOptions: [30, 40, 50, 65, 80],
-    overs: 10,
-    expectedBatters: 3, // 2 BAT + 1 WK
-    expectedBowlers: 2,
-    maxOversPerBowler: 5,
-    // One all-rounder may be bought and slotted into a batting or bowling spot.
-    flexAR: { max: 1, slots: ["BAT", "BOWL"] },
-  },
-  bullet: {
-    id: "bullet",
-    name: "Bullet",
-    blurb: "Three-player dash",
-    quota: { BAT: 1, WK: 1, AR: 0, BOWL: 1 },
-    squadSize: 3,
-    purse: 30,
-    purseOptions: [20, 25, 30, 40, 50],
-    overs: 2,
-    expectedBatters: 2, // 1 BAT + 1 WK
-    expectedBowlers: 1,
-    maxOversPerBowler: 2,
-    flexAR: { max: 1, slots: ["BAT", "BOWL"] },
-  },
-};
-const DEFAULT_MODE = "classical";
+const MODES = DEFAULT_PACK.modes;
+const DEFAULT_MODE = DEFAULT_PACK.defaultMode;
 
 function compositionLabel(mode) {
   const m = resolveMode(mode);
@@ -128,7 +84,7 @@ function publicMode(mode) {
 }
 
 function listModes() {
-  return ["classical", "rapid", "bullet"].map((id) => publicMode(id));
+  return Object.keys(MODES).map((id) => publicMode(id));
 }
 
 /**

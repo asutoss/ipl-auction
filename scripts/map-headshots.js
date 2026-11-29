@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Offline mapper: attach official IPL headshot URLs to data/players.json.
+ * Offline mapper: attach official IPL headshot URLs to packs/ipl/items.json.
  *
  * Source: public iplt20.com pages and the same-origin BFF listing the website
  * uses for team squads (https://www.iplt20.com/api/bff/cms/teams/{slug}?tab=squad).
@@ -24,7 +24,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const PLAYERS_PATH = path.join(ROOT, "data", "players.json");
+const PLAYERS_PATH = path.join(ROOT, "packs", "ipl", "items.json");
 const CACHE = path.join(__dirname, ".cache", "iplt20");
 const UA =
   "Mozilla/5.0 (compatible; ipl-auction-headshot-mapper/1.0; +https://www.iplt20.com/)";

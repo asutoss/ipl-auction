@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * IPL matches-as-captain counts for data/players.json.
+ * IPL matches-as-captain counts for packs/ipl/items.json.
  *
  * Source (accessed 2026-11-23):
  *   https://en.wikipedia.org/wiki/List_of_Indian_Premier_League_captains
@@ -30,13 +30,13 @@
  *     tournaments are excluded, per the Wikipedia notes.
  *
  * Usage: node scripts/captain-matches.js
- * Writes captainMatches onto every player in data/players.json and prints a
+ * Writes captainMatches onto every player in packs/ipl/items.json and prints a
  * short summary. Safe to re-run.
  */
 const fs = require("fs");
 const path = require("path");
 
-const DATA = path.join(__dirname, "..", "data", "players.json");
+const DATA = path.join(__dirname, "..", "packs", "ipl", "items.json");
 
 // Wikipedia "List of Indian Premier League captains" table, matches column.
 const WIKI_COUNTS = {
