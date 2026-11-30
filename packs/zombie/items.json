@@ -173,20 +173,6 @@
    "photo": "/packs/zombie/sylvester-stallone.webp"
   },
   {
-   "id": "donnie-yen",
-   "name": "Donnie Yen",
-   "role": "FGT",
-   "marquee": false,
-   "stats": {
-    "combat": 86,
-    "stealth": 78,
-    "medic": 56,
-    "tech": 51,
-    "grit": 68
-   },
-   "photo": "/packs/zombie/donnie-yen.webp"
-  },
-  {
    "id": "gerard-butler",
    "name": "Gerard Butler",
    "role": "FGT",
@@ -257,20 +243,6 @@
    "photo": "/packs/zombie/cristiano-ronaldo.webp"
   },
   {
-   "id": "simone-biles",
-   "name": "Simone Biles",
-   "role": "SCT",
-   "marquee": true,
-   "stats": {
-    "combat": 78,
-    "stealth": 92,
-    "medic": 56,
-    "tech": 50,
-    "grit": 80
-   },
-   "photo": "/packs/zombie/simone-biles.webp"
-  },
-  {
    "id": "hrithik-roshan",
    "name": "Hrithik Roshan",
    "role": "SCT",
@@ -327,20 +299,6 @@
    "photo": "/packs/zombie/pv-sindhu.webp"
   },
   {
-   "id": "eliud-kipchoge",
-   "name": "Eliud Kipchoge",
-   "role": "SCT",
-   "marquee": true,
-   "stats": {
-    "combat": 78,
-    "stealth": 92,
-    "medic": 67,
-    "tech": 54,
-    "grit": 82
-   },
-   "photo": "/packs/zombie/eliud-kipchoge.webp"
-  },
-  {
    "id": "daniel-craig",
    "name": "Daniel Craig",
    "role": "SCT",
@@ -383,20 +341,6 @@
    "photo": "/packs/zombie/boman-irani.webp"
   },
   {
-   "id": "sanjay-gupta",
-   "name": "Dr Sanjay Gupta",
-   "role": "MED",
-   "marquee": false,
-   "stats": {
-    "combat": 58,
-    "stealth": 60,
-    "medic": 86,
-    "tech": 53,
-    "grit": 68
-   },
-   "photo": "/packs/zombie/sanjay-gupta.webp"
-  },
-  {
    "id": "devi-shetty",
    "name": "Dr Devi Shetty",
    "role": "MED",
@@ -409,20 +353,6 @@
     "grit": 80
    },
    "photo": "/packs/zombie/devi-shetty.webp"
-  },
-  {
-   "id": "naresh-trehan",
-   "name": "Dr Naresh Trehan",
-   "role": "MED",
-   "marquee": false,
-   "stats": {
-    "combat": 55,
-    "stealth": 43,
-    "medic": 86,
-    "tech": 76,
-    "grit": 68
-   },
-   "photo": "/packs/zombie/naresh-trehan.webp"
   },
   {
    "id": "anupam-kher",
@@ -579,20 +509,6 @@
    "photo": "/packs/zombie/narayana-murthy.webp"
   },
   {
-   "id": "neil-degrasse-tyson",
-   "name": "Neil deGrasse Tyson",
-   "role": "ENG",
-   "marquee": false,
-   "stats": {
-    "combat": 45,
-    "stealth": 57,
-    "medic": 62,
-    "tech": 74,
-    "grit": 38
-   },
-   "photo": "/packs/zombie/neil-degrasse-tyson.webp"
-  },
-  {
    "id": "jeff-bezos",
    "name": "Jeff Bezos",
    "role": "ENG",
@@ -605,20 +521,6 @@
     "grit": 75
    },
    "photo": "/packs/zombie/jeff-bezos.webp"
-  },
-  {
-   "id": "steve-wozniak",
-   "name": "Steve Wozniak",
-   "role": "ENG",
-   "marquee": false,
-   "stats": {
-    "combat": 54,
-    "stealth": 77,
-    "medic": 52,
-    "tech": 87,
-    "grit": 53
-   },
-   "photo": "/packs/zombie/steve-wozniak.webp"
   },
   {
    "id": "mrbeast",
@@ -891,24 +793,6 @@
    "fate": "went out to scout alone, as usual."
   },
   {
-   "id": "ash-williams",
-   "name": "Ash Williams",
-   "role": "FGT",
-   "marquee": false,
-   "fictional": true,
-   "work": "Evil Dead",
-   "stats": {
-    "combat": 85,
-    "stealth": 50,
-    "medic": 56,
-    "tech": 50,
-    "grit": 73
-   },
-   "photo": "/packs/zombie/ash-williams.webp",
-   "blurb": "Chainsaw for a hand, boomstick for a friend. Groovy under pressure.",
-   "fate": "read the wrong words out of a very old book."
-  },
-  {
    "id": "john-rambo",
    "name": "John Rambo",
    "role": "FGT",
@@ -961,24 +845,6 @@
    "photo": "/packs/zombie/jack-sparrow.webp",
    "blurb": "Escape artist. Always has a plan, and it is never the one he told you.",
    "fate": "slipped away with the last of the rum."
-  },
-  {
-   "id": "ron-swanson",
-   "name": "Ron Swanson",
-   "role": "SCT",
-   "marquee": false,
-   "fictional": true,
-   "work": "Parks and Recreation",
-   "stats": {
-    "combat": 64,
-    "stealth": 77,
-    "medic": 42,
-    "tech": 51,
-    "grit": 65
-   },
-   "photo": "/packs/zombie/ron-swanson.webp",
-   "blurb": "Woodworker, hunter, allergic to anything run by the government. Born ready.",
-   "fate": "refused help on principle."
   },
   {
    "id": "dr-house",
@@ -1215,24 +1081,6 @@
    "fate": "refused to bow down. The horde did not care."
   },
   {
-   "id": "leon-kennedy",
-   "name": "Leon Kennedy",
-   "role": "SCT",
-   "marquee": false,
-   "fictional": true,
-   "work": "Resident Evil",
-   "stats": {
-    "combat": 75,
-    "stealth": 84,
-    "medic": 42,
-    "tech": 42,
-    "grit": 50
-   },
-   "photo": "/packs/zombie/leon-kennedy.webp",
-   "blurb": "Rookie cop on the worst first day ever. Knife, handgun, perfect hair under pressure.",
-   "fate": "was calm, cool and exactly one clip short."
-  },
-  {
    "id": "rancho",
    "name": "Rancho",
    "role": "MED",
@@ -1339,24 +1187,6 @@
    "photo": "/packs/zombie/bajirao-singham.webp",
    "blurb": "Cop who roars before every fight. If he cannot save you, nobody can.",
    "fate": "roared at the horde. The horde roared back."
-  },
-  {
-   "id": "shaun",
-   "name": "Shaun",
-   "role": "DRF",
-   "marquee": false,
-   "fictional": true,
-   "work": "Shaun of the Dead",
-   "stats": {
-    "combat": 55,
-    "stealth": 57,
-    "medic": 64,
-    "tech": 55,
-    "grit": 75
-   },
-   "photo": "/packs/zombie/shaun.webp",
-   "blurb": "Shop clerk with a cricket bat and a plan: wait at the pub until it blows over.",
-   "fate": "decided to wait for it all to blow over."
   },
   {
    "id": "michael-scott",

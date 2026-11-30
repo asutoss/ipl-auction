@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds packs/zombie/items.json: 62 real survivors plus 37 fictional ones (27 useful, 10 unhinged), five stats each.
+ * Builds packs/zombie/items.json: 55 real survivors plus 33 fictional ones (23 useful, 10 unhinged), five stats each.
  * Deterministic: the same table always gives the same stats.
  *
  * Each row is [id, name, role, tier (1 to 5), signature stats (extra strengths)].
@@ -29,24 +29,19 @@ const PEOPLE = [
   ["rajinikanth", "Rajinikanth", "FGT", 4, ["grit"]],
   ["vidyut-jammwal", "Vidyut Jammwal", "FGT", 4, ["stealth"]],
   ["sylvester-stallone", "Sylvester Stallone", "FGT", 4, []],
-  ["donnie-yen", "Donnie Yen", "FGT", 4, ["stealth"]],
   ["gerard-butler", "Gerard Butler", "FGT", 3, ["grit"]],
   ["tom-cruise", "Tom Cruise", "SCT", 5, ["grit"]],
   ["usain-bolt", "Usain Bolt", "SCT", 5, []],
   ["lionel-messi", "Lionel Messi", "SCT", 5, []],
   ["cristiano-ronaldo", "Cristiano Ronaldo", "SCT", 4, ["grit"]],
-  ["simone-biles", "Simone Biles", "SCT", 5, ["grit"]],
   ["hrithik-roshan", "Hrithik Roshan", "SCT", 4, ["combat"]],
   ["ranveer-singh", "Ranveer Singh", "SCT", 3, ["grit"]],
   ["akshay-kumar", "Akshay Kumar", "SCT", 4, ["combat"]],
   ["pv-sindhu", "PV Sindhu", "SCT", 3, ["grit"]],
-  ["eliud-kipchoge", "Eliud Kipchoge", "SCT", 5, ["grit"]],
   ["daniel-craig", "Daniel Craig", "SCT", 4, ["combat"]],
   ["sonu-sood", "Sonu Sood", "MED", 4, ["grit", "combat"]],
   ["boman-irani", "Boman Irani", "MED", 3, []],
-  ["sanjay-gupta", "Dr Sanjay Gupta", "MED", 4, []],
   ["devi-shetty", "Dr Devi Shetty", "MED", 5, ["grit"]],
-  ["naresh-trehan", "Dr Naresh Trehan", "MED", 4, ["tech"]],
   ["anupam-kher", "Anupam Kher", "MED", 3, ["grit"]],
   ["priyanka-chopra", "Priyanka Chopra", "MED", 3, ["grit"]],
   ["shah-rukh-khan", "Shah Rukh Khan", "MED", 4, ["grit"]],
@@ -58,9 +53,7 @@ const PEOPLE = [
   ["satya-nadella", "Satya Nadella", "ENG", 4, []],
   ["mark-zuckerberg", "Mark Zuckerberg", "ENG", 3, ["stealth"]],
   ["narayana-murthy", "Narayana Murthy", "ENG", 4, []],
-  ["neil-degrasse-tyson", "Neil deGrasse Tyson", "ENG", 3, ["medic"]],
   ["jeff-bezos", "Jeff Bezos", "ENG", 4, ["grit"]],
-  ["steve-wozniak", "Steve Wozniak", "ENG", 4, ["stealth"]],
   ["mrbeast", "MrBeast", "DRF", 4, ["grit", "tech"]],
   ["carryminati", "CarryMinati", "DRF", 3, ["tech"]],
   ["kapil-sharma", "Kapil Sharma", "DRF", 3, ["grit"]],
@@ -88,11 +81,9 @@ const PEOPLE = [
 // Each row: [id, name, role, tier, signature stats, bio line, fate line (shown when they fall), source work].
 const FICTIONAL = [
   ["daryl-dixon", "Daryl Dixon", "SCT", 4, ["combat", "grit"], "Crossbow, motorbike, zero small talk. Has never once needed a map.", "went out to scout alone, as usual.", "The Walking Dead"],
-  ["ash-williams", "Ash Williams", "FGT", 4, ["grit"], "Chainsaw for a hand, boomstick for a friend. Groovy under pressure.", "read the wrong words out of a very old book.", "Evil Dead"],
   ["john-rambo", "John Rambo", "FGT", 4, ["stealth", "grit"], "One-man army with a bow and a bandana. Prefers jungles, hates being cornered.", "went back into the jungle for one last mission.", "First Blood / Rambo"],
   ["shaktimaan", "Shaktimaan", "FGT", 4, ["grit"], "Spins into action. Super strength and a lecture about values for every occasion.", "stopped mid-spin to give everyone a lecture.", "Shaktimaan (TV)"],
   ["jack-sparrow", "Jack Sparrow", "SCT", 4, ["grit"], "Escape artist. Always has a plan, and it is never the one he told you.", "slipped away with the last of the rum.", "Pirates of the Caribbean"],
-  ["ron-swanson", "Ron Swanson", "SCT", 3, ["combat", "grit"], "Woodworker, hunter, allergic to anything run by the government. Born ready.", "refused help on principle.", "Parks and Recreation"],
   ["dr-house", "Dr. House", "MED", 4, ["tech", "grit"], "Rude, brilliant, and right. Diagnoses the bite in four seconds and insults you in three.", "was sure it was lupus. It was not lupus.", "House"],
   ["munna-bhai", "Munna Bhai", "MED", 3, ["grit"], "Fake doctor, real heart. Treats the whole camp with a jaadu ki jhappi.", "gave a zombie the magic hug. It did not work.", "Munna Bhai M.B.B.S."],
   ["hermione-granger", "Hermione Granger", "ENG", 4, ["medic"], "Has read every book and knows a spell for that. Insists on having a plan.", "went back for one more book from the library.", "Harry Potter"],
@@ -106,14 +97,12 @@ const FICTIONAL = [
   ["joel-miller", "Joel Miller", "FGT", 4, ["stealth", "grit"], "Twenty years of survival, bad knees and a soft spot for one smart-mouthed kid.", "went back for Ellie. Of course he did.", "The Last of Us"],
   ["ellie-williams", "Ellie Williams", "SCT", 4, ["grit", "combat"], "Sarcastic teen, immune to the bite, handy with a bow. Says no to boring plans.", "stopped to pick up one more comic book.", "The Last of Us"],
   ["pushpa-raj", "Pushpa Raj", "SCT", 4, ["grit"], "Sandalwood smuggler who never bows down. 'Pushpa naam sunke flower samjhe kya?'", "refused to bow down. The horde did not care.", "Pushpa: The Rise"],
-  ["leon-kennedy", "Leon Kennedy", "SCT", 4, ["combat"], "Rookie cop on the worst first day ever. Knife, handgun, perfect hair under pressure.", "was calm, cool and exactly one clip short.", "Resident Evil"],
   ["rancho", "Rancho", "MED", 4, ["tech", "grit"], "Engineering genius who delivered a baby with a vacuum cleaner. Aal izz well.", "kept saying 'aal izz well' until the lights went out.", "3 Idiots"],
   ["baymax", "Baymax", "MED", 4, ["tech"], "Your personal healthcare companion. Scans every injury and hugs the whole camp.", "powered down mid-hug. Are you satisfied with your care?", "Big Hero 6"],
   ["chitti-robot", "Chitti", "ENG", 4, ["combat"], "Speed one terahertz, memory one zettabyte. Fixes the generator, then fights with it.", "shut down mid-sentence: 'I am Chitti, speed one terahertz...'", "Enthiran / 2.0"],
   ["doc-brown", "Doc Brown", "ENG", 4, ["grit"], "Mad scientist with a time machine and a fuse about to go. Great Scott, it works!", "said 'Great Scott!' and the lights went out.", "Back to the Future"],
   ["chulbul-pandey", "Chulbul Pandey", "DRF", 4, ["combat"], "Cop with the collar up and the shades on. Fights the horde and still keeps his style.", "flipped his shades one last time, in slow motion.", "Dabangg"],
   ["bajirao-singham", "Singham", "DRF", 4, ["combat", "grit"], "Cop who roars before every fight. If he cannot save you, nobody can.", "roared at the horde. The horde roared back.", "Singham"],
-  ["shaun", "Shaun", "DRF", 3, ["grit"], "Shop clerk with a cricket bat and a plan: wait at the pub until it blows over.", "decided to wait for it all to blow over.", "Shaun of the Dead"],
 ];
 const UNHINGED = [
   ["michael-scott", "Michael Scott", "FGT", { combat: 30, stealth: 14, medic: 24, tech: 28, grit: 50 }, "Declares the apocalypse a fire drill. Wants the horde to know he is World's Best Boss.", "tried to improvise a stand-up set for the horde.", "The Office"],

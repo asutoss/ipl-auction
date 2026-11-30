@@ -58,12 +58,12 @@ describe("zombie pool", () => {
     }
   });
 
-  test("99 survivors (62 real, 37 fictional) with stats, photos and the planned role split", () => {
-    assert.equal(players.length, 99);
-    assert.equal(new Set(players.map((p) => p.id)).size, 99);
+  test("88 survivors (55 real, 33 fictional) with stats, photos and the planned role split", () => {
+    assert.equal(players.length, 88);
+    assert.equal(new Set(players.map((p) => p.id)).size, 88);
     const counts = Object.fromEntries(["FGT", "SCT", "MED", "ENG", "DRF"].map((r) => [r, byRole(r).length]));
-    assert.deepEqual(counts, { FGT: 24, SCT: 19, MED: 14, ENG: 17, DRF: 25 });
-    assert.equal(players.filter((p) => p.marquee).length, 14);
+    assert.deepEqual(counts, { FGT: 22, SCT: 15, MED: 12, ENG: 15, DRF: 24 });
+    assert.equal(players.filter((p) => p.marquee).length, 12);
     for (const p of players) {
       assert.deepEqual(Object.keys(p.stats), ["combat", "stealth", "medic", "tech", "grit"], p.id);
       for (const v of Object.values(p.stats)) assert.ok(Number.isInteger(v) && v >= 5 && v <= 100, `${p.id} stat ${v}`);

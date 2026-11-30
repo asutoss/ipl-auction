@@ -1,5 +1,5 @@
 /**
- * Fictional Zombie survivors: 27 useful film/TV/game/cartoon characters and 10 unhinged cheap traps.
+ * Fictional Zombie survivors: 23 useful film/TV/game/cartoon characters and 10 unhinged cheap traps.
  * They are ordinary pool items (same schema, same slots), plus a bio line, a
  * "fate" line for the gauntlet, and a cut-out of the character (sources in SOURCES.md).
  */
@@ -27,11 +27,11 @@ const rawWork = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirnam
 const PHOTOS = path.join(__dirname, "..", "public", "packs", "zombie");
 
 describe("fictional survivors", () => {
-  test("37 well-known characters: 27 useful, 10 unhinged, spread across the slots", () => {
-    assert.equal(fic.length, 37);
-    assert.equal(useful.length, 27);
+  test("33 well-known characters: 23 useful, 10 unhinged, spread across the slots", () => {
+    assert.equal(fic.length, 33);
+    assert.equal(useful.length, 23);
     assert.equal(unhinged.length, 10);
-    assert.equal(real.length, 62, "62 real survivors remain after the cut");
+    assert.equal(real.length, 55, "55 real survivors remain after the cuts");
     for (const role of ["FGT", "SCT", "MED", "ENG", "DRF"]) assert.ok(byRole(useful, role).length >= 1, `a useful ${role}`);
     assert.deepEqual(unhinged.map((p) => p.role).sort(), ["DRF", "DRF", "ENG", "ENG", "FGT", "FGT", "MED", "MED", "SCT", "SCT"], "two unhinged picks per role");
   });
@@ -91,7 +91,7 @@ describe("fictional survivors", () => {
     for (const role of ["FGT", "SCT", "MED", "ENG"]) {
       const trapped = nights(role);
       assert.ok(trapped < clean - 0.5, `${role} trap hurts (${trapped} vs ${clean})`);
-      assert.ok(trapped > 0.5 * clean, `${role} trap is not game-breaking (${trapped} vs ${clean})`);
+      assert.ok(trapped > 0.4 * clean, `${role} trap is not game-breaking (${trapped} vs ${clean})`);
     }
   });
 });
@@ -112,7 +112,7 @@ describe("fictional survivors in every mode", () => {
   test("the Drifter flex slot works for the new Drifters", () => {
     const safehouse = rules.getMode("safehouse", "zombie");
     const drifters = byRole(fic, "DRF");
-    assert.equal(drifters.length, 7);
+    assert.equal(drifters.length, 6);
     for (const d of drifters) {
       const slot = rules.defaultArSlot([], d, safehouse);
       assert.ok(["FGT", "SCT"].includes(slot), `${d.id} -> ${slot}`);

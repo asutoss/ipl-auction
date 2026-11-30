@@ -4,11 +4,6 @@
   "file": "https://upload.wikimedia.org/wikipedia/en/d/db/Daryl_Dixon_Norman_Reedus.png",
   "fileName": "Daryl_Dixon_Norman_Reedus.png"
  },
- "ash-williams": {
-  "page": "https://en.wikipedia.org/wiki/Ash_Williams",
-  "file": "https://upload.wikimedia.org/wikipedia/en/b/b6/Ashley_James_Williams.jpg",
-  "fileName": "Ashley_James_Williams.jpg"
- },
  "john-rambo": {
   "page": "https://en.wikipedia.org/wiki/John_Rambo",
   "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/John_Rambo.jpg/960px-John_Rambo.jpg",
@@ -23,11 +18,6 @@
   "page": "https://en.wikipedia.org/wiki/Jack_Sparrow",
   "file": "https://upload.wikimedia.org/wikipedia/commons/6/64/Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland%2C_Australia.jpg",
   "fileName": "Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland%2C_Australia.jpg"
- },
- "ron-swanson": {
-  "page": "https://en.wikipedia.org/wiki/Ron_Swanson",
-  "file": "https://upload.wikimedia.org/wikipedia/en/a/ae/RonSwanson.jpg",
-  "fileName": "RonSwanson.jpg"
  },
  "dr-house": {
   "page": "https://en.wikipedia.org/wiki/Gregory_House",
@@ -127,12 +117,6 @@
   "fileName": "98816357.jpg",
   "web": true
  },
- "leon-kennedy": {
-  "page": "https://www.evilresource.com/resident-evil-4/characters/leon-s-kennedy",
-  "file": "https://www.evilresource.com/images/data/full/re4/leon-s-kennedy.png?d234dab4",
-  "fileName": "leon-s-kennedy.png",
-  "web": true
- },
  "rancho": {
   "page": "https://www.newsunzip.com/wiki/3-idiots-movie-download-2009/",
   "file": "https://www.newsunzip.com/wp-content/uploads/2023/01/Actor-Aamir-Khan-as-Ranchhoddas-Shyamaldas-Chanchad-aka-Rancho.jpg",
@@ -167,12 +151,6 @@
   "page": "https://www.mid-day.com/entertainment/bollywood-news/article/bollywood-films-that-portrayed-police-in-good-light-15562178",
   "file": "https://images.mid-day.com/images/images/2014/oct/28-Ajay-Devgn.jpg",
   "fileName": "28-Ajay-Devgn.jpg",
-  "web": true
- },
- "shaun": {
-  "page": "https://storage.googleapis.com/dpwrkyffymiqxe/shaun-of-the-dead-lots.html",
-  "file": "https://static1.srcdn.com/wordpress/wp-content/uploads/2022/10/Simon-Pegg-in-a-backyard-in-Shaun-of-the-Dead.jpg",
-  "fileName": "Simon-Pegg-in-a-backyard-in-Shaun-of-the-Dead.jpg",
   "web": true
  },
  "jar-jar-binks": {
