@@ -1341,6 +1341,276 @@
    "fate": "reached into his pocket. Wrong gadget."
   },
   {
+   "id": "rick-grimes",
+   "name": "Rick Grimes",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "work": "The Walking Dead",
+   "stats": {
+    "combat": 86,
+    "stealth": 43,
+    "medic": 48,
+    "tech": 60,
+    "grit": 75
+   },
+   "photo": "/packs/zombie/rick-grimes.webp",
+   "blurb": "Small-town sheriff turned group leader. Python revolver, hat, and a very serious stare.",
+   "fate": "ran back in to save one more of the group."
+  },
+  {
+   "id": "rocky-bhai",
+   "name": "Rocky Bhai",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "work": "K.G.F",
+   "stats": {
+    "combat": 87,
+    "stealth": 56,
+    "medic": 50,
+    "tech": 61,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/rocky-bhai.webp",
+   "blurb": "Gold-mine king who walks into gunfights like he owns them. Violence, violence, violence.",
+   "fate": "was last seen walking into the horde in slow motion."
+  },
+  {
+   "id": "baahubali",
+   "name": "Baahubali",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Baahubali",
+   "stats": {
+    "combat": 84,
+    "stealth": 76,
+    "medic": 55,
+    "tech": 58,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/baahubali.webp",
+   "blurb": "Carries a whole village on his shoulders and a sword the size of a door.",
+   "fate": "held the gate for everyone, alone, for a very long time."
+  },
+  {
+   "id": "chhota-bheem",
+   "name": "Chhota Bheem",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Chhota Bheem",
+   "stats": {
+    "combat": 76,
+    "stealth": 47,
+    "medic": 36,
+    "tech": 35,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/chhota-bheem.webp",
+   "blurb": "Dholakpur's strongest kid, powered by laddoos. Fights anything after a good snack.",
+   "fate": "ran out of laddoos at the worst possible moment."
+  },
+  {
+   "id": "joel-miller",
+   "name": "Joel Miller",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "work": "The Last of Us",
+   "stats": {
+    "combat": 87,
+    "stealth": 76,
+    "medic": 57,
+    "tech": 53,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/joel-miller.webp",
+   "blurb": "Twenty years of survival, bad knees and a soft spot for one smart-mouthed kid.",
+   "fate": "went back for Ellie. Of course he did."
+  },
+  {
+   "id": "ellie-williams",
+   "name": "Ellie Williams",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "work": "The Last of Us",
+   "stats": {
+    "combat": 74,
+    "stealth": 84,
+    "medic": 54,
+    "tech": 56,
+    "grit": 72
+   },
+   "photo": "/packs/zombie/ellie-williams.webp",
+   "blurb": "Sarcastic teen, immune to the bite, handy with a bow. Says no to boring plans.",
+   "fate": "stopped to pick up one more comic book."
+  },
+  {
+   "id": "pushpa-raj",
+   "name": "Pushpa Raj",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Pushpa: The Rise",
+   "stats": {
+    "combat": 66,
+    "stealth": 82,
+    "medic": 38,
+    "tech": 57,
+    "grit": 71
+   },
+   "photo": "/packs/zombie/pushpa-raj.webp",
+   "blurb": "Sandalwood smuggler who never bows down. 'Pushpa naam sunke flower samjhe kya?'",
+   "fate": "refused to bow down. The horde did not care."
+  },
+  {
+   "id": "leon-kennedy",
+   "name": "Leon Kennedy",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Resident Evil",
+   "stats": {
+    "combat": 75,
+    "stealth": 84,
+    "medic": 42,
+    "tech": 42,
+    "grit": 50
+   },
+   "photo": "/packs/zombie/leon-kennedy.webp",
+   "blurb": "Rookie cop on the worst first day ever. Knife, handgun, perfect hair under pressure.",
+   "fate": "was calm, cool and exactly one clip short."
+  },
+  {
+   "id": "rancho",
+   "name": "Rancho",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "work": "3 Idiots",
+   "stats": {
+    "combat": 59,
+    "stealth": 59,
+    "medic": 86,
+    "tech": 76,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/rancho.webp",
+   "blurb": "Engineering genius who delivered a baby with a vacuum cleaner. Aal izz well.",
+   "fate": "kept saying 'aal izz well' until the lights went out."
+  },
+  {
+   "id": "baymax",
+   "name": "Baymax",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "work": "Big Hero 6",
+   "stats": {
+    "combat": 48,
+    "stealth": 45,
+    "medic": 85,
+    "tech": 73,
+    "grit": 71
+   },
+   "photo": "/packs/zombie/baymax.webp",
+   "blurb": "Your personal healthcare companion. Scans every injury and hugs the whole camp.",
+   "fate": "powered down mid-hug. Are you satisfied with your care?"
+  },
+  {
+   "id": "chitti-robot",
+   "name": "Chitti",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "work": "Enthiran / 2.0",
+   "stats": {
+    "combat": 73,
+    "stealth": 65,
+    "medic": 50,
+    "tech": 84,
+    "grit": 52
+   },
+   "photo": "/packs/zombie/chitti-robot.webp",
+   "blurb": "Speed one terahertz, memory one zettabyte. Fixes the generator, then fights with it.",
+   "fate": "shut down mid-sentence: 'I am Chitti, speed one terahertz...'"
+  },
+  {
+   "id": "doc-brown",
+   "name": "Doc Brown",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "work": "Back to the Future",
+   "stats": {
+    "combat": 49,
+    "stealth": 66,
+    "medic": 54,
+    "tech": 82,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/doc-brown.webp",
+   "blurb": "Mad scientist with a time machine and a fuse about to go. Great Scott, it works!",
+   "fate": "said 'Great Scott!' and the lights went out."
+  },
+  {
+   "id": "chulbul-pandey",
+   "name": "Chulbul Pandey",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "Dabangg",
+   "stats": {
+    "combat": 78,
+    "stealth": 67,
+    "medic": 67,
+    "tech": 62,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/chulbul-pandey.webp",
+   "blurb": "Cop with the collar up and the shades on. Fights the horde and still keeps his style.",
+   "fate": "flipped his shades one last time, in slow motion."
+  },
+  {
+   "id": "bajirao-singham",
+   "name": "Singham",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "Singham",
+   "stats": {
+    "combat": 84,
+    "stealth": 66,
+    "medic": 66,
+    "tech": 72,
+    "grit": 84
+   },
+   "photo": "/packs/zombie/bajirao-singham.webp",
+   "blurb": "Cop who roars before every fight. If he cannot save you, nobody can.",
+   "fate": "roared at the horde. The horde roared back."
+  },
+  {
+   "id": "shaun",
+   "name": "Shaun",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "Shaun of the Dead",
+   "stats": {
+    "combat": 55,
+    "stealth": 57,
+    "medic": 64,
+    "tech": 55,
+    "grit": 75
+   },
+   "photo": "/packs/zombie/shaun.webp",
+   "blurb": "Shop clerk with a cricket bat and a plan: wait at the pub until it blows over.",
+   "fate": "decided to wait for it all to blow over."
+  },
+  {
    "id": "michael-scott",
    "name": "Michael Scott",
    "role": "FGT",
@@ -1434,6 +1704,101 @@
    "photo": "/packs/zombie/motu.webp",
    "blurb": "Will risk the whole camp for a samosa. Patlu does the actual thinking.",
    "fate": "followed the smell of samosas into the horde."
+  },
+  {
+   "id": "jar-jar-binks",
+   "name": "Jar Jar Binks",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Star Wars",
+   "unhinged": true,
+   "stats": {
+    "combat": 26,
+    "stealth": 30,
+    "medic": 14,
+    "tech": 16,
+    "grit": 48
+   },
+   "photo": "/packs/zombie/jar-jar-binks.webp",
+   "blurb": "Clumsy Gungan who is somehow a general. Has tripped over every plan he was handed.",
+   "fate": "said 'Meesa sorry' and tripped into the horde."
+  },
+  {
+   "id": "mr-bean",
+   "name": "Mr. Bean",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Mr. Bean",
+   "unhinged": true,
+   "stats": {
+    "combat": 28,
+    "stealth": 22,
+    "medic": 18,
+    "tech": 36,
+    "grit": 52
+   },
+   "photo": "/packs/zombie/mr-bean.webp",
+   "blurb": "Silent, clumsy and devoted to a teddy bear. Every escape plan ends in slapstick.",
+   "fate": "went back for Teddy. Silently."
+  },
+  {
+   "id": "sheldon-cooper",
+   "name": "Sheldon Cooper",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "work": "The Big Bang Theory",
+   "unhinged": true,
+   "stats": {
+    "combat": 8,
+    "stealth": 20,
+    "medic": 22,
+    "tech": 70,
+    "grit": 20
+   },
+   "photo": "/packs/zombie/sheldon-cooper.webp",
+   "blurb": "Genius who will not touch patients, doorknobs or bandages. Needs his own spot.",
+   "fate": "refused to leave until someone vacated his spot."
+  },
+  {
+   "id": "jethalal",
+   "name": "Jethalal",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "work": "Taarak Mehta Ka Ooltah Chashmah",
+   "unhinged": true,
+   "stats": {
+    "combat": 30,
+    "stealth": 14,
+    "medic": 20,
+    "tech": 28,
+    "grit": 58
+   },
+   "photo": "/packs/zombie/jethalal.webp",
+   "blurb": "Electronics shop owner who panics first and fixes later. Every repair adds a problem.",
+   "fate": "shouted 'Ae Daiyya Re!' and ran the wrong way."
+  },
+  {
+   "id": "baburao",
+   "name": "Baburao",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "Hera Pheri",
+   "unhinged": true,
+   "stats": {
+    "combat": 30,
+    "stealth": 14,
+    "medic": 16,
+    "tech": 26,
+    "grit": 50
+   },
+   "photo": "/packs/zombie/baburao.webp",
+   "blurb": "Landlord who panics, schemes and mutters 'Ye Baburao ka style hai' in every crisis.",
+   "fate": "put his glasses on upside down. 'Ye Baburao ka style hai.'"
   }
  ]
 }

@@ -117,6 +117,21 @@ const FICTIONAL = [
   ["chacha-chaudhary", "Chacha Chaudhary", "ENG", 4, ["stealth"], "His brain works faster than a computer. Sabu does the heavy lifting.", "worked out every angle except the one behind him.", "Chacha Chaudhary (comics)"],
   ["dwight-schrute", "Dwight Schrute", "DRF", 3, ["grit", "combat"], "Beet farmer, volunteer sheriff, survivalist. Has been preparing since birth.", "invoked a very official-sounding rule. It did not apply.", "The Office"],
   ["doraemon", "Doraemon", "DRF", 4, ["tech"], "Pulls a gadget out of his pocket for every problem. Cannot resist dorayaki.", "reached into his pocket. Wrong gadget.", "Doraemon"],
+  ["rick-grimes", "Rick Grimes", "FGT", 4, ["grit"], "Small-town sheriff turned group leader. Python revolver, hat, and a very serious stare.", "ran back in to save one more of the group.", "The Walking Dead"],
+  ["rocky-bhai", "Rocky Bhai", "FGT", 4, ["grit"], "Gold-mine king who walks into gunfights like he owns them. Violence, violence, violence.", "was last seen walking into the horde in slow motion.", "K.G.F"],
+  ["baahubali", "Baahubali", "FGT", 4, ["grit", "stealth"], "Carries a whole village on his shoulders and a sword the size of a door.", "held the gate for everyone, alone, for a very long time.", "Baahubali"],
+  ["chhota-bheem", "Chhota Bheem", "FGT", 3, ["grit"], "Dholakpur's strongest kid, powered by laddoos. Fights anything after a good snack.", "ran out of laddoos at the worst possible moment.", "Chhota Bheem"],
+  ["joel-miller", "Joel Miller", "FGT", 4, ["stealth", "grit"], "Twenty years of survival, bad knees and a soft spot for one smart-mouthed kid.", "went back for Ellie. Of course he did.", "The Last of Us"],
+  ["ellie-williams", "Ellie Williams", "SCT", 4, ["grit", "combat"], "Sarcastic teen, immune to the bite, handy with a bow. Says no to boring plans.", "stopped to pick up one more comic book.", "The Last of Us"],
+  ["pushpa-raj", "Pushpa Raj", "SCT", 4, ["grit"], "Sandalwood smuggler who never bows down. 'Pushpa naam sunke flower samjhe kya?'", "refused to bow down. The horde did not care.", "Pushpa: The Rise"],
+  ["leon-kennedy", "Leon Kennedy", "SCT", 4, ["combat"], "Rookie cop on the worst first day ever. Knife, handgun, perfect hair under pressure.", "was calm, cool and exactly one clip short.", "Resident Evil"],
+  ["rancho", "Rancho", "MED", 4, ["tech", "grit"], "Engineering genius who delivered a baby with a vacuum cleaner. Aal izz well.", "kept saying 'aal izz well' until the lights went out.", "3 Idiots"],
+  ["baymax", "Baymax", "MED", 4, ["tech"], "Your personal healthcare companion. Scans every injury and hugs the whole camp.", "powered down mid-hug. Are you satisfied with your care?", "Big Hero 6"],
+  ["chitti-robot", "Chitti", "ENG", 4, ["combat"], "Speed one terahertz, memory one zettabyte. Fixes the generator, then fights with it.", "shut down mid-sentence: 'I am Chitti, speed one terahertz...'", "Enthiran / 2.0"],
+  ["doc-brown", "Doc Brown", "ENG", 4, ["grit"], "Mad scientist with a time machine and a fuse about to go. Great Scott, it works!", "said 'Great Scott!' and the lights went out.", "Back to the Future"],
+  ["chulbul-pandey", "Chulbul Pandey", "DRF", 4, ["combat"], "Cop with the collar up and the shades on. Fights the horde and still keeps his style.", "flipped his shades one last time, in slow motion.", "Dabangg"],
+  ["bajirao-singham", "Singham", "DRF", 4, ["combat", "grit"], "Cop who roars before every fight. If he cannot save you, nobody can.", "roared at the horde. The horde roared back.", "Singham"],
+  ["shaun", "Shaun", "DRF", 3, ["grit"], "Shop clerk with a cricket bat and a plan: wait at the pub until it blows over.", "decided to wait for it all to blow over.", "Shaun of the Dead"],
 ];
 const UNHINGED = [
   ["michael-scott", "Michael Scott", "FGT", { combat: 30, stealth: 14, medic: 24, tech: 28, grit: 50 }, "Declares the apocalypse a fire drill. Wants the horde to know he is World's Best Boss.", "tried to improvise a stand-up set for the horde.", "The Office"],
@@ -124,7 +139,13 @@ const UNHINGED = [
   ["dory", "Dory", "MED", { combat: 18, stealth: 44, medic: 20, tech: 26, grit: 70 }, "Has treated this patient before. Does not remember which one. Just keeps swimming.", "forgot what she was running from.", "Finding Nemo"],
   ["homer-simpson", "Homer Simpson", "ENG", { combat: 38, stealth: 14, medic: 18, tech: 24, grit: 60 }, "Nuclear plant safety inspector. Has never inspected anything for safety.", "saw a donut. Everything else became a blur.", "The Simpsons"],
   ["motu", "Motu", "DRF", { combat: 40, stealth: 16, medic: 14, tech: 20, grit: 55 }, "Will risk the whole camp for a samosa. Patlu does the actual thinking.", "followed the smell of samosas into the horde.", "Motu Patlu"],
+  ["jar-jar-binks", "Jar Jar Binks", "FGT", { combat: 26, stealth: 30, medic: 14, tech: 16, grit: 48 }, "Clumsy Gungan who is somehow a general. Has tripped over every plan he was handed.", "said 'Meesa sorry' and tripped into the horde.", "Star Wars"],
+  ["mr-bean", "Mr. Bean", "SCT", { combat: 28, stealth: 22, medic: 18, tech: 36, grit: 52 }, "Silent, clumsy and devoted to a teddy bear. Every escape plan ends in slapstick.", "went back for Teddy. Silently.", "Mr. Bean"],
+  ["sheldon-cooper", "Sheldon Cooper", "MED", { combat: 8, stealth: 20, medic: 22, tech: 70, grit: 20 }, "Genius who will not touch patients, doorknobs or bandages. Needs his own spot.", "refused to leave until someone vacated his spot.", "The Big Bang Theory"],
+  ["jethalal", "Jethalal", "ENG", { combat: 30, stealth: 14, medic: 20, tech: 28, grit: 58 }, "Electronics shop owner who panics first and fixes later. Every repair adds a problem.", "shouted 'Ae Daiyya Re!' and ran the wrong way.", "Taarak Mehta Ka Ooltah Chashmah"],
+  ["baburao", "Baburao", "DRF", { combat: 30, stealth: 14, medic: 16, tech: 26, grit: 50 }, "Landlord who panics, schemes and mutters 'Ye Baburao ka style hai' in every crisis.", "put his glasses on upside down. 'Ye Baburao ka style hai.'", "Hera Pheri"],
 ];
+
 function hash(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
