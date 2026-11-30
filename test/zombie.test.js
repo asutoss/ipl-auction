@@ -47,11 +47,11 @@ function setChar(room, name, id) {
 }
 
 describe("zombie pool", () => {
-  test("80 survivors with stats, photos and the planned role split", () => {
-    assert.equal(players.length, 80);
-    assert.equal(new Set(players.map((p) => p.id)).size, 80);
+  test("96 survivors (80 real, 16 fictional) with stats, photos and the planned role split", () => {
+    assert.equal(players.length, 96);
+    assert.equal(new Set(players.map((p) => p.id)).size, 96);
     const counts = Object.fromEntries(["FGT", "SCT", "MED", "ENG", "DRF"].map((r) => [r, byRole(r).length]));
-    assert.deepEqual(counts, { FGT: 16, SCT: 14, MED: 10, ENG: 14, DRF: 26 });
+    assert.deepEqual(counts, { FGT: 20, SCT: 17, MED: 13, ENG: 17, DRF: 29 });
     assert.equal(players.filter((p) => p.marquee).length, 15);
     for (const p of players) {
       assert.deepEqual(Object.keys(p.stats), ["combat", "stealth", "medic", "tech", "grit"], p.id);
