@@ -10,7 +10,7 @@ const BID_TIMER_CHOICES = [10, 15, 25];
 /** How long a disconnected team can only be reclaimed with its rejoin key. */
 const REJOIN_GRACE_MS = Number(process.env.REJOIN_GRACE_MS) || 2 * 60 * 1000;
 const { overallRating, derivedFielding, officialHeadshotUrl } = require("./players");
-const { getPack, publicPack, isSelectable, DEFAULT_PACK_ID } = require("./packs");
+const { getPack, publicPack, isSelectable, ownerWords, DEFAULT_PACK_ID } = require("./packs");
 const { getResolver } = require("./finale");
 const { themeWire } = require("../public/vocab");
 const { simulateTournament, pickCaptainIfMissing, rollTeamForm, squadStrengthBreakdown } = require("./simulate");
@@ -648,7 +648,7 @@ class GameRoom extends EventEmitter {
     }
 
     const pack = this.nextRoomCharacter(this.takenCharacterIds());
-    if (!pack) return { ok: false, error: "No co-owners left to assign." };
+    if (!pack) return { ok: false, error: `No ${ownerWords(this.pack).ownerPlural} left to assign.` };
     const franchise = {
       key: nameKey(name),
       name,
@@ -826,9 +826,9 @@ class GameRoom extends EventEmitter {
     const team = this.findByName(byName);
     if (!team) return { ok: false, error: "You are not in this room." };
     const pack = publicCharacter(characterId);
-    if (!pack) return { ok: false, error: "Unknown co-owner." };
+    if (!pack) return { ok: false, error: `Unknown ${ownerWords(this.pack).owner}.` };
     const taken = this.takenCharacterIds(team.key);
-    if (taken.has(pack.id)) return { ok: false, error: "That co-owner is already taken." };
+    if (taken.has(pack.id)) return { ok: false, error: `That ${ownerWords(this.pack).owner} is already taken.` };
     this.assignCharacter(team, pack.id);
     this.bump("lobby");
     return { ok: true };

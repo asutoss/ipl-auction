@@ -19,7 +19,9 @@
     "leader": "leader",
     "sold": "RECRUITED",
     "unsold": "Left behind",
-    "auction": "recruitment"
+    "auction": "recruitment",
+    "owner": "camp boss",
+    "ownerPlural": "camp bosses"
   },
   "roles": [
     {
@@ -432,6 +434,8 @@
     "accent": "#ff7a1a"
   },
   "textSwaps": [
+    ["co-owners", "camp bosses"],
+    ["co-owner", "camp boss"],
     [
       "points",
       "rations"
@@ -538,7 +542,7 @@
     "introNoun": "survivor",
     "rulesTitle": "How to survive",
     "rules": [
-      "Create or join a room, then pick a camp name and a co-owner.",
+      "Create or join a room, then pick a camp name and a camp boss.",
       "Recruit a squad that fills every role slot for the game type, without spending more rations than your stash.",
       "Survivors come to the gate one at a time. Bid or opt out before the timer runs out.",
       "Keep enough rations to fill your remaining spots. A zero stash with open slots takes you out of the draft.",

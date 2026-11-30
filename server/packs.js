@@ -108,6 +108,13 @@ function isSelectable(pack) {
   return true;
 }
 
+/** The pack's word for a co-owner (IPL: "co-owner"; Zombie: "camp boss"; Movie: "producer"). */
+function ownerWords(pack) {
+  const v = (pack && pack.vocab) || {};
+  const owner = v.owner || "co-owner";
+  return { owner, ownerPlural: v.ownerPlural || `${owner}s` };
+}
+
 /** What clients may see about a pack. */
 function publicPack(pack) {
   if (!pack) return null;
@@ -145,4 +152,4 @@ function listPublicPacks() {
     .map(publicPack);
 }
 
-module.exports = { DEFAULT_PACK_ID, validateManifest, loadPack, getPack, listPackIds, isSelectable, publicPack, listPublicPacks };
+module.exports = { DEFAULT_PACK_ID, ownerWords, validateManifest, loadPack, getPack, listPackIds, isSelectable, publicPack, listPublicPacks };

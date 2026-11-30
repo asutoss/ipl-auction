@@ -19,7 +19,9 @@
   "leader": "headliner",
   "sold": "SIGNED",
   "unsold": "Passed",
-  "auction": "casting call"
+  "auction": "casting call",
+  "owner": "producer",
+  "ownerPlural": "producers"
  },
  "roles": [
   {
@@ -555,6 +557,8 @@
   "accent": "#e9b949"
  },
  "textSwaps": [
+  ["co-owners", "producers"],
+  ["co-owner", "producer"],
   [
    "went unsold",
    "was passed over"
@@ -669,7 +673,7 @@
   "introNoun": "actor",
   "rulesTitle": "How to cast",
   "rules": [
-   "Create or join a room, then pick a studio name and a co-owner.",
+   "Create or join a room, then pick a studio name and a producer.",
    "Cast every role slot for the game type without spending more crores than your budget.",
    "Actors come up one at a time. Bid or opt out before the timer runs out.",
    "Keep enough budget to fill your remaining roles. A zero budget with open roles takes you out of the casting.",

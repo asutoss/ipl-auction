@@ -190,6 +190,14 @@ function packUi(key, fallback) {
   return v != null ? v : fallback;
 }
 
+/** The pack's word for a co-owner: "camp boss" in Zombie, "producer" in Movie, "co-owner" everywhere else. */
+function ownerWord(plural) {
+  const p = curPack();
+  const v = (p && p.vocab) || {};
+  const one = v.owner || "co-owner";
+  return plural ? (v.ownerPlural || `${one}s`) : one;
+}
+
 function packRole(role) {
   const p = curPack();
   return (p && Array.isArray(p.roles) && p.roles.find((r) => r.id === role)) || null;
@@ -1725,8 +1733,8 @@ function lobbyView() {
       </div>
       <p class="error">${esc(lastError)}</p>
       <div class="character-section" id="choose-character">
-        <h3>Choose your co-owner</h3>
-        <p class="hint">Greyed-out co-owners are taken. Unpicked ones are assigned at start.</p>
+        <h3>Choose your ${esc(ownerWord())}</h3>
+        <p class="hint">Greyed-out ${esc(ownerWord(true))} are taken. Unpicked ones are assigned at start.</p>
         <div class="character-picker logo-picker">${picker}</div>
       </div>
     </section>
@@ -4181,7 +4189,7 @@ function wireGlobal() {
     const ident = e.target.closest("[data-character], [data-identity]");
     if (ident) {
       const characterId = ident.getAttribute("data-character") || ident.getAttribute("data-identity");
-      await emitOrToast("selectCharacter", { characterId, identityId: characterId }, "Could not pick that co-owner.");
+      await emitOrToast("selectCharacter", { characterId, identityId: characterId }, `Could not pick that ${ownerWord()}.`);
       return;
     }
     const quick = e.target.closest("[data-quick-chat]");
