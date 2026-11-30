@@ -31,7 +31,7 @@ describe("fictional survivors", () => {
     assert.equal(fic.length, 37);
     assert.equal(useful.length, 27);
     assert.equal(unhinged.length, 10);
-    assert.equal(real.length, 80, "the 80 real survivors are untouched");
+    assert.equal(real.length, 62, "62 real survivors remain after the cut");
     for (const role of ["FGT", "SCT", "MED", "ENG", "DRF"]) assert.ok(byRole(useful, role).length >= 1, `a useful ${role}`);
     assert.deepEqual(unhinged.map((p) => p.role).sort(), ["DRF", "DRF", "ENG", "ENG", "FGT", "FGT", "MED", "MED", "SCT", "SCT"], "two unhinged picks per role");
   });

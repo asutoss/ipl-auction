@@ -159,34 +159,6 @@
    "photo": "/packs/zombie/vidyut-jammwal.webp"
   },
   {
-   "id": "tiger-shroff",
-   "name": "Tiger Shroff",
-   "role": "FGT",
-   "marquee": false,
-   "stats": {
-    "combat": 77,
-    "stealth": 67,
-    "medic": 49,
-    "tech": 37,
-    "grit": 62
-   },
-   "photo": "/packs/zombie/tiger-shroff.webp"
-  },
-  {
-   "id": "khabib-nurmagomedov",
-   "name": "Khabib Nurmagomedov",
-   "role": "FGT",
-   "marquee": true,
-   "stats": {
-    "combat": 93,
-    "stealth": 64,
-    "medic": 56,
-    "tech": 50,
-    "grit": 82
-   },
-   "photo": "/packs/zombie/khabib-nurmagomedov.webp"
-  },
-  {
    "id": "sylvester-stallone",
    "name": "Sylvester Stallone",
    "role": "FGT",
@@ -255,20 +227,6 @@
     "grit": 66
    },
    "photo": "/packs/zombie/usain-bolt.webp"
-  },
-  {
-   "id": "neeraj-chopra",
-   "name": "Neeraj Chopra",
-   "role": "SCT",
-   "marquee": false,
-   "stats": {
-    "combat": 66,
-    "stealth": 83,
-    "medic": 47,
-    "tech": 48,
-    "grit": 75
-   },
-   "photo": "/packs/zombie/neeraj-chopra.webp"
   },
   {
    "id": "lionel-messi",
@@ -355,20 +313,6 @@
    "photo": "/packs/zombie/akshay-kumar.webp"
   },
   {
-   "id": "mirabai-chanu",
-   "name": "Mirabai Chanu",
-   "role": "SCT",
-   "marquee": false,
-   "stats": {
-    "combat": 57,
-    "stealth": 74,
-    "medic": 45,
-    "tech": 48,
-    "grit": 63
-   },
-   "photo": "/packs/zombie/mirabai-chanu.webp"
-  },
-  {
    "id": "pv-sindhu",
    "name": "PV Sindhu",
    "role": "SCT",
@@ -411,20 +355,6 @@
    "photo": "/packs/zombie/daniel-craig.webp"
   },
   {
-   "id": "allu-arjun",
-   "name": "Allu Arjun",
-   "role": "SCT",
-   "marquee": false,
-   "stats": {
-    "combat": 66,
-    "stealth": 78,
-    "medic": 37,
-    "tech": 49,
-    "grit": 37
-   },
-   "photo": "/packs/zombie/allu-arjun.webp"
-  },
-  {
    "id": "sonu-sood",
    "name": "Sonu Sood",
    "role": "MED",
@@ -451,20 +381,6 @@
     "grit": 63
    },
    "photo": "/packs/zombie/boman-irani.webp"
-  },
-  {
-   "id": "hugh-laurie",
-   "name": "Hugh Laurie",
-   "role": "MED",
-   "marquee": false,
-   "stats": {
-    "combat": 59,
-    "stealth": 49,
-    "medic": 88,
-    "tech": 78,
-    "grit": 70
-   },
-   "photo": "/packs/zombie/hugh-laurie.webp"
   },
   {
    "id": "sanjay-gupta",
@@ -521,20 +437,6 @@
     "grit": 67
    },
    "photo": "/packs/zombie/anupam-kher.webp"
-  },
-  {
-   "id": "sushmita-sen",
-   "name": "Sushmita Sen",
-   "role": "MED",
-   "marquee": false,
-   "stats": {
-    "combat": 36,
-    "stealth": 54,
-    "medic": 79,
-    "tech": 42,
-    "grit": 68
-   },
-   "photo": "/packs/zombie/sushmita-sen.webp"
   },
   {
    "id": "priyanka-chopra",
@@ -663,48 +565,6 @@
    "photo": "/packs/zombie/mark-zuckerberg.webp"
   },
   {
-   "id": "mark-rober",
-   "name": "Mark Rober",
-   "role": "ENG",
-   "marquee": false,
-   "stats": {
-    "combat": 54,
-    "stealth": 67,
-    "medic": 57,
-    "tech": 86,
-    "grit": 75
-   },
-   "photo": "/packs/zombie/mark-rober.webp"
-  },
-  {
-   "id": "marques-brownlee",
-   "name": "Marques Brownlee",
-   "role": "ENG",
-   "marquee": false,
-   "stats": {
-    "combat": 47,
-    "stealth": 60,
-    "medic": 42,
-    "tech": 75,
-    "grit": 39
-   },
-   "photo": "/packs/zombie/marques-brownlee.webp"
-  },
-  {
-   "id": "aamir-khan",
-   "name": "Aamir Khan",
-   "role": "ENG",
-   "marquee": false,
-   "stats": {
-    "combat": 52,
-    "stealth": 61,
-    "medic": 38,
-    "tech": 78,
-    "grit": 68
-   },
-   "photo": "/packs/zombie/aamir-khan.webp"
-  },
-  {
    "id": "narayana-murthy",
    "name": "Narayana Murthy",
    "role": "ENG",
@@ -789,34 +649,6 @@
    "photo": "/packs/zombie/carryminati.webp"
   },
   {
-   "id": "bhuvan-bam",
-   "name": "Bhuvan Bam",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 44,
-    "stealth": 66,
-    "medic": 54,
-    "tech": 43,
-    "grit": 61
-   },
-   "photo": "/packs/zombie/bhuvan-bam.webp"
-  },
-  {
-   "id": "zakir-khan",
-   "name": "Zakir Khan",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 47,
-    "stealth": 45,
-    "medic": 51,
-    "tech": 43,
-    "grit": 66
-   },
-   "photo": "/packs/zombie/zakir-khan.webp"
-  },
-  {
    "id": "kapil-sharma",
    "name": "Kapil Sharma",
    "role": "DRF",
@@ -873,20 +705,6 @@
    "photo": "/packs/zombie/gordon-ramsay.webp"
   },
   {
-   "id": "danny-devito",
-   "name": "Danny DeVito",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 49,
-    "stealth": 61,
-    "medic": 49,
-    "tech": 46,
-    "grit": 54
-   },
-   "photo": "/packs/zombie/danny-devito.webp"
-  },
-  {
    "id": "snoop-dogg",
    "name": "Snoop Dogg",
    "role": "DRF",
@@ -899,20 +717,6 @@
     "grit": 66
    },
    "photo": "/packs/zombie/snoop-dogg.webp"
-  },
-  {
-   "id": "eminem",
-   "name": "Eminem",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 52,
-    "stealth": 52,
-    "medic": 55,
-    "tech": 55,
-    "grit": 70
-   },
-   "photo": "/packs/zombie/eminem.webp"
   },
   {
    "id": "ryan-reynolds",
@@ -941,20 +745,6 @@
     "grit": 74
    },
    "photo": "/packs/zombie/gal-gadot.webp"
-  },
-  {
-   "id": "pedro-pascal",
-   "name": "Pedro Pascal",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 69,
-    "stealth": 49,
-    "medic": 55,
-    "tech": 55,
-    "grit": 64
-   },
-   "photo": "/packs/zombie/pedro-pascal.webp"
   },
   {
    "id": "nawazuddin-siddiqui",
@@ -1041,20 +831,6 @@
    "photo": "/packs/zombie/deepika-padukone.webp"
   },
   {
-   "id": "rowan-atkinson",
-   "name": "Rowan Atkinson",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 50,
-    "stealth": 55,
-    "medic": 51,
-    "tech": 71,
-    "grit": 67
-   },
-   "photo": "/packs/zombie/rowan-atkinson.webp"
-  },
-  {
    "id": "jim-carrey",
    "name": "Jim Carrey",
    "role": "DRF",
@@ -1081,34 +857,6 @@
     "grit": 80
    },
    "photo": "/packs/zombie/tom-hanks.webp"
-  },
-  {
-   "id": "paresh-rawal",
-   "name": "Paresh Rawal",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 47,
-    "stealth": 49,
-    "medic": 52,
-    "tech": 70,
-    "grit": 67
-   },
-   "photo": "/packs/zombie/paresh-rawal.webp"
-  },
-  {
-   "id": "rajpal-yadav",
-   "name": "Rajpal Yadav",
-   "role": "DRF",
-   "marquee": false,
-   "stats": {
-    "combat": 51,
-    "stealth": 63,
-    "medic": 48,
-    "tech": 50,
-    "grit": 60
-   },
-   "photo": "/packs/zombie/rajpal-yadav.webp"
   },
   {
    "id": "hugh-jackman",

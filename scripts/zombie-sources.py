@@ -15,12 +15,16 @@ title = title or "Zombie Apocalypse survivor"
 glow_name = glow_name or "orange"
 glow_hex = glow_hex or "ff7a1a"
 noun = noun or "survivor"
+_ip = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packs", pack_id, "items.json")
+_keep = {p["id"] for p in json.load(open(_ip)).get("players", [])} if os.path.exists(_ip) else None
 rows = []
 for f in sorted(os.listdir(raw)):
     if not f.endswith(".json") or f.endswith(".crop.json"):
         continue
     d = json.load(open(os.path.join(raw, f)))
     if d.get("missing") or "title" not in d:
+        continue
+    if _keep is not None and d["id"] not in _keep:
         continue
     artist = " ".join((d.get("artist") or "").replace("|", "/").split()) or "unknown"
     lic = (d.get("license") or "").strip() or "see page"

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds packs/zombie/items.json: 80 real survivors plus 16 fictional ones (11 useful, 5 unhinged), five stats each.
+ * Builds packs/zombie/items.json: 62 real survivors plus 37 fictional ones (27 useful, 10 unhinged), five stats each.
  * Deterministic: the same table always gives the same stats.
  *
  * Each row is [id, name, role, tier (1 to 5), signature stats (extra strengths)].
@@ -28,33 +28,26 @@ const PEOPLE = [
   ["sunny-deol", "Sunny Deol", "FGT", 4, []],
   ["rajinikanth", "Rajinikanth", "FGT", 4, ["grit"]],
   ["vidyut-jammwal", "Vidyut Jammwal", "FGT", 4, ["stealth"]],
-  ["tiger-shroff", "Tiger Shroff", "FGT", 3, ["stealth"]],
-  ["khabib-nurmagomedov", "Khabib Nurmagomedov", "FGT", 5, ["grit"]],
   ["sylvester-stallone", "Sylvester Stallone", "FGT", 4, []],
   ["donnie-yen", "Donnie Yen", "FGT", 4, ["stealth"]],
   ["gerard-butler", "Gerard Butler", "FGT", 3, ["grit"]],
   ["tom-cruise", "Tom Cruise", "SCT", 5, ["grit"]],
   ["usain-bolt", "Usain Bolt", "SCT", 5, []],
-  ["neeraj-chopra", "Neeraj Chopra", "SCT", 4, ["grit"]],
   ["lionel-messi", "Lionel Messi", "SCT", 5, []],
   ["cristiano-ronaldo", "Cristiano Ronaldo", "SCT", 4, ["grit"]],
   ["simone-biles", "Simone Biles", "SCT", 5, ["grit"]],
   ["hrithik-roshan", "Hrithik Roshan", "SCT", 4, ["combat"]],
   ["ranveer-singh", "Ranveer Singh", "SCT", 3, ["grit"]],
   ["akshay-kumar", "Akshay Kumar", "SCT", 4, ["combat"]],
-  ["mirabai-chanu", "Mirabai Chanu", "SCT", 3, ["grit"]],
   ["pv-sindhu", "PV Sindhu", "SCT", 3, ["grit"]],
   ["eliud-kipchoge", "Eliud Kipchoge", "SCT", 5, ["grit"]],
   ["daniel-craig", "Daniel Craig", "SCT", 4, ["combat"]],
-  ["allu-arjun", "Allu Arjun", "SCT", 3, ["combat"]],
   ["sonu-sood", "Sonu Sood", "MED", 4, ["grit", "combat"]],
   ["boman-irani", "Boman Irani", "MED", 3, []],
-  ["hugh-laurie", "Hugh Laurie", "MED", 4, ["tech"]],
   ["sanjay-gupta", "Dr Sanjay Gupta", "MED", 4, []],
   ["devi-shetty", "Dr Devi Shetty", "MED", 5, ["grit"]],
   ["naresh-trehan", "Dr Naresh Trehan", "MED", 4, ["tech"]],
   ["anupam-kher", "Anupam Kher", "MED", 3, ["grit"]],
-  ["sushmita-sen", "Sushmita Sen", "MED", 3, ["grit"]],
   ["priyanka-chopra", "Priyanka Chopra", "MED", 3, ["grit"]],
   ["shah-rukh-khan", "Shah Rukh Khan", "MED", 4, ["grit"]],
   ["elon-musk", "Elon Musk", "ENG", 5, []],
@@ -64,38 +57,27 @@ const PEOPLE = [
   ["sundar-pichai", "Sundar Pichai", "ENG", 4, []],
   ["satya-nadella", "Satya Nadella", "ENG", 4, []],
   ["mark-zuckerberg", "Mark Zuckerberg", "ENG", 3, ["stealth"]],
-  ["mark-rober", "Mark Rober", "ENG", 4, ["grit"]],
-  ["marques-brownlee", "Marques Brownlee", "ENG", 3, []],
-  ["aamir-khan", "Aamir Khan", "ENG", 3, ["grit"]],
   ["narayana-murthy", "Narayana Murthy", "ENG", 4, []],
   ["neil-degrasse-tyson", "Neil deGrasse Tyson", "ENG", 3, ["medic"]],
   ["jeff-bezos", "Jeff Bezos", "ENG", 4, ["grit"]],
   ["steve-wozniak", "Steve Wozniak", "ENG", 4, ["stealth"]],
   ["mrbeast", "MrBeast", "DRF", 4, ["grit", "tech"]],
   ["carryminati", "CarryMinati", "DRF", 3, ["tech"]],
-  ["bhuvan-bam", "Bhuvan Bam", "DRF", 2, ["stealth"]],
-  ["zakir-khan", "Zakir Khan", "DRF", 2, ["grit"]],
   ["kapil-sharma", "Kapil Sharma", "DRF", 3, ["grit"]],
   ["johnny-depp", "Johnny Depp", "DRF", 3, ["stealth"]],
   ["will-smith", "Will Smith", "DRF", 4, ["combat"]],
   ["gordon-ramsay", "Gordon Ramsay", "DRF", 3, ["combat", "grit"]],
-  ["danny-devito", "Danny DeVito", "DRF", 2, ["stealth"]],
   ["snoop-dogg", "Snoop Dogg", "DRF", 3, ["stealth"]],
-  ["eminem", "Eminem", "DRF", 3, ["grit"]],
   ["ryan-reynolds", "Ryan Reynolds", "DRF", 3, ["combat"]],
   ["gal-gadot", "Gal Gadot", "DRF", 4, ["combat"]],
-  ["pedro-pascal", "Pedro Pascal", "DRF", 3, ["combat"]],
   ["nawazuddin-siddiqui", "Nawazuddin Siddiqui", "DRF", 4, ["stealth"]],
   ["pankaj-tripathi", "Pankaj Tripathi", "DRF", 3, ["medic"]],
   ["diljit-dosanjh", "Diljit Dosanjh", "DRF", 3, ["grit"]],
   ["bear-grylls", "Bear Grylls", "DRF", 5, ["stealth", "grit", "medic"]],
   ["ranbir-kapoor", "Ranbir Kapoor", "DRF", 3, ["stealth"]],
   ["deepika-padukone", "Deepika Padukone", "DRF", 3, ["grit"]],
-  ["rowan-atkinson", "Rowan Atkinson", "DRF", 3, ["tech"]],
   ["jim-carrey", "Jim Carrey", "DRF", 3, ["stealth"]],
   ["tom-hanks", "Tom Hanks", "DRF", 4, ["medic", "grit"]],
-  ["paresh-rawal", "Paresh Rawal", "DRF", 3, ["tech"]],
-  ["rajpal-yadav", "Rajpal Yadav", "DRF", 2, ["stealth"]],
   ["hugh-jackman", "Hugh Jackman", "DRF", 4, ["combat"]],
 ];
 
@@ -192,7 +174,7 @@ const players = PEOPLE.map(([id, name, role, tier, sig]) => ({
   photo: `/packs/zombie/${id}.webp`,
 }));
 
-// Fictional survivors go after the real ones, so the original 80 stay exactly as they were.
+// Fictional survivors go after the real ones, so the real survivors keep exactly their stats.
 for (const [id, name, role, tier, sig, blurb, fate, work] of FICTIONAL) {
   players.push({ id, name, role, marquee: false, fictional: true, work, stats: statsFor(id, role, tier, sig), photo: `/packs/zombie/${id}.webp`, blurb, fate });
 }
