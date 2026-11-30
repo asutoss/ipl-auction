@@ -49,9 +49,11 @@ if fict:
     text += """
 ## Fictional survivors
 
-These %d survivors are well-known fictional characters from films, TV, games and cartoons. Each portrait is the character image on the character's English Wikipedia article (the article's lead image), cut out locally with the same pipeline as the photos above (rembg `isnet-general-use`, cropped around the head, 256×256 WebP, orange glow). Cartoon and animated characters use official artwork; live-action characters use a promotional still or a set photo of the actor in character, except Munna Bhai, where Wikimedia only has a plain photo of the actor who played him.
+These %d survivors are well-known fictional characters from films, TV, games and cartoons. Each portrait is a character image (a film or TV still, promo art, game render or official cartoon artwork) cut out locally with the same pipeline as the photos above (rembg `isnet-general-use`, cropped around the head, 256×256 WebP, orange glow). Cartoon and animated characters use official artwork; live-action characters use a still or promo shot of the actor in character.
 
-Most of these images are non-free, fair-use images hosted on English Wikipedia (the character's copyright holder owns them). The project owner explicitly accepted the copyright and likeness risk for this private friends game; the images are not hotlinked and the characters are not for any public or commercial use. Three are free files on Wikimedia Commons (John Rambo, Jack Sparrow, Munna Bhai); see the file page for their author and licence.
+The first batch uses the lead image of the character's English Wikipedia article (mostly non-free, fair-use images; Rambo and Jack Sparrow are free Commons files). The second batch could not use Wikipedia for most characters (its lead images were posters or back views), so those images come from the web pages listed in the Page column (studio and press stills, wallpaper and fan-wiki images, stock-photo previews), identified by image search and checked by eye against the named character. The character images belong to their rights holders; the project owner explicitly accepted the copyright and likeness risk for this private friends game. Nothing is hotlinked and none of it is for public or commercial use.
+
+Image resolution varies: several sources are small (200 to 450 px) and were upscaled. Where an image shows the actor rather than the costume, it is the actor in character, except Baymax (head only, no costume) and the Joel Miller still (a 3/4 view).
 
 | Id | Subject | Source work | Source image | License | Page |
 | --- | --- | --- | --- | --- | --- |
@@ -60,7 +62,12 @@ Most of these images are non-free, fair-use images hosted on English Wikipedia (
     for p in fict:
         m = meta[p["id"]]
         commons = "/commons/" in m["file"]
-        lic = "Free file on Wikimedia Commons (see file page)" if commons else "Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner"
+        if m.get("web"):
+            lic = "Web image owned by the film/TV/game rights holder; copyright risk accepted by the owner"
+        elif commons:
+            lic = "Free file on Wikimedia Commons (see file page)"
+        else:
+            lic = "Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner"
         rows2.append(f"| {p['id']} | {p['name']} | {p.get('work','')} | `{m['fileName']}` | {lic} | {m['page']} |")
     text += "\n".join(rows2) + "\n"
 open(out, "w").write(text)

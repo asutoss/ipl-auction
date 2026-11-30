@@ -100,7 +100,7 @@ test("host can switch theme in the lobby (mode and purse reset), guests cannot, 
   assert.equal(room.packId, "zombie");
   assert.equal(room.mode.id, "safehouse");
   assert.equal(room.purseLakhs, 50);
-  assert.equal(room.allPlayers.length, 97);
+  assert.equal(room.allPlayers.length, 117);
   assert.equal(room.getState("Ann").pack.id, "zombie");
   assert.equal(room.setMode("Ann", "convoy").ok, true);
   assert.equal(room.purseLakhs, 100);
@@ -160,7 +160,7 @@ test("sockets: createRoom and setPack take a packId, unknown packs fail, and /ap
     assert.equal(zroom.packId, "zombie");
     assert.equal(zroom.mode.id, "convoy");
     assert.equal(zroom.purseLakhs, 100);
-    assert.equal(zroom.allPlayers.length, 97);
+    assert.equal(zroom.allPlayers.length, 117);
     const zdef = await ack(await connect(), "createRoom", { name: "Di", packId: "zombie" });
     assert.equal(ctx.manager.get(zdef.code).mode.id, "safehouse");
   } finally {

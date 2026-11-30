@@ -47,11 +47,11 @@ function setChar(room, name, id) {
 }
 
 describe("zombie pool", () => {
-  test("97 survivors (80 real, 17 fictional) with stats, photos and the planned role split", () => {
-    assert.equal(players.length, 97);
-    assert.equal(new Set(players.map((p) => p.id)).size, 97);
+  test("117 survivors (80 real, 37 fictional) with stats, photos and the planned role split", () => {
+    assert.equal(players.length, 117);
+    assert.equal(new Set(players.map((p) => p.id)).size, 117);
     const counts = Object.fromEntries(["FGT", "SCT", "MED", "ENG", "DRF"].map((r) => [r, byRole(r).length]));
-    assert.deepEqual(counts, { FGT: 20, SCT: 18, MED: 13, ENG: 17, DRF: 29 });
+    assert.deepEqual(counts, { FGT: 26, SCT: 22, MED: 16, ENG: 20, DRF: 33 });
     assert.equal(players.filter((p) => p.marquee).length, 15);
     for (const p of players) {
       assert.deepEqual(Object.keys(p.stats), ["combat", "stealth", "medic", "tech", "grit"], p.id);
@@ -209,10 +209,10 @@ describe("zombie modes and the Drifter flex slot", () => {
   });
 
   test("selling a Drifter offers the buyer the Fighter or Scout slots, then places him", () => {
-    const room = roomWith(["A", "B"], { timers: { soldRevealMs: 5000 } });
+    const room = roomWith(["A", "B"], { seed: 8, timers: { soldRevealMs: 5000 } }); // seed 8 opens on a non-Drifter lot
     assert.equal(room.startAuction("A").ok, true);
     if (room.playerIntro) room.finishPlayerIntro();
-    const drifter = byRole("DRF").find((p) => !p.marquee);
+    const drifter = byRole("DRF").find((p) => !p.marquee && !(room.auction && room.auction.nominee && room.auction.nominee.id === p.id));
     room.queue = [drifter, ...room.queue.filter((p) => p.id !== drifter.id)];
     if (room.auction) room.sellCurrent();
     if (room.revealUntil) room.finishReveal();

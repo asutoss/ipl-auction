@@ -1,5 +1,5 @@
 /**
- * Fictional Zombie survivors: 12 useful film/TV/cartoon characters and 5 unhinged cheap traps.
+ * Fictional Zombie survivors: 27 useful film/TV/game/cartoon characters and 10 unhinged cheap traps.
  * They are ordinary pool items (same schema, same slots), plus a bio line, a
  * "fate" line for the gauntlet, and a cut-out of the character (sources in SOURCES.md).
  */
@@ -27,13 +27,13 @@ const rawWork = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirnam
 const PHOTOS = path.join(__dirname, "..", "public", "packs", "zombie");
 
 describe("fictional survivors", () => {
-  test("17 well-known characters: 12 useful, 5 unhinged, spread across the slots", () => {
-    assert.equal(fic.length, 17);
-    assert.equal(useful.length, 12);
-    assert.equal(unhinged.length, 5);
+  test("37 well-known characters: 27 useful, 10 unhinged, spread across the slots", () => {
+    assert.equal(fic.length, 37);
+    assert.equal(useful.length, 27);
+    assert.equal(unhinged.length, 10);
     assert.equal(real.length, 80, "the 80 real survivors are untouched");
     for (const role of ["FGT", "SCT", "MED", "ENG", "DRF"]) assert.ok(byRole(useful, role).length >= 1, `a useful ${role}`);
-    assert.deepEqual(unhinged.map((p) => p.role).sort(), ["DRF", "ENG", "FGT", "MED", "SCT"], "one unhinged pick per role");
+    assert.deepEqual(unhinged.map((p) => p.role).sort(), ["DRF", "DRF", "ENG", "ENG", "FGT", "FGT", "MED", "MED", "SCT", "SCT"], "two unhinged picks per role");
   });
 
   test("each has a bio, a fate line, a portrait and a row in SOURCES.md; none is marquee", () => {
@@ -44,7 +44,7 @@ describe("fictional survivors", () => {
       assert.ok(!p.marquee, p.id);
       assert.ok(fs.existsSync(path.join(PHOTOS, `${p.id}.webp`)), `${p.id}.webp`);
       assert.ok(rawWork[p.id] && rawWork[p.id].length > 2, `${p.id} names its source work`);
-      assert.match(sources, new RegExp(`\\| ${p.id} \\| [^|]+ \\| [^|]+ \\| \`[^|]+\` \\| [^|]+ \\| https://en.wikipedia.org/wiki/`));
+      assert.match(sources, new RegExp(`\\| ${p.id} \\| [^|]+ \\| [^|]+ \\| \`[^|]+\` \\| [^|]+ \\| https?://`));
     }
     assert.match(sources, /Fictional survivors/);
     for (const p of real) assert.equal(p.blurb, "", "real survivors carry no bio");
@@ -112,7 +112,7 @@ describe("fictional survivors in every mode", () => {
   test("the Drifter flex slot works for the new Drifters", () => {
     const safehouse = rules.getMode("safehouse", "zombie");
     const drifters = byRole(fic, "DRF");
-    assert.equal(drifters.length, 3);
+    assert.equal(drifters.length, 7);
     for (const d of drifters) {
       const slot = rules.defaultArSlot([], d, safehouse);
       assert.ok(["FGT", "SCT"].includes(slot), `${d.id} -> ${slot}`);

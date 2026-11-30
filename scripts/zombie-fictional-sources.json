@@ -35,9 +35,10 @@
   "fileName": "HouseGregoryHouse.png"
  },
  "munna-bhai": {
-  "page": "https://en.wikipedia.org/wiki/Munna_Bhai",
-  "file": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Munna_Bhai.jpg",
-  "fileName": "Munna_Bhai.jpg"
+  "page": "https://newsable.asianetnews.com/gallery/entertainment/sanjay-dutts-superhit-munna-bhai-mbbs-remade-4-times-read-on-nti-zv3i7mc",
+  "file": "https://static-gi.asianetnews.com/images/01jv9ffz930n96n4bc030kc289/sanjay-dutt-film-munna-bhai-mbbs-remake-1747296189730_1280x720xt.jpg",
+  "fileName": "sanjay-dutt-film-munna-bhai-mbbs-remake-1747296189730_1280x720xt.jpg",
+  "web": true
  },
  "hermione-granger": {
   "page": "https://en.wikipedia.org/wiki/Hermione_Granger",
@@ -83,5 +84,125 @@
   "page": "https://en.wikipedia.org/wiki/Motu_Patlu",
   "file": "https://upload.wikimedia.org/wikipedia/en/3/3b/Motu_Patlu.Jpg",
   "fileName": "Motu_Patlu.Jpg"
+ },
+ "rocky-bhai": {
+  "page": "https://www.wallpaperbetter.com/en/hd-wallpaper-brpey",
+  "file": "https://p4.wallpaperbetter.com/wallpaper/413/7/yash-as-rocky-in-kgf-chapter-1-cinematic-portrait-wallpaper-preview.jpg",
+  "fileName": "yash-as-rocky-in-kgf-chapter-1-cinematic-portrait-wallpaper-preview.jp",
+  "web": true
+ },
+ "baahubali": {
+  "page": "https://wallpapercave.com/prabhas-bahubali-wallpapers",
+  "file": "https://wallpapercave.com/wp/wp8022792.jpg",
+  "fileName": "wp8022792.jpg",
+  "web": true
+ },
+ "chhota-bheem": {
+  "page": "https://stock.adobe.com/jp/search/images?k=bhima",
+  "file": "https://t4.ftcdn.net/jpg/05/49/74/29/360_F_549742910_GI9n0iOrVYdjnQMHTWAOUJRIfTrPLXGG.jpg",
+  "fileName": "360_F_549742910_GI9n0iOrVYdjnQMHTWAOUJRIfTrPLXGG.jpg",
+  "web": true
+ },
+ "joel-miller": {
+  "page": "https://www.pinterest.com/pin/21392166971149711/",
+  "file": "https://i.pinimg.com/originals/5b/1e/f6/5b1ef66e0add463e5a61d3085445dc4f.png",
+  "fileName": "5b1ef66e0add463e5a61d3085445dc4f.png",
+  "web": true
+ },
+ "rick-grimes": {
+  "page": "https://www.pinterest.com/pin/walking-dead--487233253406290010/",
+  "file": "https://i.pinimg.com/736x/ac/43/43/ac43432298affd32254f337cc46cacba.jpg",
+  "fileName": "ac43432298affd32254f337cc46cacba.jpg",
+  "web": true
+ },
+ "ellie-williams": {
+  "page": "https://thelastofus.fandom.com/wiki/Ellie_Williams",
+  "file": "https://static.wikia.nocookie.net/thelastofus/images/3/34/Part_II_Ellie_infobox.png/revision/latest/scale-to-width-down/1200?cb=20230215221019",
+  "fileName": "1200",
+  "web": true
+ },
+ "pushpa-raj": {
+  "page": "https://timesofindia.indiatimes.com/tv/news/telugu/allu-arjun-and-rashmika-mandanna-starrer-pushpa-rules-the-trp-charts/articleshow/98816406.cms",
+  "file": "https://static.toiimg.com/thumb/msid-98816357,imgsize-49432,width-400,resizemode-4/98816357.jpg",
+  "fileName": "98816357.jpg",
+  "web": true
+ },
+ "leon-kennedy": {
+  "page": "https://www.evilresource.com/resident-evil-4/characters/leon-s-kennedy",
+  "file": "https://www.evilresource.com/images/data/full/re4/leon-s-kennedy.png?d234dab4",
+  "fileName": "leon-s-kennedy.png",
+  "web": true
+ },
+ "rancho": {
+  "page": "https://www.newsunzip.com/wiki/3-idiots-movie-download-2009/",
+  "file": "https://www.newsunzip.com/wp-content/uploads/2023/01/Actor-Aamir-Khan-as-Ranchhoddas-Shyamaldas-Chanchad-aka-Rancho.jpg",
+  "fileName": "Actor-Aamir-Khan-as-Ranchhoddas-Shyamaldas-Chanchad-aka-Rancho.jpg",
+  "web": true
+ },
+ "baymax": {
+  "page": "https://www.pinterest.com/pin/565483296971239889/",
+  "file": "https://i.pinimg.com/originals/43/98/c1/4398c1380dc3f00ac4d1deb1137f8c9a.png",
+  "fileName": "4398c1380dc3f00ac4d1deb1137f8c9a.png",
+  "web": true
+ },
+ "chitti-robot": {
+  "page": "https://www.news18.com/news/movies/2-0-first-look-rajinikanth-returns-in-his-robot-getup-1313748.html",
+  "file": "https://images.news18.com/ibnlive/uploads/2016/11/rajinikath.jpg",
+  "fileName": "rajinikath.jpg",
+  "web": true
+ },
+ "doc-brown": {
+  "page": "https://www.ebay.com/itm/275802295765",
+  "file": "https://i.ebayimg.com/images/g/caMAAOSwgoxkPqhW/s-l400.jpg",
+  "fileName": "s-l400.jpg",
+  "web": true
+ },
+ "chulbul-pandey": {
+  "page": "https://bangaloremirror.indiatimes.com/entertainment/bollywood/dabangg-3-teaser-salman-khan-promotes-the-film-as-chulbul-pandey/articleshow/71390627.cms",
+  "file": "https://static.toiimg.com/photo/imgsize-1272288,msid-71390617/71390617.jpg",
+  "fileName": "71390617.jpg",
+  "web": true
+ },
+ "bajirao-singham": {
+  "page": "https://www.mid-day.com/entertainment/bollywood-news/article/bollywood-films-that-portrayed-police-in-good-light-15562178",
+  "file": "https://images.mid-day.com/images/images/2014/oct/28-Ajay-Devgn.jpg",
+  "fileName": "28-Ajay-Devgn.jpg",
+  "web": true
+ },
+ "shaun": {
+  "page": "https://storage.googleapis.com/dpwrkyffymiqxe/shaun-of-the-dead-lots.html",
+  "file": "https://static1.srcdn.com/wordpress/wp-content/uploads/2022/10/Simon-Pegg-in-a-backyard-in-Shaun-of-the-Dead.jpg",
+  "fileName": "Simon-Pegg-in-a-backyard-in-Shaun-of-the-Dead.jpg",
+  "web": true
+ },
+ "jar-jar-binks": {
+  "page": "https://gaming-fans.com/2017/04/swgoh-new-character-review-jar-jar-binks/",
+  "file": "https://gaming-fans.com/wp-content/uploads/2017/03/Jar_Jar_Binks-282x300.jpg",
+  "fileName": "Jar_Jar_Binks-282x300.jpg",
+  "web": true
+ },
+ "mr-bean": {
+  "page": "https://favpng.com/png_view/mr-bean-rowan-atkinson-mr-bean-drawing-portrait-sketch-png/VPmeicjp",
+  "file": "https://img.favpng.com/23/24/9/rowan-atkinson-mr-bean-moustache-portrait-face-png-favpng-x1JRC2y1t3TLuPLRZFu4zXenS_t.jpg",
+  "fileName": "rowan-atkinson-mr-bean-moustache-portrait-face-png-favpng-x1JRC2y1t3TL",
+  "web": true
+ },
+ "sheldon-cooper": {
+  "page": "https://www.antena3.com/objetivotv/temas/jim_parsons-1",
+  "file": "https://fotografias.antena3.com/clipping/cmsimages01/2020/09/28/2658A8D9-ABC5-43E1-B5DC-43A780B1DC21/63.jpg?crop=960,720,x169,y0&width=360&height=270&optimize=medium&format=webply",
+  "fileName": "63.jpg",
+  "web": true
+ },
+ "jethalal": {
+  "page": "https://www.tring.co.in/popular-tv-shows/taarak-mehta-ka-ooltah-chashmah",
+  "file": "https://cdn.tring.co.in/seo_popular_master/202308221822_S3nCEDKdgD0avdsD.jpg",
+  "fileName": "202308221822_S3nCEDKdgD0avdsD.jpg",
+  "web": true
+ },
+ "baburao": {
+  "page": "https://www.masala.com/bollywood-news/paresh-rawal-hera-pheri-3",
+  "file": "https://www.masala.com/cloud/2021/08/01/CpWzUpyJ-Screenshot-(267).png.png",
+  "fileName": "CpWzUpyJ-Screenshot-(267).png.png",
+  "web": true
  }
 }
