@@ -1,6 +1,6 @@
 {
  "meta": {
-  "ratingsNote": "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Real names are public figures used for fun in a private friends game; the entries marked fictional are original characters.",
+  "ratingsNote": "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Real names are public figures used for fun in a private friends game; the entries marked fictional are well-known film, TV, game and cartoon characters (stills and official art used for fun in the same private game).",
   "updated": "2026-11"
  },
  "players": [
@@ -1125,281 +1125,315 @@
    "photo": "/packs/zombie/hugh-jackman.webp"
   },
   {
-   "id": "headshot-hari",
-   "name": "Headshot Hari",
+   "id": "daryl-dixon",
+   "name": "Daryl Dixon",
    "role": "SCT",
    "marquee": false,
    "fictional": true,
+   "work": "The Walking Dead",
    "stats": {
-    "combat": 61,
-    "stealth": 78,
-    "medic": 36,
-    "tech": 66,
-    "grit": 53
+    "combat": 75,
+    "stealth": 85,
+    "medic": 48,
+    "tech": 54,
+    "grit": 75
    },
-   "photo": "/packs/zombie/headshot-hari.webp",
-   "blurb": "Has finished every zombie game on Nightmare. Has never actually punched anyone.",
-   "fate": "reached for the respawn button."
+   "photo": "/packs/zombie/daryl-dixon.webp",
+   "blurb": "Crossbow, motorbike, zero small talk. Has never once needed a map.",
+   "fate": "went out to scout alone, as usual."
   },
   {
-   "id": "prepper-aunty-lakshmi",
-   "name": "Prepper Aunty",
-   "role": "MED",
+   "id": "ash-williams",
+   "name": "Ash Williams",
+   "role": "FGT",
    "marquee": false,
    "fictional": true,
+   "work": "Evil Dead",
    "stats": {
-    "combat": 51,
-    "stealth": 53,
-    "medic": 82,
-    "tech": 69,
+    "combat": 85,
+    "stealth": 50,
+    "medic": 56,
+    "tech": 50,
     "grit": 73
    },
-   "photo": "/packs/zombie/prepper-aunty-lakshmi.webp",
-   "blurb": "Four years of rice, a first-aid trunk and a pickle for every emergency.",
-   "fate": "was last seen going back for the pickle jar."
+   "photo": "/packs/zombie/ash-williams.webp",
+   "blurb": "Chainsaw for a hand, boomstick for a friend. Groovy under pressure.",
+   "fate": "read the wrong words out of a very old book."
   },
   {
-   "id": "dinesh-delivery-rider",
-   "name": "Dinesh the Rider",
-   "role": "SCT",
-   "marquee": false,
-   "fictional": true,
-   "stats": {
-    "combat": 68,
-    "stealth": 87,
-    "medic": 52,
-    "tech": 56,
-    "grit": 74
-   },
-   "photo": "/packs/zombie/dinesh-delivery-rider.webp",
-   "blurb": "Knows every Bengaluru shortcut. Has never once arrived on time.",
-   "fate": "took a shortcut. It was not a shortcut."
-  },
-  {
-   "id": "gym-bro-karthik",
-   "name": "Gym Bro Karthik",
+   "id": "john-rambo",
+   "name": "John Rambo",
    "role": "FGT",
    "marquee": false,
    "fictional": true,
-   "stats": {
-    "combat": 76,
-    "stealth": 38,
-    "medic": 47,
-    "tech": 46,
-    "grit": 68
-   },
-   "photo": "/packs/zombie/gym-bro-karthik.webp",
-   "blurb": "Never skips leg day. Never skips a chance to tell you about it.",
-   "fate": "stopped to check his pump in a shop window."
-  },
-  {
-   "id": "forward-uncle-venkat",
-   "name": "Forward Uncle",
-   "role": "DRF",
-   "marquee": false,
-   "fictional": true,
-   "stats": {
-    "combat": 49,
-    "stealth": 64,
-    "medic": 50,
-    "tech": 43,
-    "grit": 59
-   },
-   "photo": "/packs/zombie/forward-uncle-venkat.webp",
-   "blurb": "Forwards every rumour to 214 groups. Somehow also knows where the supplies are.",
-   "fate": "was typing 'Forward to 10 groups' at the time."
-  },
-  {
-   "id": "deepa-devops",
-   "name": "Deepa from DevOps",
-   "role": "ENG",
-   "marquee": false,
-   "fictional": true,
-   "stats": {
-    "combat": 60,
-    "stealth": 75,
-    "medic": 58,
-    "tech": 87,
-    "grit": 43
-   },
-   "photo": "/packs/zombie/deepa-devops.webp",
-   "blurb": "Fixes the generator in 20 minutes and blames the zombies for the other 40.",
-   "fate": "pushed a hotfix on a Friday night."
-  },
-  {
-   "id": "auto-anna",
-   "name": "Auto Anna",
-   "role": "DRF",
-   "marquee": false,
-   "fictional": true,
-   "stats": {
-    "combat": 61,
-    "stealth": 76,
-    "medic": 58,
-    "tech": 54,
-    "grit": 70
-   },
-   "photo": "/packs/zombie/auto-anna.webp",
-   "blurb": "Will take you anywhere. Meter is broken. Not that way, though.",
-   "fate": "asked the horde for one and a half times the fare."
-  },
-  {
-   "id": "pg-warden-shanthamma",
-   "name": "PG Warden Shanthamma",
-   "role": "FGT",
-   "marquee": false,
-   "fictional": true,
+   "work": "First Blood / Rambo",
    "stats": {
     "combat": 86,
-    "stealth": 46,
-    "medic": 59,
-    "tech": 46,
-    "grit": 76
+    "stealth": 77,
+    "medic": 55,
+    "tech": 59,
+    "grit": 75
    },
-   "photo": "/packs/zombie/pg-warden-shanthamma.webp",
-   "blurb": "Thirty years of hostel curfews. The zombies are the easy part.",
-   "fate": "went back to enforce curfew on the horde."
+   "photo": "/packs/zombie/john-rambo.webp",
+   "blurb": "One-man army with a bow and a bandana. Prefers jungles, hates being cornered.",
+   "fate": "went back into the jungle for one last mission."
   },
   {
-   "id": "nurse-mercy",
-   "name": "Night-Shift Nurse Mercy",
-   "role": "MED",
-   "marquee": false,
-   "fictional": true,
-   "stats": {
-    "combat": 32,
-    "stealth": 34,
-    "medic": 74,
-    "tech": 40,
-    "grit": 65
-   },
-   "photo": "/packs/zombie/nurse-mercy.webp",
-   "blurb": "Has not slept since 2019. Nothing surprises her any more.",
-   "fate": "finally lay down for a short nap."
-  },
-  {
-   "id": "havildar-govind",
-   "name": "Havildar Govind",
+   "id": "shaktimaan",
+   "name": "Shaktimaan",
    "role": "FGT",
    "marquee": false,
    "fictional": true,
+   "work": "Shaktimaan (TV)",
    "stats": {
-    "combat": 87,
-    "stealth": 80,
-    "medic": 48,
-    "tech": 46,
-    "grit": 79
+    "combat": 83,
+    "stealth": 56,
+    "medic": 55,
+    "tech": 50,
+    "grit": 72
    },
-   "photo": "/packs/zombie/havildar-govind.webp",
-   "blurb": "Retired havildar. Thermos, whistle and strong opinions about discipline.",
-   "fate": "held the line so everyone else could leave. Salute."
+   "photo": "/packs/zombie/shaktimaan.webp",
+   "blurb": "Spins into action. Super strength and a lecture about values for every occasion.",
+   "fate": "stopped mid-spin to give everyone a lecture."
   },
   {
-   "id": "ham-radio-ramesh",
-   "name": "Ham Radio Ramesh",
-   "role": "ENG",
-   "marquee": false,
-   "fictional": true,
-   "stats": {
-    "combat": 34,
-    "stealth": 66,
-    "medic": 47,
-    "tech": 77,
-    "grit": 49
-   },
-   "photo": "/packs/zombie/ham-radio-ramesh.webp",
-   "blurb": "Once spoke to Antarctica from his terrace. Nobody else has ever replied.",
-   "fate": "stopped to answer a signal from Antarctica."
-  },
-  {
-   "id": "livestream-lakshya",
-   "name": "Livestream Lakshya",
+   "id": "jack-sparrow",
+   "name": "Jack Sparrow",
    "role": "SCT",
    "marquee": false,
    "fictional": true,
-   "unhinged": true,
+   "work": "Pirates of the Caribbean",
    "stats": {
-    "combat": 26,
-    "stealth": 16,
-    "medic": 20,
-    "tech": 68,
-    "grit": 32
+    "combat": 68,
+    "stealth": 82,
+    "medic": 42,
+    "tech": 51,
+    "grit": 70
    },
-   "photo": "/packs/zombie/livestream-lakshya.webp",
-   "blurb": "Livestreams the apocalypse to the horde. 'Smash that like button' is a battle cry.",
-   "fate": "went live one last time. Fourteen viewers."
+   "photo": "/packs/zombie/jack-sparrow.webp",
+   "blurb": "Escape artist. Always has a plan, and it is never the one he told you.",
+   "fate": "slipped away with the last of the rum."
   },
   {
-   "id": "zoya-zombie-petter",
-   "name": "Hugger Zoya",
+   "id": "ron-swanson",
+   "name": "Ron Swanson",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Parks and Recreation",
+   "stats": {
+    "combat": 64,
+    "stealth": 77,
+    "medic": 42,
+    "tech": 51,
+    "grit": 65
+   },
+   "photo": "/packs/zombie/ron-swanson.webp",
+   "blurb": "Woodworker, hunter, allergic to anything run by the government. Born ready.",
+   "fate": "refused help on principle."
+  },
+  {
+   "id": "dr-house",
+   "name": "Dr. House",
    "role": "MED",
    "marquee": false,
    "fictional": true,
-   "unhinged": true,
+   "work": "House",
    "stats": {
-    "combat": 14,
-    "stealth": 36,
-    "medic": 24,
-    "tech": 22,
-    "grit": 76
+    "combat": 51,
+    "stealth": 39,
+    "medic": 82,
+    "tech": 70,
+    "grit": 71
    },
-   "photo": "/packs/zombie/zoya-zombie-petter.webp",
-   "blurb": "Thinks the zombies are just misunderstood. Has named three of them, and hugs them.",
-   "fate": "tried to hug one. It was not a hugger."
+   "photo": "/packs/zombie/dr-house.webp",
+   "blurb": "Rude, brilliant, and right. Diagnoses the bite in four seconds and insults you in three.",
+   "fate": "was sure it was lupus. It was not lupus."
   },
   {
-   "id": "flu-uncle-bhaskar",
-   "name": "Flu Uncle Bhaskar",
-   "role": "DRF",
+   "id": "munna-bhai",
+   "name": "Munna Bhai",
+   "role": "MED",
    "marquee": false,
    "fictional": true,
-   "unhinged": true,
+   "work": "Munna Bhai M.B.B.S.",
    "stats": {
-    "combat": 32,
-    "stealth": 28,
-    "medic": 12,
-    "tech": 26,
-    "grit": 48
+    "combat": 37,
+    "stealth": 48,
+    "medic": 78,
+    "tech": 42,
+    "grit": 68
    },
-   "photo": "/packs/zombie/flu-uncle-bhaskar.webp",
-   "blurb": "Insists it is just a seasonal flu. Offers the horde some kashayam.",
-   "fate": "offered the horde some kashayam. They declined."
+   "photo": "/packs/zombie/munna-bhai.webp",
+   "blurb": "Fake doctor, real heart. Treats the whole camp with a jaadu ki jhappi.",
+   "fate": "gave a zombie the magic hug. It did not work."
   },
   {
-   "id": "jugaad-jagdish",
-   "name": "Jugaad Jagdish",
+   "id": "hermione-granger",
+   "name": "Hermione Granger",
    "role": "ENG",
    "marquee": false,
    "fictional": true,
-   "unhinged": true,
+   "work": "Harry Potter",
    "stats": {
-    "combat": 36,
-    "stealth": 28,
-    "medic": 22,
-    "tech": 34,
-    "grit": 66
+    "combat": 54,
+    "stealth": 65,
+    "medic": 75,
+    "tech": 83,
+    "grit": 58
    },
-   "photo": "/packs/zombie/jugaad-jagdish.webp",
-   "blurb": "Every barricade is held together by confidence and a lot of glue.",
-   "fate": "swore the barricade would hold. Mostly it did."
+   "photo": "/packs/zombie/hermione-granger.webp",
+   "blurb": "Has read every book and knows a spell for that. Insists on having a plan.",
+   "fate": "went back for one more book from the library."
   },
   {
-   "id": "youtube-black-belt-kishore",
-   "name": "Black Belt Kishore",
+   "id": "chacha-chaudhary",
+   "name": "Chacha Chaudhary",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "work": "Chacha Chaudhary (comics)",
+   "stats": {
+    "combat": 59,
+    "stealth": 75,
+    "medic": 59,
+    "tech": 88,
+    "grit": 62
+   },
+   "photo": "/packs/zombie/chacha-chaudhary.webp",
+   "blurb": "His brain works faster than a computer. Sabu does the heavy lifting.",
+   "fate": "worked out every angle except the one behind him."
+  },
+  {
+   "id": "dwight-schrute",
+   "name": "Dwight Schrute",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "The Office",
+   "stats": {
+    "combat": 68,
+    "stealth": 59,
+    "medic": 52,
+    "tech": 54,
+    "grit": 71
+   },
+   "photo": "/packs/zombie/dwight-schrute.webp",
+   "blurb": "Beet farmer, volunteer sheriff, survivalist. Has been preparing since birth.",
+   "fate": "invoked a very official-sounding rule. It did not apply."
+  },
+  {
+   "id": "doraemon",
+   "name": "Doraemon",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "Doraemon",
+   "stats": {
+    "combat": 65,
+    "stealth": 66,
+    "medic": 71,
+    "tech": 84,
+    "grit": 77
+   },
+   "photo": "/packs/zombie/doraemon.webp",
+   "blurb": "Pulls a gadget out of his pocket for every problem. Cannot resist dorayaki.",
+   "fate": "reached into his pocket. Wrong gadget."
+  },
+  {
+   "id": "michael-scott",
+   "name": "Michael Scott",
    "role": "FGT",
    "marquee": false,
    "fictional": true,
+   "work": "The Office",
+   "unhinged": true,
+   "stats": {
+    "combat": 30,
+    "stealth": 14,
+    "medic": 24,
+    "tech": 28,
+    "grit": 50
+   },
+   "photo": "/packs/zombie/michael-scott.webp",
+   "blurb": "Declares the apocalypse a fire drill. Wants the horde to know he is World's Best Boss.",
+   "fate": "tried to improvise a stand-up set for the horde."
+  },
+  {
+   "id": "joey-tribbiani",
+   "name": "Joey Tribbiani",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "work": "Friends",
    "unhinged": true,
    "stats": {
     "combat": 34,
-    "stealth": 14,
+    "stealth": 20,
     "medic": 22,
-    "tech": 40,
-    "grit": 44
+    "tech": 16,
+    "grit": 50
    },
-   "photo": "/packs/zombie/youtube-black-belt-kishore.webp",
-   "blurb": "YouTube black belt. Has watched 600 tutorials and thrown zero punches.",
-   "fate": "tried a flying kick he learned on YouTube."
+   "photo": "/packs/zombie/joey-tribbiani.webp",
+   "blurb": "Shares anything except his food. Has never opened a door quietly.",
+   "fate": "stopped to finish a sandwich."
+  },
+  {
+   "id": "dory",
+   "name": "Dory",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "work": "Finding Nemo",
+   "unhinged": true,
+   "stats": {
+    "combat": 18,
+    "stealth": 44,
+    "medic": 20,
+    "tech": 26,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/dory.webp",
+   "blurb": "Has treated this patient before. Does not remember which one. Just keeps swimming.",
+   "fate": "forgot what she was running from."
+  },
+  {
+   "id": "homer-simpson",
+   "name": "Homer Simpson",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "work": "The Simpsons",
+   "unhinged": true,
+   "stats": {
+    "combat": 38,
+    "stealth": 14,
+    "medic": 18,
+    "tech": 24,
+    "grit": 60
+   },
+   "photo": "/packs/zombie/homer-simpson.webp",
+   "blurb": "Nuclear plant safety inspector. Has never inspected anything for safety.",
+   "fate": "saw a donut. Everything else became a blur."
+  },
+  {
+   "id": "motu",
+   "name": "Motu",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "work": "Motu Patlu",
+   "unhinged": true,
+   "stats": {
+    "combat": 40,
+    "stealth": 16,
+    "medic": 14,
+    "tech": 20,
+    "grit": 55
+   },
+   "photo": "/packs/zombie/motu.webp",
+   "blurb": "Will risk the whole camp for a samosa. Patlu does the actual thinking.",
+   "fate": "followed the smell of samosas into the horde."
   }
  ]
 }

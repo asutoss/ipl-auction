@@ -99,31 +99,32 @@ const PEOPLE = [
   ["hugh-jackman", "Hugh Jackman", "DRF", 4, ["combat"]],
 ];
 
-// Fictional survivors (original characters, no real people and no film or TV characters).
+// Fictional survivors: well-known characters from films, TV, games and cartoons (Indian and global).
+// Private friends game; the owner accepted the likeness/copyright risk. Stats are made-up balance numbers.
 // Useful ones use the same tier formula as everyone else. The "unhinged" ones are cheap
 // traps with hand-set stats: a bad pick for a zombie apocalypse, but never zero in a role slot.
-// Each row: [id, name, role, tier, signature stats, bio line, fate line (shown when they fall)].
+// Each row: [id, name, role, tier, signature stats, bio line, fate line (shown when they fall), source work].
 const FICTIONAL = [
-  ["headshot-hari", "Headshot Hari", "SCT", 3, ["tech"], "Has finished every zombie game on Nightmare. Has never actually punched anyone.", "reached for the respawn button."],
-  ["prepper-aunty-lakshmi", "Prepper Aunty", "MED", 4, ["tech", "grit"], "Four years of rice, a first-aid trunk and a pickle for every emergency.", "was last seen going back for the pickle jar."],
-  ["dinesh-delivery-rider", "Dinesh the Rider", "SCT", 4, ["grit"], "Knows every Bengaluru shortcut. Has never once arrived on time.", "took a shortcut. It was not a shortcut."],
-  ["gym-bro-karthik", "Gym Bro Karthik", "FGT", 3, ["grit"], "Never skips leg day. Never skips a chance to tell you about it.", "stopped to check his pump in a shop window."],
-  ["forward-uncle-venkat", "Forward Uncle", "DRF", 2, ["stealth"], "Forwards every rumour to 214 groups. Somehow also knows where the supplies are.", "was typing 'Forward to 10 groups' at the time."],
-  ["deepa-devops", "Deepa from DevOps", "ENG", 4, ["stealth"], "Fixes the generator in 20 minutes and blames the zombies for the other 40.", "pushed a hotfix on a Friday night."],
-  ["auto-anna", "Auto Anna", "DRF", 3, ["stealth"], "Will take you anywhere. Meter is broken. Not that way, though.", "asked the horde for one and a half times the fare."],
-  ["pg-warden-shanthamma", "PG Warden Shanthamma", "FGT", 4, ["grit"], "Thirty years of hostel curfews. The zombies are the easy part.", "went back to enforce curfew on the horde."],
-  ["nurse-mercy", "Night-Shift Nurse Mercy", "MED", 3, ["grit"], "Has not slept since 2019. Nothing surprises her any more.", "finally lay down for a short nap."],
-  ["havildar-govind", "Havildar Govind", "FGT", 4, ["grit", "stealth"], "Retired havildar. Thermos, whistle and strong opinions about discipline.", "held the line so everyone else could leave. Salute."],
-  ["ham-radio-ramesh", "Ham Radio Ramesh", "ENG", 3, ["stealth"], "Once spoke to Antarctica from his terrace. Nobody else has ever replied.", "stopped to answer a signal from Antarctica."],
+  ["daryl-dixon", "Daryl Dixon", "SCT", 4, ["combat", "grit"], "Crossbow, motorbike, zero small talk. Has never once needed a map.", "went out to scout alone, as usual.", "The Walking Dead"],
+  ["ash-williams", "Ash Williams", "FGT", 4, ["grit"], "Chainsaw for a hand, boomstick for a friend. Groovy under pressure.", "read the wrong words out of a very old book.", "Evil Dead"],
+  ["john-rambo", "John Rambo", "FGT", 4, ["stealth", "grit"], "One-man army with a bow and a bandana. Prefers jungles, hates being cornered.", "went back into the jungle for one last mission.", "First Blood / Rambo"],
+  ["shaktimaan", "Shaktimaan", "FGT", 4, ["grit"], "Spins into action. Super strength and a lecture about values for every occasion.", "stopped mid-spin to give everyone a lecture.", "Shaktimaan (TV)"],
+  ["jack-sparrow", "Jack Sparrow", "SCT", 4, ["grit"], "Escape artist. Always has a plan, and it is never the one he told you.", "slipped away with the last of the rum.", "Pirates of the Caribbean"],
+  ["ron-swanson", "Ron Swanson", "SCT", 3, ["combat", "grit"], "Woodworker, hunter, allergic to anything run by the government. Born ready.", "refused help on principle.", "Parks and Recreation"],
+  ["dr-house", "Dr. House", "MED", 4, ["tech", "grit"], "Rude, brilliant, and right. Diagnoses the bite in four seconds and insults you in three.", "was sure it was lupus. It was not lupus.", "House"],
+  ["munna-bhai", "Munna Bhai", "MED", 3, ["grit"], "Fake doctor, real heart. Treats the whole camp with a jaadu ki jhappi.", "gave a zombie the magic hug. It did not work.", "Munna Bhai M.B.B.S."],
+  ["hermione-granger", "Hermione Granger", "ENG", 4, ["medic"], "Has read every book and knows a spell for that. Insists on having a plan.", "went back for one more book from the library.", "Harry Potter"],
+  ["chacha-chaudhary", "Chacha Chaudhary", "ENG", 4, ["stealth"], "His brain works faster than a computer. Sabu does the heavy lifting.", "worked out every angle except the one behind him.", "Chacha Chaudhary (comics)"],
+  ["dwight-schrute", "Dwight Schrute", "DRF", 3, ["grit", "combat"], "Beet farmer, volunteer sheriff, survivalist. Has been preparing since birth.", "invoked a very official-sounding rule. It did not apply.", "The Office"],
+  ["doraemon", "Doraemon", "DRF", 4, ["tech"], "Pulls a gadget out of his pocket for every problem. Cannot resist dorayaki.", "reached into his pocket. Wrong gadget.", "Doraemon"],
 ];
 const UNHINGED = [
-  ["livestream-lakshya", "Livestream Lakshya", "SCT", { combat: 26, stealth: 16, medic: 20, tech: 68, grit: 32 }, "Livestreams the apocalypse to the horde. 'Smash that like button' is a battle cry.", "went live one last time. Fourteen viewers."],
-  ["zoya-zombie-petter", "Hugger Zoya", "MED", { combat: 14, stealth: 36, medic: 24, tech: 22, grit: 76 }, "Thinks the zombies are just misunderstood. Has named three of them, and hugs them.", "tried to hug one. It was not a hugger."],
-  ["flu-uncle-bhaskar", "Flu Uncle Bhaskar", "DRF", { combat: 32, stealth: 28, medic: 12, tech: 26, grit: 48 }, "Insists it is just a seasonal flu. Offers the horde some kashayam.", "offered the horde some kashayam. They declined."],
-  ["jugaad-jagdish", "Jugaad Jagdish", "ENG", { combat: 36, stealth: 28, medic: 22, tech: 34, grit: 66 }, "Every barricade is held together by confidence and a lot of glue.", "swore the barricade would hold. Mostly it did."],
-  ["youtube-black-belt-kishore", "Black Belt Kishore", "FGT", { combat: 34, stealth: 14, medic: 22, tech: 40, grit: 44 }, "YouTube black belt. Has watched 600 tutorials and thrown zero punches.", "tried a flying kick he learned on YouTube."],
+  ["michael-scott", "Michael Scott", "FGT", { combat: 30, stealth: 14, medic: 24, tech: 28, grit: 50 }, "Declares the apocalypse a fire drill. Wants the horde to know he is World's Best Boss.", "tried to improvise a stand-up set for the horde.", "The Office"],
+  ["joey-tribbiani", "Joey Tribbiani", "SCT", { combat: 34, stealth: 20, medic: 22, tech: 16, grit: 50 }, "Shares anything except his food. Has never opened a door quietly.", "stopped to finish a sandwich.", "Friends"],
+  ["dory", "Dory", "MED", { combat: 18, stealth: 44, medic: 20, tech: 26, grit: 70 }, "Has treated this patient before. Does not remember which one. Just keeps swimming.", "forgot what she was running from.", "Finding Nemo"],
+  ["homer-simpson", "Homer Simpson", "ENG", { combat: 38, stealth: 14, medic: 18, tech: 24, grit: 60 }, "Nuclear plant safety inspector. Has never inspected anything for safety.", "saw a donut. Everything else became a blur.", "The Simpsons"],
+  ["motu", "Motu", "DRF", { combat: 40, stealth: 16, medic: 14, tech: 20, grit: 55 }, "Will risk the whole camp for a samosa. Patlu does the actual thinking.", "followed the smell of samosas into the horde.", "Motu Patlu"],
 ];
-
 function hash(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -171,18 +172,18 @@ const players = PEOPLE.map(([id, name, role, tier, sig]) => ({
 }));
 
 // Fictional survivors go after the real ones, so the original 80 stay exactly as they were.
-for (const [id, name, role, tier, sig, blurb, fate] of FICTIONAL) {
-  players.push({ id, name, role, marquee: false, fictional: true, stats: statsFor(id, role, tier, sig), photo: `/packs/zombie/${id}.webp`, blurb, fate });
+for (const [id, name, role, tier, sig, blurb, fate, work] of FICTIONAL) {
+  players.push({ id, name, role, marquee: false, fictional: true, work, stats: statsFor(id, role, tier, sig), photo: `/packs/zombie/${id}.webp`, blurb, fate });
 }
-for (const [id, name, role, stats, blurb, fate] of UNHINGED) {
-  players.push({ id, name, role, marquee: false, fictional: true, unhinged: true, stats, photo: `/packs/zombie/${id}.webp`, blurb, fate });
+for (const [id, name, role, stats, blurb, fate, work] of UNHINGED) {
+  players.push({ id, name, role, marquee: false, fictional: true, work, unhinged: true, stats, photo: `/packs/zombie/${id}.webp`, blurb, fate });
 }
 
 const ids = new Set(players.map((p) => p.id));
 if (ids.size !== players.length) throw new Error("duplicate id");
 const out = {
   meta: {
-    ratingsNote: "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Real names are public figures used for fun in a private friends game; the entries marked fictional are original characters.",
+    ratingsNote: "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Real names are public figures used for fun in a private friends game; the entries marked fictional are well-known film, TV, game and cartoon characters (stills and official art used for fun in the same private game).",
     updated: "2026-11",
   },
   players,
