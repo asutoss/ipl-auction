@@ -1,7 +1,7 @@
 /**
- * Fictional Zombie survivors: 11 useful archetypes and 5 unhinged cheap traps.
+ * Fictional Zombie survivors: 12 useful film/TV/cartoon characters and 5 unhinged cheap traps.
  * They are ordinary pool items (same schema, same slots), plus a bio line, a
- * "fate" line for the gauntlet, and original artwork.
+ * "fate" line for the gauntlet, and a cut-out of the character (sources in SOURCES.md).
  */
 process.env.CREATE_LIMIT = "0";
 const fs = require("fs");
@@ -23,12 +23,13 @@ const real = players.filter((p) => !p.fictional);
 const byRole = (list, role) => list.filter((p) => p.role === role);
 const total = (p) => Object.values(p.stats).reduce((a, b) => a + b, 0);
 const avg = (list) => list.reduce((s, p) => s + total(p), 0) / list.length;
+const rawWork = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "packs", "zombie", "items.json"), "utf8")).players.map((p) => [p.id, p.work]));
 const PHOTOS = path.join(__dirname, "..", "public", "packs", "zombie");
 
 describe("fictional survivors", () => {
-  test("16 original characters: 11 useful, 5 unhinged, spread across the slots", () => {
-    assert.equal(fic.length, 16);
-    assert.equal(useful.length, 11);
+  test("17 well-known characters: 12 useful, 5 unhinged, spread across the slots", () => {
+    assert.equal(fic.length, 17);
+    assert.equal(useful.length, 12);
     assert.equal(unhinged.length, 5);
     assert.equal(real.length, 80, "the 80 real survivors are untouched");
     for (const role of ["FGT", "SCT", "MED", "ENG", "DRF"]) assert.ok(byRole(useful, role).length >= 1, `a useful ${role}`);
@@ -42,8 +43,8 @@ describe("fictional survivors", () => {
       assert.ok(p.fate.length >= 15 && p.fate.length <= 70, `${p.id} fate length`);
       assert.ok(!p.marquee, p.id);
       assert.ok(fs.existsSync(path.join(PHOTOS, `${p.id}.webp`)), `${p.id}.webp`);
-      assert.ok(fs.existsSync(path.join(__dirname, "..", "art", "zombie-fictional", `${p.id}.svg`)), `${p.id}.svg source`);
-      assert.match(sources, new RegExp(`\\| ${p.id} \\| [^|]+ \\| Original illustration`));
+      assert.ok(rawWork[p.id] && rawWork[p.id].length > 2, `${p.id} names its source work`);
+      assert.match(sources, new RegExp(`\\| ${p.id} \\| [^|]+ \\| [^|]+ \\| \`[^|]+\` \\| [^|]+ \\| https://en.wikipedia.org/wiki/`));
     }
     assert.match(sources, /Fictional survivors/);
     for (const p of real) assert.equal(p.blurb, "", "real survivors carry no bio");
@@ -145,12 +146,12 @@ describe("fictional survivors in every mode", () => {
 
 describe("the bio, the tags and the fate lines", () => {
   test("the server sends bio, fictional and unhinged flags with each nominee, and nothing for real survivors", () => {
-    const hari = players.find((p) => p.id === "headshot-hari");
-    assert.equal(hari.fictional, true);
-    assert.equal(hari.unhinged, false);
-    assert.match(hari.blurb, /zombie game/i);
-    const kishore = players.find((p) => p.id === "youtube-black-belt-kishore");
-    assert.equal(kishore.unhinged, true);
+    const dwight = players.find((p) => p.id === "dwight-schrute");
+    assert.equal(dwight.fictional, true);
+    assert.equal(dwight.unhinged, false);
+    assert.match(dwight.blurb, /beet farmer/i);
+    const michael = players.find((p) => p.id === "michael-scott");
+    assert.equal(michael.unhinged, true);
     const srk = players.find((p) => p.id === "bruce-lee");
     assert.equal(srk.fictional, false);
     assert.equal(srk.fate, "");

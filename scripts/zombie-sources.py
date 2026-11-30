@@ -41,18 +41,27 @@ The project owner explicitly accepted the copyright and likeness risk of using p
 lines = [f"| {i} | {n} | Wikimedia Commons `{t}` (960px thumb) | {l} | {a} | {p} |" for i, n, t, l, a, p, _ in rows]
 text = head + "\n".join(lines) + "\n"
 
-# Fictional survivors (original artwork drawn by scripts/zombie-avatars.js, not photos).
+# Fictional survivors (film / TV / game / cartoon characters; images from Wikipedia and Commons).
 items_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packs", pack_id, "items.json")
 fict = [p for p in json.load(open(items_path)).get("players", []) if p.get("fictional")] if os.path.exists(items_path) else []
 if fict:
+    meta = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "zombie-fictional-sources.json")))
     text += """
 ## Fictional survivors
 
-These %d survivors are original fictional characters (no real people, no film or TV characters). Their portraits are original flat illustrations drawn from code by `scripts/zombie-avatars.js` (vector sources in `art/zombie-fictional/<id>.svg`), rendered with headless Chrome and finished by `scripts/avatar-glow.py` into the same 256×256 WebP frame and orange glow as the photo cut-outs. No photographs, no AI image model, no third-party assets; the artwork is original to this project.
+These %d survivors are well-known fictional characters from films, TV, games and cartoons. Each portrait is the character image on the character's English Wikipedia article (the article's lead image), cut out locally with the same pipeline as the photos above (rembg `isnet-general-use`, cropped around the head, 256×256 WebP, orange glow). Cartoon and animated characters use official artwork; live-action characters use a promotional still or a set photo of the actor in character, except Munna Bhai, where Wikimedia only has a plain photo of the actor who played him.
 
-| Id | Subject | Source | License | Author | Page |
+Most of these images are non-free, fair-use images hosted on English Wikipedia (the character's copyright holder owns them). The project owner explicitly accepted the copyright and likeness risk for this private friends game; the images are not hotlinked and the characters are not for any public or commercial use. Three are free files on Wikimedia Commons (John Rambo, Jack Sparrow, Munna Bhai); see the file page for their author and licence.
+
+| Id | Subject | Source work | Source image | License | Page |
 | --- | --- | --- | --- | --- | --- |
 """ % len(fict)
-    text += "\n".join(f"| {p['id']} | {p['name']} | Original illustration `art/zombie-fictional/{p['id']}.svg` | Original work, project-owned | Grok Bot | n/a |" for p in fict) + "\n"
+    rows2 = []
+    for p in fict:
+        m = meta[p["id"]]
+        commons = "/commons/" in m["file"]
+        lic = "Free file on Wikimedia Commons (see file page)" if commons else "Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner"
+        rows2.append(f"| {p['id']} | {p['name']} | {p.get('work','')} | `{m['fileName']}` | {lic} | {m['page']} |")
+    text += "\n".join(rows2) + "\n"
 open(out, "w").write(text)
 print(len(rows), "rows")

@@ -91,23 +91,26 @@ The project owner explicitly accepted the copyright and likeness risk of using p
 
 ## Fictional survivors
 
-These 16 survivors are original fictional characters (no real people, no film or TV characters). Their portraits are original flat illustrations drawn from code by `scripts/zombie-avatars.js` (vector sources in `art/zombie-fictional/<id>.svg`), rendered with headless Chrome and finished by `scripts/avatar-glow.py` into the same 256×256 WebP frame and orange glow as the photo cut-outs. No photographs, no AI image model, no third-party assets; the artwork is original to this project.
+These 17 survivors are well-known fictional characters from films, TV, games and cartoons. Each portrait is the character image on the character's English Wikipedia article (the article's lead image), cut out locally with the same pipeline as the photos above (rembg `isnet-general-use`, cropped around the head, 256×256 WebP, orange glow). Cartoon and animated characters use official artwork; live-action characters use a promotional still or a set photo of the actor in character, except Munna Bhai, where Wikimedia only has a plain photo of the actor who played him.
 
-| Id | Subject | Source | License | Author | Page |
+Most of these images are non-free, fair-use images hosted on English Wikipedia (the character's copyright holder owns them). The project owner explicitly accepted the copyright and likeness risk for this private friends game; the images are not hotlinked and the characters are not for any public or commercial use. Three are free files on Wikimedia Commons (John Rambo, Jack Sparrow, Munna Bhai); see the file page for their author and licence.
+
+| Id | Subject | Source work | Source image | License | Page |
 | --- | --- | --- | --- | --- | --- |
-| headshot-hari | Headshot Hari | Original illustration `art/zombie-fictional/headshot-hari.svg` | Original work, project-owned | Grok Bot | n/a |
-| prepper-aunty-lakshmi | Prepper Aunty Lakshmi | Original illustration `art/zombie-fictional/prepper-aunty-lakshmi.svg` | Original work, project-owned | Grok Bot | n/a |
-| dinesh-delivery-rider | Dinesh the Rider | Original illustration `art/zombie-fictional/dinesh-delivery-rider.svg` | Original work, project-owned | Grok Bot | n/a |
-| gym-bro-karthik | Gym Bro Karthik | Original illustration `art/zombie-fictional/gym-bro-karthik.svg` | Original work, project-owned | Grok Bot | n/a |
-| forward-uncle-venkat | Forward Uncle Venkat | Original illustration `art/zombie-fictional/forward-uncle-venkat.svg` | Original work, project-owned | Grok Bot | n/a |
-| deepa-devops | Deepa from DevOps | Original illustration `art/zombie-fictional/deepa-devops.svg` | Original work, project-owned | Grok Bot | n/a |
-| auto-anna | Auto Anna | Original illustration `art/zombie-fictional/auto-anna.svg` | Original work, project-owned | Grok Bot | n/a |
-| pg-warden-shanthamma | PG Warden Shanthamma | Original illustration `art/zombie-fictional/pg-warden-shanthamma.svg` | Original work, project-owned | Grok Bot | n/a |
-| nurse-mercy | Night-Shift Nurse Mercy | Original illustration `art/zombie-fictional/nurse-mercy.svg` | Original work, project-owned | Grok Bot | n/a |
-| havildar-govind | Havildar Govind | Original illustration `art/zombie-fictional/havildar-govind.svg` | Original work, project-owned | Grok Bot | n/a |
-| ham-radio-ramesh | Ham Radio Ramesh | Original illustration `art/zombie-fictional/ham-radio-ramesh.svg` | Original work, project-owned | Grok Bot | n/a |
-| livestream-lakshya | Livestream Lakshya | Original illustration `art/zombie-fictional/livestream-lakshya.svg` | Original work, project-owned | Grok Bot | n/a |
-| zoya-zombie-petter | Zoya the Zombie Petter | Original illustration `art/zombie-fictional/zoya-zombie-petter.svg` | Original work, project-owned | Grok Bot | n/a |
-| flu-uncle-bhaskar | Flu Uncle Bhaskar | Original illustration `art/zombie-fictional/flu-uncle-bhaskar.svg` | Original work, project-owned | Grok Bot | n/a |
-| jugaad-jagdish | Jugaad Jagdish | Original illustration `art/zombie-fictional/jugaad-jagdish.svg` | Original work, project-owned | Grok Bot | n/a |
-| youtube-black-belt-kishore | YouTube Black Belt Kishore | Original illustration `art/zombie-fictional/youtube-black-belt-kishore.svg` | Original work, project-owned | Grok Bot | n/a |
+| daryl-dixon | Daryl Dixon | The Walking Dead | `Daryl_Dixon_Norman_Reedus.png` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Daryl_Dixon |
+| ash-williams | Ash Williams | Evil Dead | `Ashley_James_Williams.jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Ash_Williams |
+| john-rambo | John Rambo | First Blood / Rambo | `960px-John_Rambo.jpg` | Free file on Wikimedia Commons (see file page) | https://en.wikipedia.org/wiki/John_Rambo |
+| shaktimaan | Shaktimaan | Shaktimaan (TV) | `SHAKTIMAAN.gif` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Shaktimaan |
+| jack-sparrow | Jack Sparrow | Pirates of the Caribbean | `Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland%2C_Australia.jpg` | Free file on Wikimedia Commons (see file page) | https://en.wikipedia.org/wiki/Jack_Sparrow |
+| ron-swanson | Ron Swanson | Parks and Recreation | `RonSwanson.jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Ron_Swanson |
+| dr-house | Dr. House | House | `HouseGregoryHouse.png` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Gregory_House |
+| munna-bhai | Munna Bhai | Munna Bhai M.B.B.S. | `Munna_Bhai.jpg` | Free file on Wikimedia Commons (see file page) | https://en.wikipedia.org/wiki/Munna_Bhai |
+| hermione-granger | Hermione Granger | Harry Potter | `Hermione_Granger_poster.jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Hermione_Granger |
+| chacha-chaudhary | Chacha Chaudhary | Chacha Chaudhary (comics) | `Chacha_Chaudhary_with_his_dog_Raaket.jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Chacha_Chaudhary |
+| dwight-schrute | Dwight Schrute | The Office | `Dwight_Schrute.jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Dwight_Schrute |
+| doraemon | Doraemon | Doraemon | `Doraemon_character.png` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Doraemon_(character) |
+| michael-scott | Michael Scott | The Office | `MichaelScott.png` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Michael_Scott_(The_Office) |
+| joey-tribbiani | Joey Tribbiani | Friends | `Matt_LeBlanc_as_Joey_Tribbiani.jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Joey_Tribbiani |
+| dory | Dory | Finding Nemo | `Dory_%28Finding_Nemo%29.png` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Dory_(Finding_Nemo) |
+| homer-simpson | Homer Simpson | The Simpsons | `Homer_Simpson_2006.png` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Homer_Simpson |
+| motu | Motu | Motu Patlu | `Motu_Patlu.Jpg` | Non-free, fair-use image on English Wikipedia; copyright risk accepted by the owner | https://en.wikipedia.org/wiki/Motu_Patlu |

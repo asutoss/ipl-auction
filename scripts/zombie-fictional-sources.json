@@ -1,0 +1,87 @@
+{
+ "daryl-dixon": {
+  "page": "https://en.wikipedia.org/wiki/Daryl_Dixon",
+  "file": "https://upload.wikimedia.org/wikipedia/en/d/db/Daryl_Dixon_Norman_Reedus.png",
+  "fileName": "Daryl_Dixon_Norman_Reedus.png"
+ },
+ "ash-williams": {
+  "page": "https://en.wikipedia.org/wiki/Ash_Williams",
+  "file": "https://upload.wikimedia.org/wikipedia/en/b/b6/Ashley_James_Williams.jpg",
+  "fileName": "Ashley_James_Williams.jpg"
+ },
+ "john-rambo": {
+  "page": "https://en.wikipedia.org/wiki/John_Rambo",
+  "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/John_Rambo.jpg/960px-John_Rambo.jpg",
+  "fileName": "960px-John_Rambo.jpg"
+ },
+ "shaktimaan": {
+  "page": "https://en.wikipedia.org/wiki/Shaktimaan",
+  "file": "https://upload.wikimedia.org/wikipedia/en/7/7e/SHAKTIMAAN.gif",
+  "fileName": "SHAKTIMAAN.gif"
+ },
+ "jack-sparrow": {
+  "page": "https://en.wikipedia.org/wiki/Jack_Sparrow",
+  "file": "https://upload.wikimedia.org/wikipedia/commons/6/64/Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland%2C_Australia.jpg",
+  "fileName": "Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland%2C_Australia.jpg"
+ },
+ "ron-swanson": {
+  "page": "https://en.wikipedia.org/wiki/Ron_Swanson",
+  "file": "https://upload.wikimedia.org/wikipedia/en/a/ae/RonSwanson.jpg",
+  "fileName": "RonSwanson.jpg"
+ },
+ "dr-house": {
+  "page": "https://en.wikipedia.org/wiki/Gregory_House",
+  "file": "https://upload.wikimedia.org/wikipedia/en/0/0b/HouseGregoryHouse.png",
+  "fileName": "HouseGregoryHouse.png"
+ },
+ "munna-bhai": {
+  "page": "https://en.wikipedia.org/wiki/Munna_Bhai",
+  "file": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Munna_Bhai.jpg",
+  "fileName": "Munna_Bhai.jpg"
+ },
+ "hermione-granger": {
+  "page": "https://en.wikipedia.org/wiki/Hermione_Granger",
+  "file": "https://upload.wikimedia.org/wikipedia/en/d/d3/Hermione_Granger_poster.jpg",
+  "fileName": "Hermione_Granger_poster.jpg"
+ },
+ "chacha-chaudhary": {
+  "page": "https://en.wikipedia.org/wiki/Chacha_Chaudhary",
+  "file": "https://upload.wikimedia.org/wikipedia/en/e/ee/Chacha_Chaudhary_with_his_dog_Raaket.jpg",
+  "fileName": "Chacha_Chaudhary_with_his_dog_Raaket.jpg"
+ },
+ "dwight-schrute": {
+  "page": "https://en.wikipedia.org/wiki/Dwight_Schrute",
+  "file": "https://upload.wikimedia.org/wikipedia/en/c/cd/Dwight_Schrute.jpg",
+  "fileName": "Dwight_Schrute.jpg"
+ },
+ "doraemon": {
+  "page": "https://en.wikipedia.org/wiki/Doraemon_(character)",
+  "file": "https://upload.wikimedia.org/wikipedia/en/b/bd/Doraemon_character.png",
+  "fileName": "Doraemon_character.png"
+ },
+ "michael-scott": {
+  "page": "https://en.wikipedia.org/wiki/Michael_Scott_(The_Office)",
+  "file": "https://upload.wikimedia.org/wikipedia/en/d/dc/MichaelScott.png",
+  "fileName": "MichaelScott.png"
+ },
+ "joey-tribbiani": {
+  "page": "https://en.wikipedia.org/wiki/Joey_Tribbiani",
+  "file": "https://upload.wikimedia.org/wikipedia/en/d/da/Matt_LeBlanc_as_Joey_Tribbiani.jpg",
+  "fileName": "Matt_LeBlanc_as_Joey_Tribbiani.jpg"
+ },
+ "dory": {
+  "page": "https://en.wikipedia.org/wiki/Dory_(Finding_Nemo)",
+  "file": "https://upload.wikimedia.org/wikipedia/en/a/ae/Dory_%28Finding_Nemo%29.png",
+  "fileName": "Dory_%28Finding_Nemo%29.png"
+ },
+ "homer-simpson": {
+  "page": "https://en.wikipedia.org/wiki/Homer_Simpson",
+  "file": "https://upload.wikimedia.org/wikipedia/en/0/02/Homer_Simpson_2006.png",
+  "fileName": "Homer_Simpson_2006.png"
+ },
+ "motu": {
+  "page": "https://en.wikipedia.org/wiki/Motu_Patlu",
+  "file": "https://upload.wikimedia.org/wikipedia/en/3/3b/Motu_Patlu.Jpg",
+  "fileName": "Motu_Patlu.Jpg"
+ }
+}
