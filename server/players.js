@@ -69,6 +69,9 @@ function loadStatItems(pack, raw) {
       marquee: Boolean(p.marquee),
       photo: p.photo || `/packs/${pack.id}/${p.id}.webp`,
       blurb: p.blurb || "",
+      fictional: Boolean(p.fictional),
+      unhinged: Boolean(p.unhinged),
+      fate: p.fate || "",
     };
   });
   return { meta: raw.meta || {}, players };

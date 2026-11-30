@@ -82,7 +82,7 @@ function drawDeck(config, seed) {
 function memberStats(member, team, c) {
   const stats = (member.player && member.player.stats) || {};
   const lead = team.captainId && member.player && member.player.id === team.captainId ? Number(c.leaderBoost) || 1 : 1;
-  return { id: member.player.id, name: member.player.name, stats, lead };
+  return { id: member.player.id, name: member.player.name, stats, lead, fate: member.player.fate || "" };
 }
 
 /** Stat totals for a team (before the squad-size divisor). Handy for UIs and tests. */
@@ -164,7 +164,7 @@ function resolve(teams, seed, opts = {}) {
           let k = 0;
           while (k < weights.length - 1 && pick >= weights[k]) pick -= weights[k++];
           lostMember = st.alive.splice(k, 1)[0];
-          st.lost.push({ id: lostMember.id, name: lostMember.name, at: idx });
+          st.lost.push({ id: lostMember.id, name: lostMember.name, at: idx, ...(lostMember.fate ? { fate: lostMember.fate } : {}) });
         }
         if (st.hp <= 0 || st.alive.length === 0) {
           st.out = true;
@@ -178,7 +178,7 @@ function resolve(teams, seed, opts = {}) {
         pass,
         damage,
         hp: st.hp,
-        lost: lostMember ? { id: lostMember.id, name: lostMember.name } : null,
+        lost: lostMember ? { id: lostMember.id, name: lostMember.name, ...(lostMember.fate ? { fate: lostMember.fate } : {}) } : null,
         alive: st.alive.length,
         out: st.out,
       };

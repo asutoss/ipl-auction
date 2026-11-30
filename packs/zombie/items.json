@@ -1,6 +1,6 @@
 {
  "meta": {
-  "ratingsNote": "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Every name is a real public figure used for fun in a private friends game.",
+  "ratingsNote": "Survivor stats (0-100) are made-up game-balance numbers, not real abilities. Real names are public figures used for fun in a private friends game; the entries marked fictional are original characters.",
   "updated": "2026-11"
  },
  "players": [
@@ -1123,6 +1123,283 @@
     "grit": 78
    },
    "photo": "/packs/zombie/hugh-jackman.webp"
+  },
+  {
+   "id": "headshot-hari",
+   "name": "Headshot Hari",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 61,
+    "stealth": 78,
+    "medic": 36,
+    "tech": 66,
+    "grit": 53
+   },
+   "photo": "/packs/zombie/headshot-hari.webp",
+   "blurb": "Has finished every zombie game on Nightmare. Has never actually punched anyone.",
+   "fate": "reached for the respawn button."
+  },
+  {
+   "id": "prepper-aunty-lakshmi",
+   "name": "Prepper Aunty",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 51,
+    "stealth": 53,
+    "medic": 82,
+    "tech": 69,
+    "grit": 73
+   },
+   "photo": "/packs/zombie/prepper-aunty-lakshmi.webp",
+   "blurb": "Four years of rice, a first-aid trunk and a pickle for every emergency.",
+   "fate": "was last seen going back for the pickle jar."
+  },
+  {
+   "id": "dinesh-delivery-rider",
+   "name": "Dinesh the Rider",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 68,
+    "stealth": 87,
+    "medic": 52,
+    "tech": 56,
+    "grit": 74
+   },
+   "photo": "/packs/zombie/dinesh-delivery-rider.webp",
+   "blurb": "Knows every Bengaluru shortcut. Has never once arrived on time.",
+   "fate": "took a shortcut. It was not a shortcut."
+  },
+  {
+   "id": "gym-bro-karthik",
+   "name": "Gym Bro Karthik",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 76,
+    "stealth": 38,
+    "medic": 47,
+    "tech": 46,
+    "grit": 68
+   },
+   "photo": "/packs/zombie/gym-bro-karthik.webp",
+   "blurb": "Never skips leg day. Never skips a chance to tell you about it.",
+   "fate": "stopped to check his pump in a shop window."
+  },
+  {
+   "id": "forward-uncle-venkat",
+   "name": "Forward Uncle",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 49,
+    "stealth": 64,
+    "medic": 50,
+    "tech": 43,
+    "grit": 59
+   },
+   "photo": "/packs/zombie/forward-uncle-venkat.webp",
+   "blurb": "Forwards every rumour to 214 groups. Somehow also knows where the supplies are.",
+   "fate": "was typing 'Forward to 10 groups' at the time."
+  },
+  {
+   "id": "deepa-devops",
+   "name": "Deepa from DevOps",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 60,
+    "stealth": 75,
+    "medic": 58,
+    "tech": 87,
+    "grit": 43
+   },
+   "photo": "/packs/zombie/deepa-devops.webp",
+   "blurb": "Fixes the generator in 20 minutes and blames the zombies for the other 40.",
+   "fate": "pushed a hotfix on a Friday night."
+  },
+  {
+   "id": "auto-anna",
+   "name": "Auto Anna",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 61,
+    "stealth": 76,
+    "medic": 58,
+    "tech": 54,
+    "grit": 70
+   },
+   "photo": "/packs/zombie/auto-anna.webp",
+   "blurb": "Will take you anywhere. Meter is broken. Not that way, though.",
+   "fate": "asked the horde for one and a half times the fare."
+  },
+  {
+   "id": "pg-warden-shanthamma",
+   "name": "PG Warden Shanthamma",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 86,
+    "stealth": 46,
+    "medic": 59,
+    "tech": 46,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/pg-warden-shanthamma.webp",
+   "blurb": "Thirty years of hostel curfews. The zombies are the easy part.",
+   "fate": "went back to enforce curfew on the horde."
+  },
+  {
+   "id": "nurse-mercy",
+   "name": "Night-Shift Nurse Mercy",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 32,
+    "stealth": 34,
+    "medic": 74,
+    "tech": 40,
+    "grit": 65
+   },
+   "photo": "/packs/zombie/nurse-mercy.webp",
+   "blurb": "Has not slept since 2019. Nothing surprises her any more.",
+   "fate": "finally lay down for a short nap."
+  },
+  {
+   "id": "havildar-govind",
+   "name": "Havildar Govind",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 87,
+    "stealth": 80,
+    "medic": 48,
+    "tech": 46,
+    "grit": 79
+   },
+   "photo": "/packs/zombie/havildar-govind.webp",
+   "blurb": "Retired havildar. Thermos, whistle and strong opinions about discipline.",
+   "fate": "held the line so everyone else could leave. Salute."
+  },
+  {
+   "id": "ham-radio-ramesh",
+   "name": "Ham Radio Ramesh",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "stats": {
+    "combat": 34,
+    "stealth": 66,
+    "medic": 47,
+    "tech": 77,
+    "grit": 49
+   },
+   "photo": "/packs/zombie/ham-radio-ramesh.webp",
+   "blurb": "Once spoke to Antarctica from his terrace. Nobody else has ever replied.",
+   "fate": "stopped to answer a signal from Antarctica."
+  },
+  {
+   "id": "livestream-lakshya",
+   "name": "Livestream Lakshya",
+   "role": "SCT",
+   "marquee": false,
+   "fictional": true,
+   "unhinged": true,
+   "stats": {
+    "combat": 26,
+    "stealth": 16,
+    "medic": 20,
+    "tech": 68,
+    "grit": 32
+   },
+   "photo": "/packs/zombie/livestream-lakshya.webp",
+   "blurb": "Livestreams the apocalypse to the horde. 'Smash that like button' is a battle cry.",
+   "fate": "went live one last time. Fourteen viewers."
+  },
+  {
+   "id": "zoya-zombie-petter",
+   "name": "Hugger Zoya",
+   "role": "MED",
+   "marquee": false,
+   "fictional": true,
+   "unhinged": true,
+   "stats": {
+    "combat": 14,
+    "stealth": 36,
+    "medic": 24,
+    "tech": 22,
+    "grit": 76
+   },
+   "photo": "/packs/zombie/zoya-zombie-petter.webp",
+   "blurb": "Thinks the zombies are just misunderstood. Has named three of them, and hugs them.",
+   "fate": "tried to hug one. It was not a hugger."
+  },
+  {
+   "id": "flu-uncle-bhaskar",
+   "name": "Flu Uncle Bhaskar",
+   "role": "DRF",
+   "marquee": false,
+   "fictional": true,
+   "unhinged": true,
+   "stats": {
+    "combat": 32,
+    "stealth": 28,
+    "medic": 12,
+    "tech": 26,
+    "grit": 48
+   },
+   "photo": "/packs/zombie/flu-uncle-bhaskar.webp",
+   "blurb": "Insists it is just a seasonal flu. Offers the horde some kashayam.",
+   "fate": "offered the horde some kashayam. They declined."
+  },
+  {
+   "id": "jugaad-jagdish",
+   "name": "Jugaad Jagdish",
+   "role": "ENG",
+   "marquee": false,
+   "fictional": true,
+   "unhinged": true,
+   "stats": {
+    "combat": 36,
+    "stealth": 28,
+    "medic": 22,
+    "tech": 34,
+    "grit": 66
+   },
+   "photo": "/packs/zombie/jugaad-jagdish.webp",
+   "blurb": "Every barricade is held together by confidence and a lot of glue.",
+   "fate": "swore the barricade would hold. Mostly it did."
+  },
+  {
+   "id": "youtube-black-belt-kishore",
+   "name": "Black Belt Kishore",
+   "role": "FGT",
+   "marquee": false,
+   "fictional": true,
+   "unhinged": true,
+   "stats": {
+    "combat": 34,
+    "stealth": 14,
+    "medic": 22,
+    "tech": 40,
+    "grit": 44
+   },
+   "photo": "/packs/zombie/youtube-black-belt-kishore.webp",
+   "blurb": "YouTube black belt. Has watched 600 tutorials and thrown zero punches.",
+   "fate": "tried a flying kick he learned on YouTube."
   }
  ]
 }
