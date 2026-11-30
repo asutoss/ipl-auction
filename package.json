@@ -6,7 +6,7 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test test/e2e.test.js test/logic.test.js test/infra.test.js test/powers.test.js test/ui.test.js test/sounds.test.js test/sync.test.js test/flex-ar.test.js test/golden.test.js test/packs.test.js test/gauntlet.test.js test/zombie.test.js test/zombie-ui.test.js test/movie.test.js test/movie-ui.test.js test/zombie-fictional.test.js test/owner-label.test.js test/zombie-art.test.js"
+    "test": "node --test test/e2e.test.js test/logic.test.js test/infra.test.js test/powers.test.js test/ui.test.js test/sounds.test.js test/sync.test.js test/flex-ar.test.js test/golden.test.js test/packs.test.js test/gauntlet.test.js test/zombie.test.js test/zombie-ui.test.js test/movie.test.js test/movie-ui.test.js test/zombie-fictional.test.js test/owner-label.test.js test/zombie-art.test.js test/readable-labels.test.js"
   },
   "engines": {
     "node": ">=18"

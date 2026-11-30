@@ -1,0 +1,139 @@
+/* Readable labels for the themed packs (Zombie, Movie): icon + full word chips, labelled ring rows,
+   "best two + N more" stat lines, and the emote button docked in the bid bar.
+   Every rule is keyed on html[data-pack] other than "ipl", so IPL renders exactly as before. */
+
+html[data-pack]:not([data-pack="ipl"]) .rc-ico,
+html[data-pack]:not([data-pack="ipl"]) .rc-ico {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* Role chips and stat chips */
+html[data-pack]:not([data-pack="ipl"]) .role-chip,
+html[data-pack]:not([data-pack="ipl"]) .stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+html[data-pack]:not([data-pack="ipl"]) .role-chip .rc-ico { font-size: 1.15em; }
+html[data-pack]:not([data-pack="ipl"]) .tag .role-chip { font-size: 12px; }
+html[data-pack]:not([data-pack="ipl"]) .tag[class*="role-"] { padding: 4px 10px 4px 7px; text-transform: none; letter-spacing: 0; }
+html[data-pack]:not([data-pack="ipl"]) .tag .slot-sfx { margin-left: 4px; font-weight: 600; opacity: 0.85; font-size: 11px; }
+
+/* Lot card quota line + lobby composition */
+html[data-pack]:not([data-pack="ipl"]) .comp-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; }
+html[data-pack]:not([data-pack="ipl"]) .comp-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px 3px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07); color: var(--text);
+  font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; white-space: nowrap;
+}
+html[data-pack]:not([data-pack="ipl"]) .lot-quota { margin: 0 0 4px; }
+html[data-pack]:not([data-pack="ipl"]) .lot-line { margin: 0; text-align: center; font-size: 12px; }
+html[data-pack]:not([data-pack="ipl"]) .lobby-mode .comp-chips { display: inline; }
+html[data-pack]:not([data-pack="ipl"]) .lobby-mode .comp-chip { margin: 2px 2px; }
+html[data-pack]:not([data-pack="ipl"]) .game-mode small .comp-chips { flex-direction: column; align-items: flex-start; gap: 2px; justify-content: flex-start; }
+html[data-pack]:not([data-pack="ipl"]) .game-mode small .comp-chip { background: none; padding: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+
+/* Squad / cast rows and slot picker */
+html[data-pack]:not([data-pack="ipl"]) .slot { grid-template-columns: 100px minmax(0, 1fr) auto; }
+html[data-pack]:not([data-pack="ipl"]) .slot .r,
+html[data-pack]:not([data-pack="ipl"]) .pick-slot .r { font-size: 12px; letter-spacing: 0; color: var(--text); text-transform: none; }
+html[data-pack]:not([data-pack="ipl"]) .slot.empty .r { color: var(--muted); }
+html[data-pack]:not([data-pack="ipl"]) .slot .slot-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-pack]:not([data-pack="ipl"]) .pick-slot { grid-template-columns: 88px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+html[data-pack]:not([data-pack="ipl"]) .pick-slot .pick-hint { font-size: 9px; letter-spacing: 0.04em; }
+html[data-pack]:not([data-pack="ipl"]) .pick-slot .pick-name { min-width: 0; }
+html[data-pack]:not([data-pack="ipl"]) .pick-slot .r { font-size: 11.5px; }
+html[data-pack]:not([data-pack="ipl"]) .pick-slot .role-chip { font-size: 11.5px; gap: 3px; }
+html[data-pack]:not([data-pack="ipl"]) .pick-slot.is-open .pick-name { font-size: 12.5px; }
+
+/* Dense stat lines: best two in full words, "+N more" opens all of them */
+html[data-pack]:not([data-pack="ipl"]) .stat-line { display: inline; }
+html[data-pack]:not([data-pack="ipl"]) .stat-line .sl-best,
+html[data-pack]:not([data-pack="ipl"]) .stat-line .sl-all { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; vertical-align: middle; }
+html[data-pack]:not([data-pack="ipl"]) .stat-line .sl-all { display: none; }
+html[data-pack]:not([data-pack="ipl"]) .stat-line.is-open .sl-best { display: none; }
+html[data-pack]:not([data-pack="ipl"]) .stat-line.is-open .sl-all { display: inline-flex; }
+html[data-pack]:not([data-pack="ipl"]) .sl-stat { white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; text-transform: none; }
+html[data-pack]:not([data-pack="ipl"]) .sl-stat .rc-ico { margin-right: 3px; font-size: 13px; }
+html[data-pack]:not([data-pack="ipl"]) .sl-stat b { margin-left: 2px; font-weight: 700; color: var(--text); }
+html[data-pack]:not([data-pack="ipl"]) .sl-stat.is-best { color: var(--text); font-weight: 800; }
+html[data-pack]:not([data-pack="ipl"]) .sl-stat.is-best b { color: var(--gold); font-weight: 800; }
+html[data-pack]:not([data-pack="ipl"]) .stat-more {
+  display: inline-block; cursor: pointer; padding: 3px 8px; margin: -3px 0;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+  font-size: 11px; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--gold);
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-pack]:not([data-pack="ipl"]) .stat-more:active { background: rgba(255, 255, 255, 0.16); }
+html[data-pack]:not([data-pack="ipl"]) .stat-more:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+html[data-pack]:not([data-pack="ipl"]) .pick-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+html[data-pack]:not([data-pack="ipl"]) .pick-meta .pick-stats { flex: 1 1 100%; }
+html[data-pack]:not([data-pack="ipl"]) .sheet-player-stats .stat-line { display: block; }
+html[data-pack]:not([data-pack="ipl"]) .sheet-player-stats .stat-line .sl-best,
+html[data-pack]:not([data-pack="ipl"]) .sheet-player-stats .stat-line.is-open .sl-all { display: flex; }
+html[data-pack]:not([data-pack="ipl"]) .sheet-player-stats .stat-line.is-open .sl-best { display: none; }
+html[data-pack]:not([data-pack="ipl"]) .chai-peek-list .stat-line, html[data-pack]:not([data-pack="ipl"]) #samay-list .stat-line { display: block; margin-top: 3px; }
+
+/* Intro card + team strength icons */
+html[data-pack]:not([data-pack="ipl"]) .player-intro-stat > span { display: inline-flex; align-items: center; gap: 6px; }
+html[data-pack]:not([data-pack="ipl"]) .player-intro-stat > span .rc-ico { font-size: 15px; }
+html[data-pack]:not([data-pack="ipl"]) .sheet-strength span .rc-ico { font-size: 13px; }
+
+/* Ring tap: labelled rows (icon, full name, value), best two in bold */
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats {
+  display: flex; flex-direction: column; gap: 0; width: 100%; max-width: 128px; margin: 0 auto;
+}
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-inner { width: 78%; }
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats .hub-stat {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  text-align: left; padding: 1px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats .hub-stat:last-child { border-bottom: 0; }
+html[data-pack]:not([data-pack="ipl"]) .hub-rating.is-stats .hub-stat-label {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+  font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 600; white-space: nowrap;
+}
+html[data-pack]:not([data-pack="ipl"]) .hub-rating.is-stats .hub-stat-label .rc-ico { font-size: 12px; }
+html[data-pack]:not([data-pack="ipl"]) .hub-rating.is-stats .hub-stat-label .hs-word { overflow: hidden; text-overflow: ellipsis; }
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats .hub-stat-value { margin: 0; font-size: 15px; line-height: 1.15; color: var(--muted); font-family: var(--display); }
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats .hub-stat.is-best .hub-stat-label { color: var(--text); font-weight: 800; }
+html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats .hub-stat.is-best .hub-stat-value { color: var(--gold); font-weight: 800; }
+@media (max-width: 520px) {
+  html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats { grid-template-columns: none; gap: 0; }
+  html[data-pack]:not([data-pack="ipl"]) .hub.is-rating .hub-rating.is-stats .hub-stat-value { font-size: 15px; }
+}
+html[data-pack]:not([data-pack="ipl"]) .hub:not(.is-rating) .hub-name { font-size: clamp(13px, 8.6cqmin, 16px); line-height: 1.04; }
+html[data-pack]:not([data-pack="ipl"]) .hub:not(.is-rating) .hub-inner { gap: 0; }
+html[data-pack]:not([data-pack="ipl"]) .hub .hub-meta { margin-top: 0; }
+html[data-pack]:not([data-pack="ipl"]) .hub .hub-meta .tag[class*="role-"] { font-size: 10.5px; padding: 2px 8px 2px 5px; }
+html[data-pack]:not([data-pack="ipl"]) .hub .hub-meta .role-chip { font-size: 10.5px; gap: 3px; }
+
+/* Ring bubbles read "🥫50 · 5 left" */
+html[data-pack]:not([data-pack="ipl"]) .ring-bubble { white-space: nowrap; }
+
+/* Emote button: third button in the bid bar */
+html[data-pack]:not([data-pack="ipl"]) .emote-dock.is-docked {
+  position: static !important; inset: auto !important; right: auto !important; bottom: auto !important;
+  width: 46px; height: auto; align-self: stretch; display: grid; z-index: 8;
+}
+html[data-pack]:not([data-pack="ipl"]) .emote-dock.is-docked[hidden] { display: none; }
+html[data-pack]:not([data-pack="ipl"]) .emote-dock.is-docked .emote-btn { width: 46px; height: 100%; min-height: 44px; border-radius: 14px; }
+html[data-pack]:not([data-pack="ipl"]) .bid-box:has(.emote-dock .emote-popover:not([hidden])) { contain: none; }
+@media (max-width: 700px) {
+  html.is-auction:is([data-pack="zombie"], [data-pack="movie"]) .bid-box .bid-bar:has(.emote-dock.is-docked) {
+    grid-template-columns: 2fr 1fr 46px;
+    grid-template-areas:
+      "primary optout dock"
+      "extras extras extras";
+  }
+  html.is-auction:is([data-pack="zombie"], [data-pack="movie"]) .bid-box .bid-bar .emote-dock.is-docked { grid-area: dock; }
+}

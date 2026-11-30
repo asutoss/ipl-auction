@@ -9,7 +9,9 @@
  "currency": {
   "name": "crores",
   "short": "crores",
-  "singular": "crore"
+  "singular": "crore",
+  "icon": "₹",
+  "suffix": " cr"
  },
  "vocab": {
   "team": "studio",
@@ -28,64 +30,81 @@
    "id": "LED",
    "label": "lead",
    "title": "Lead",
-   "short": "LED"
+   "short": "LED",
+   "icon": "⭐",
+   "plural": "Leads"
   },
   {
    "id": "COL",
    "label": "co-lead",
    "title": "Co-lead",
-   "short": "CLD"
+   "short": "COL",
+   "icon": "🤝",
+   "plural": "Co-leads"
   },
   {
    "id": "VIL",
    "label": "villain",
    "title": "Villain",
-   "short": "VIL"
+   "short": "VIL",
+   "icon": "😈",
+   "plural": "Villains"
   },
   {
    "id": "CMD",
    "label": "comic relief",
    "title": "Comic Relief",
-   "short": "CMD"
+   "short": "CMD",
+   "icon": "🃏",
+   "plural": "Comic Relief"
   },
   {
    "id": "SUP",
    "label": "supporting actor",
    "title": "Supporting",
-   "short": "SUP"
+   "short": "SUP",
+   "icon": "👥",
+   "plural": "Supporting"
   },
   {
    "id": "CAM",
    "label": "cameo",
    "title": "Cameo",
-   "short": "CAM"
+   "short": "CAM",
+   "icon": "🎫",
+   "plural": "Cameos"
   }
  ],
  "stats": [
   {
    "id": "star",
    "label": "Star Power",
-   "short": "STR"
+   "short": "STR",
+   "icon": "🔥"
   },
   {
    "id": "acting",
    "label": "Acting",
-   "short": "ACT"
+   "short": "ACT",
+   "icon": "🎭"
   },
   {
    "id": "action",
    "label": "Action",
-   "short": "ACN"
+   "short": "ACN",
+   "icon": "💥"
   },
   {
    "id": "comedy",
    "label": "Comedy",
-   "short": "CMY"
+   "short": "CMY",
+   "icon": "😂"
   },
   {
    "id": "boxoffice",
-   "label": "Box-office pull",
-   "short": "BOX"
+   "label": "Box office",
+   "short": "BOX",
+   "icon": "💰"
   }
  ],
  "items": "items.json",

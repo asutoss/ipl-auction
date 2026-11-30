@@ -9,7 +9,9 @@
   "currency": {
     "name": "rations",
     "short": "rations",
-    "singular": "ration"
+    "singular": "ration",
+    "icon": "🥫",
+    "suffix": ""
   },
   "vocab": {
     "team": "camp",
@@ -28,58 +30,73 @@
       "id": "FGT",
       "label": "fighter",
       "title": "Fighter",
-      "short": "FGT"
+      "short": "FGT",
+      "icon": "🪓",
+      "plural": "Fighters"
     },
     {
       "id": "SCT",
       "label": "scout",
       "title": "Scout",
-      "short": "SCT"
+      "short": "SCT",
+      "icon": "🔭",
+      "plural": "Scouts"
     },
     {
       "id": "MED",
       "label": "medic",
       "title": "Medic",
-      "short": "MED"
+      "short": "MED",
+      "icon": "🩺",
+      "plural": "Medics"
     },
     {
       "id": "ENG",
       "label": "engineer",
       "title": "Engineer",
-      "short": "ENG"
+      "short": "ENG",
+      "icon": "🔧",
+      "plural": "Engineers"
     },
     {
       "id": "DRF",
       "label": "drifter",
       "title": "Drifter",
-      "short": "DRF"
+      "short": "DRF",
+      "icon": "🧭",
+      "plural": "Drifters"
     }
   ],
   "stats": [
     {
       "id": "combat",
       "label": "Combat",
-      "short": "CMB"
+      "short": "CMB",
+      "icon": "⚔️"
     },
     {
       "id": "stealth",
       "label": "Stealth",
-      "short": "STL"
+      "short": "STL",
+      "icon": "👣"
     },
     {
       "id": "medic",
-      "label": "Medic",
-      "short": "MED"
+      "label": "First aid",
+      "short": "MED",
+      "icon": "🩹"
     },
     {
       "id": "tech",
       "label": "Tech",
-      "short": "TEC"
+      "short": "TEC",
+      "icon": "🔌"
     },
     {
       "id": "grit",
       "label": "Grit",
-      "short": "GRT"
+      "short": "GRT",
+      "icon": "💪"
     }
   ],
   "items": "items.json",

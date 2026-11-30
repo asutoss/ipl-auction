@@ -241,11 +241,82 @@ function packStats() {
   return p && Array.isArray(p.stats) && p.stats.length ? p.stats : null;
 }
 
+/** True for themed packs whose roles and stats carry an `icon` (Zombie, Movie). IPL never does. */
+function packHasIcons() {
+  const p = curPack();
+  return Boolean(p && p.id !== "ipl" && Array.isArray(p.roles) && p.roles.some((r) => r && r.icon));
+}
+
+/** Icon + full word chip for a role code ("🪓 Fighter"); the plain short code where the pack has no icons (IPL). */
+function roleChipHtml(role) {
+  const r = packRole(role);
+  if (!packHasIcons() || !r || !r.icon) return esc(roleShort(role));
+  return `<span class="role-chip"><span class="rc-ico" aria-hidden="true">${esc(r.icon)}</span><span class="rc-word">${esc(r.title || r.label || role)}</span></span>`;
+}
+
+/** Icon + full name for a stat ("💥 Action"). Plain short code without icons. */
+function statChipHtml(d) {
+  if (!packHasIcons() || !d || !d.icon) return esc(d ? d.short : "");
+  return `<span class="stat-chip"><span class="rc-ico" aria-hidden="true">${esc(d.icon)}</span><span class="sc-word">${esc(d.label)}</span></span>`;
+}
+
+/** "2 Fighters · 1 Scout" as role chips for icon packs; the server's code label for IPL. */
+function compositionHtml(mode) {
+  const m = mode || {};
+  const p = curPack();
+  if (!packHasIcons() || !m.quota || !p || !Array.isArray(p.roles)) return esc(m.compositionLabel || "");
+  const chips = p.roles
+    .filter((r) => (Number(m.quota[r.id]) || 0) > 0)
+    .map((r) => {
+      const n = Number(m.quota[r.id]);
+      return `<span class="comp-chip"><span class="rc-ico" aria-hidden="true">${esc(r.icon || "")}</span>${n} ${esc(n === 1 ? (r.title || r.label) : (r.plural || `${r.title || r.label}s`))}</span>`;
+    });
+  return chips.length ? `<span class="comp-chips">${chips.join("")}</span>` : esc(m.compositionLabel || "");
+}
+
+/** Which dense stat lines the player has expanded ("+3 more"), kept across re-renders. */
+const statLinesOpen = new Set();
+
+/**
+ * Dense stat line. Icon packs show the best two stats in full words with a "+N more" tap that
+ * opens all of them; everything else (IPL) keeps the plain short-code line.
+ */
+function statLineHtml(p, ctx) {
+  const defs = packStats();
+  if (!packHasIcons() || !defs || !p || !p.stats) return esc(statLine(p));
+  const rows = defs.map((d, i) => ({ d, i, v: Number(p.stats[d.id]) || 0 }));
+  const bestIds = new Set([...rows].sort((a, b) => b.v - a.v || a.i - b.i).slice(0, 2).map((r) => r.d.id));
+  const one = (r, bold) => `<span class="sl-stat${bold ? " is-best" : ""}"><span class="rc-ico" aria-hidden="true">${esc(r.d.icon || "")}</span>${esc(r.d.label)} <b>${r.v}</b></span>`;
+  const best = rows.filter((r) => bestIds.has(r.d.id)).sort((a, b) => b.v - a.v || a.i - b.i);
+  const key = `${ctx || "s"}:${p.id || p.name || ""}`;
+  const open = statLinesOpen.has(key);
+  const more = rows.length - best.length;
+  return `<span class="stat-line${open ? " is-open" : ""}" data-stat-key="${esc(key)}"><span class="sl-best">${best.map((r) => one(r, true)).join("")}${more > 0 ? `<span class="stat-more" role="button" tabindex="0" aria-expanded="${open ? "true" : "false"}" aria-label="Show all ${rows.length} stats">+${more} more</span>` : ""}</span><span class="sl-all">${rows.map((r) => one(r, bestIds.has(r.d.id))).join("")}<span class="stat-more" role="button" tabindex="0" aria-expanded="${open ? "true" : "false"}" aria-label="Show fewer stats">less</span></span></span>`;
+}
+
+function toggleStatLine(el) {
+  const line = el && el.closest(".stat-line");
+  if (!line) return;
+  const key = line.getAttribute("data-stat-key");
+  const open = !line.classList.contains("is-open");
+  line.classList.toggle("is-open", open);
+  line.querySelectorAll(".stat-more").forEach((m) => m.setAttribute("aria-expanded", open ? "true" : "false"));
+  if (open) statLinesOpen.add(key); else statLinesOpen.delete(key);
+}
+
 /** "CMB 80 · STL 55 …" for stat items, "Bat 80 · Bowl 70" for IPL. */
 function statLine(p) {
   const defs = packStats();
   if (defs && p && p.stats) return defs.map((d) => `${d.short} ${p.stats[d.id]}`).join(" · ");
   return `Bat ${p.batting} · Bowl ${p.bowling}`;
+}
+
+/** Ring bubble currency for icon packs ("🥫50", "₹58 cr"); empty for IPL so its bubbles stay "50p". */
+function bubbleCurrency() {
+  const p = curPack();
+  const c = p && p.id !== "ipl" && p.currency;
+  if (!c || !c.icon) return {};
+  return { icon: c.icon, suffix: c.suffix || "", needWord: "left" };
 }
 
 function currencyWords() {
@@ -650,13 +721,13 @@ function slotPickerRows(you, sc) {
     for (let i = 0; i < n; i++) {
       const e = have[i];
       if (e) {
-        rows.push(`<div class="pick-slot is-filled" data-role="${esc(role)}"><span class="r">${esc(roleShort(role))}</span><span class="pick-name">${esc(e.player.name)}</span></div>`);
+        rows.push(`<div class="pick-slot is-filled" data-role="${esc(role)}"><span class="r">${roleChipHtml(role)}</span><span class="pick-name">${esc(e.player.name)}</span></div>`);
       } else if (sc.openSlots.includes(role)) {
         const def = sc.defaultSlot === role && !suggested;
         if (def) suggested = true;
-        rows.push(`<button type="button" class="pick-slot is-open${def ? " is-default" : ""}" data-slot="${esc(role)}" data-role="${esc(role)}"><span class="r">${esc(roleShort(role))}</span><span class="pick-name">${esc(packUi("slotPick", {}).open || "Open · tap to place")}</span>${def ? '<span class="pick-hint">Suggested</span>' : ""}</button>`);
+        rows.push(`<button type="button" class="pick-slot is-open${def ? " is-default" : ""}" data-slot="${esc(role)}" data-role="${esc(role)}"><span class="r">${roleChipHtml(role)}</span><span class="pick-name">${esc(packUi("slotPick", {}).open || "Open · tap to place")}</span>${def ? '<span class="pick-hint">Suggested</span>' : ""}</button>`);
       } else {
-        rows.push(`<div class="pick-slot is-locked" data-role="${esc(role)}"><span class="r">${esc(roleShort(role))}</span><span class="pick-name">${esc(packUi("slotPick", {}).keeper || "Open · keeper only")}</span></div>`);
+        rows.push(`<div class="pick-slot is-locked" data-role="${esc(role)}"><span class="r">${roleChipHtml(role)}</span><span class="pick-name">${esc(packUi("slotPick", {}).keeper || "Open · keeper only")}</span></div>`);
       }
     }
     return `<div class="pick-group"><p class="pick-group-title">${esc(title)}</p>${rows.join("")}</div>`;
@@ -1075,8 +1146,11 @@ function syncWaitModal() {
         for (const pl of peek) {
           if (pl.hidden) html += `<li class="is-vfx">${esc(pl.name)}</li>`;
           else {
+            const iconPack = packHasIcons() && pl.stats && packStats();
             const ratings = pl.stats && packStats() ? statLine(pl) : [pl.batting != null ? `Bat ${pl.batting}` : null, pl.bowling != null ? `Bowl ${pl.bowling}` : null, pl.fielding != null ? `Field ${pl.fielding}` : null].filter(Boolean).join(" · ");
-            html += `<li><strong>${esc(pl.name)}</strong> · ${esc(pl.role || "")}${pl.overseas ? " · OS" : ""}${ratings ? ` · ${esc(ratings)}` : ""}</li>`;
+            html += iconPack
+              ? `<li><strong>${esc(pl.name)}</strong> · ${roleChipHtml(pl.role)} · ${statLineHtml(pl, "chai")}</li>`
+              : `<li><strong>${esc(pl.name)}</strong> · ${esc(pl.role || "")}${pl.overseas ? " · OS" : ""}${ratings ? ` · ${esc(ratings)}` : ""}</li>`;
           }
         }
         html += `</ol></div>`;
@@ -1141,6 +1215,7 @@ function syncSamayPreview() {
   if (!list) return;
   list.innerHTML = preview.map((p) => {
     if (p.hidden) return `<li class="is-vfx">${esc(p.name)}</li>`;
+    if (packHasIcons() && p.stats && packStats()) return `<li><strong>${esc(p.name)}</strong> · ${roleChipHtml(p.role)} · ${statLineHtml(p, "samay")}</li>`;
     return `<li><strong>${esc(p.name)}</strong> · ${esc(roleShort(p.role))}${p.overseas ? " · OS" : ""} · ${esc(statLine(p))}</li>`;
   }).join("");
 }
@@ -1202,7 +1277,7 @@ function fillPlayerIntro() {
   if (stats) {
     stats.hidden = hidden;
     stats.innerHTML = hidden ? "" : `
-      ${packStats() ? packStats().map((d) => `<div class="player-intro-stat"><span>${esc(d.label)}</span><strong>${esc(p.stats ? p.stats[d.id] : "—")}</strong>${meter(p.stats ? p.stats[d.id] : 0)}</div>`).join("") : `<div class="player-intro-stat"><span>Batting</span><strong>${esc(p.batting)}</strong>${meter(p.batting)}</div>
+      ${packStats() ? packStats().map((d) => `<div class="player-intro-stat"><span>${packHasIcons() && d.icon ? `<span class="rc-ico" aria-hidden="true">${esc(d.icon)}</span>` : ""}${esc(d.label)}</span><strong>${esc(p.stats ? p.stats[d.id] : "—")}</strong>${meter(p.stats ? p.stats[d.id] : 0)}</div>`).join("") : `<div class="player-intro-stat"><span>Batting</span><strong>${esc(p.batting)}</strong>${meter(p.batting)}</div>
       <div class="player-intro-stat"><span>Bowling</span><strong>${esc(p.bowling)}</strong>${meter(p.bowling)}</div>`}
     `;
   }
@@ -1276,13 +1351,16 @@ function lotBlurbHtml(p) {
 }
 
 function roleTag(role) {
-  return `<span class="tag role-${esc(role)}">${esc(roleShort(role))}</span>`;
+  return `<span class="tag role-${esc(role)}">${roleChipHtml(role)}</span>`;
 }
 
 /** Role tag for a squad entry; a Rapid/Bullet all-rounder also shows which spot he fills. */
 function roleTagFor(entry) {
   const role = entry && entry.player && entry.player.role;
   if (role === flexRoleId() && entry.slot) {
+    if (packHasIcons()) {
+      return `<span class="tag role-${esc(role)}" title="Fills a ${esc(slotLabel(entry.slot))} spot">${roleChipHtml(role)} <span class="slot-sfx">as ${esc(roleTitle(entry.slot))}</span></span>`;
+    }
     const sfx = packId() === "ipl" ? (entry.slot === "BOWL" ? "bowl" : "bat") : roleShort(entry.slot).toLowerCase();
     return `<span class="tag role-${esc(role)}" title="Fills a ${esc(slotLabel(entry.slot))} spot">${esc(roleShort(role))} <span class="slot-sfx">· ${esc(sfx)}</span></span>`;
   }
@@ -1340,7 +1418,7 @@ function gameModeCards() {
     return `<button type="button" class="game-mode ${on ? "selected" : ""}" data-mode="${id}" role="radio" aria-checked="${on ? "true" : "false"}">
       <strong>${esc(m.name)}</strong>
       <span class="game-mode-size">${m.squadSize}-${esc(packId() === "ipl" ? "player" : (packUi("introNoun", "player")))} squad</span>
-      <small>${esc(m.compositionLabel)}</small>
+      <small>${compositionHtml(m)}</small>
     </button>`;
   }).join("");
 }
@@ -1447,7 +1525,7 @@ function applyPackShell() {
 function configurePack() {
   const pack = curPack();
   if (window.IplState && IplState.configure) IplState.configure(state && state.mode, pack);
-  if (window.IplRing && IplRing.configure) IplRing.configure({ flexRole: flexRoleId(), plural: currencyWords().plural });
+  if (window.IplRing && IplRing.configure) IplRing.configure({ flexRole: flexRoleId(), plural: currencyWords().plural, ...bubbleCurrency() });
   applyPackShell();
 }
 
@@ -1749,7 +1827,7 @@ function lobbyView() {
       <div class="lobby-settings">
         ${themeLobbyHtml(isHost)}
         ${modeSelectHtml(isHost, mode)}
-        <p class="lobby-mode">${esc(mode.name)} · ${esc(mode.compositionLabel)}${mode.flexAR ? ` · 1 ${esc(flexNounText())} may fill a ${esc(flexSlotsPhrase())} spot` : ""}</p>
+        <p class="lobby-mode">${esc(mode.name)} · ${compositionHtml(mode)}${mode.flexAR ? ` · 1 ${esc(flexNounText())} may fill a ${esc(flexSlotsPhrase())} spot` : ""}</p>
         ${purseSelect}
         ${timerSelect}
       </div>
@@ -1795,29 +1873,36 @@ function slotRows(franchise) {
         const isAr = Boolean(flex && slot.player.role === flexRoleId());
         rows.push({
           role,
-          label: isAr ? roleShort(flexRoleId()) : roleShort(role),
+          label: isAr ? roleChipHtml(flexRoleId()) : roleChipHtml(role),
           filled: true,
           name: slot.player.name,
           cap: Boolean(slot.isCaptain),
           price: money(slot.priceLakhs),
         });
       } else {
-        rows.push({ role, label: roleShort(role), filled: false, name: "Open slot", cap: false, price: "—" });
+        rows.push({ role, label: roleChipHtml(role), filled: false, name: "Open slot", cap: false, price: "—" });
       }
     }
   }
   return rows;
 }
 
+/** The two highest stat ids on an item, for the bold rows in the ring tap. */
+function hubBestStats(p) {
+  const defs = packStats();
+  if (!defs || !p || !p.stats) return new Set();
+  return new Set(defs.map((d, i) => ({ id: d.id, i, v: Number(p.stats[d.id]) || 0 })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, 2).map((r) => r.id));
+}
+
 function slotHtml(row) {
   if (row.filled) {
     return `<div class="slot" data-role="${esc(row.role)}" data-filled="1">
-            <span class="r">${esc(row.label || row.role)}</span>
+            <span class="r">${row.label || esc(row.role)}</span>
             <span class="slot-name">${esc(row.name)}${row.cap ? ' <span class="cap">CAP</span>' : ""}</span>
             <span class="slot-price">${esc(row.price)}</span>
           </div>`;
   }
-  return `<div class="slot empty" data-role="${esc(row.role)}" data-filled="0"><span class="r">${esc(row.label || row.role)}</span><span class="slot-name">Open slot</span><span class="slot-price">—</span></div>`;
+  return `<div class="slot empty" data-role="${esc(row.role)}" data-filled="0"><span class="r">${row.label || esc(row.role)}</span><span class="slot-name">Open slot</span><span class="slot-price">—</span></div>`;
 }
 
 function squadSlots(franchise) {
@@ -2315,7 +2400,9 @@ function auctionView() {
     <div>${banner}</div>
     <section class="auction-layout">
       <div class="panel player-card ${p.vfxHidden ? "is-vfx" : ""} ${isMarqueePlayer(p) ? "is-marquee" : ""}">
-        <p class="lede">${esc(modeInfo().compositionLabel)} · ${a.lotId && a.lotTotal ? `Lot ${a.lotId} of ${a.lotTotal}` : a.lotId ? `Lot ${a.lotId}` : "On the block"} · starts at ${money(a.startBidLakhs != null ? a.startBidLakhs : 1)}</p>
+        ${packHasIcons()
+          ? `<div class="lot-quota">${compositionHtml(modeInfo())}</div><p class="lede lot-line">${a.lotId && a.lotTotal ? `Lot ${a.lotId} of ${a.lotTotal}` : a.lotId ? `Lot ${a.lotId}` : "On the block"} · starts at ${money(a.startBidLakhs != null ? a.startBidLakhs : 1)}</p>`
+          : `<p class="lede">${esc(modeInfo().compositionLabel)} · ${a.lotId && a.lotTotal ? `Lot ${a.lotId} of ${a.lotTotal}` : a.lotId ? `Lot ${a.lotId}` : "On the block"} · starts at ${money(a.startBidLakhs != null ? a.startBidLakhs : 1)}</p>`}
         <div class="live-bid-wrap">${liveBidHtml(a)}</div>
         ${you ? lowBudgetBannerHtml(you) : ""}
         ${lotBlurbHtml(p)}
@@ -2342,7 +2429,7 @@ function auctionView() {
                     ${p.vfxHidden ? `<span class="tag vfx-tag">VFX</span>` : `${roleTag(p.role)}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`}
                   </div>
                 </div>
-                ${p.vfxHidden ? "" : packStats() ? `<div class="hub-rating is-stats" id="hub-rating">${packStats().map((d) => `<div class="hub-stat"><p class="hub-stat-label">${esc(d.short)}</p><p class="hub-stat-value">${p.stats && p.stats[d.id] != null ? esc(p.stats[d.id]) : "—"}</p></div>`).join("")}</div>` : `<div class="hub-rating${p.role === "WK" ? " is-wk" : ""}" id="hub-rating">
+                ${p.vfxHidden ? "" : packStats() ? `<div class="hub-rating is-stats" id="hub-rating">${packStats().map((d) => `<div class="hub-stat${hubBestStats(p).has(d.id) ? " is-best" : ""}"><p class="hub-stat-label">${packHasIcons() && d.icon ? `<span class="rc-ico" aria-hidden="true">${esc(d.icon)}</span><span class="hs-word">${esc(d.label)}</span>` : esc(d.short)}</p><p class="hub-stat-value">${p.stats && p.stats[d.id] != null ? esc(p.stats[d.id]) : "—"}</p></div>`).join("")}</div>` : `<div class="hub-rating${p.role === "WK" ? " is-wk" : ""}" id="hub-rating">
                     <div class="hub-stat">
                       <p class="hub-stat-label">Bat</p>
                       <p class="hub-stat-value">${p.batting != null ? p.batting : "—"}</p>
@@ -2565,7 +2652,9 @@ function syncBidActions(a) {
     lastAuctionPatch.bidRebuilt = false;
     return;
   }
+  parkEmoteDock();
   actions.innerHTML = bidButtonsHtml(a);
+  syncEmoteDock();
 }
 
 function syncPowerButton() {
@@ -2628,7 +2717,10 @@ function syncSideSlots(you) {
     el.classList.toggle("empty", !row.filled);
     el.setAttribute("data-filled", row.filled ? "1" : "0");
     const role = el.querySelector(".r");
-    if (role) role.textContent = row.label || row.role;
+    if (role) {
+      const html = row.label || esc(row.role);
+      if (role.dataset.rowHtml !== html) { role.innerHTML = html; role.dataset.rowHtml = html; }
+    }
     let name = el.querySelector(".slot-name") || el.children[1];
     if (name) {
       if (row.filled) name.innerHTML = `${esc(row.name)}${row.cap ? ' <span class="cap">CAP</span>' : ""}`;
@@ -2964,7 +3056,9 @@ function captainView() {
       (s) => {
         const selected = you && you.captainId === s.player.id;
         const title = selected && !gauntlet ? captainRevealText(s.player.name, you) : s.player.name;
-        const meta = selected ? "" : `<div class="lede" style="margin:4px 0 0">${esc(roleShort(s.player.role))} · ${esc(packStats() ? statLine(s.player) : `bat ${s.player.batting} · bowl ${s.player.bowling}`)}</div>`;
+        const meta = selected ? "" : packHasIcons() && packStats() && s.player.stats
+          ? `<div class="lede pick-meta" style="margin:4px 0 0">${roleChipHtml(s.player.role)} <span class="pick-stats">${statLineHtml(s.player, "pick")}</span></div>`
+          : `<div class="lede" style="margin:4px 0 0">${esc(roleShort(s.player.role))} · ${esc(packStats() ? statLine(s.player) : `bat ${s.player.batting} · bowl ${s.player.bowling}`)}</div>`;
         return `
       <button class="pick ${selected ? "selected" : ""}" data-captain="${esc(s.player.id)}">
         <strong>${esc(title)}</strong>
@@ -3580,15 +3674,15 @@ function playerStatLines(slot) {
 }
 
 
-function strengthStat(label, value) {
+function strengthStat(label, value, icon) {
   if (value == null || value === "") return "";
-  return `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`;
+  return `<div><span>${icon ? `<span class="rc-ico" aria-hidden="true">${esc(icon)}</span> ` : ""}${esc(label)}</span><strong>${esc(String(value))}</strong></div>`;
 }
 
 function strengthBreakdownHtml(team) {
   if (!team) return "";
   if (team.statTotals && packStats()) {
-    return `<div class="sheet-strength">${packStats().map((d) => strengthStat(d.label, Math.round(team.statTotals[d.id] || 0))).join("")}</div>`;
+    return `<div class="sheet-strength">${packStats().map((d) => strengthStat(d.label, Math.round(team.statTotals[d.id] || 0), packHasIcons() ? d.icon : "")).join("")}</div>`;
   }
   const bat = team.battingStrength;
   const bowl = team.bowlingStrength;
@@ -3618,7 +3712,9 @@ function fillResultsTeamSheet(name) {
   const rows = (team.squad || []).map((s) => {
     const p = s.player || {};
     const shotId = `sheet-shot-${esc(p.id || "")}`;
-    const lines = playerStatLines(s).map((l) => `<span>${esc(l)}</span>`).join("");
+    const lines = packHasIcons() && packStats() && p.stats
+      ? `<span>${statLineHtml(p, "sheet")}</span>`
+      : playerStatLines(s).map((l) => `<span>${esc(l)}</span>`).join("");
     const top = s.isTopPerformer || (team.topPerformerId && p.id === team.topPerformerId);
     return `<li class="sheet-player ${top ? "is-top" : ""}">
       <div class="sheet-shot" id="${shotId}"></div>
@@ -3968,13 +4064,19 @@ function ensureEmoteDock() {
   return dock;
 }
 
+/** Put the emote dock back on <body> before a re-render can destroy the bar it sits in. */
+function parkEmoteDock() {
+  const dock = document.getElementById("emote-dock");
+  if (dock && dock.parentElement !== document.body) document.body.appendChild(dock);
+}
+
 function syncEmoteDock() {
   const dock = ensureEmoteDock();
   const show = Boolean(state && state.phase === "auction" && state.you);
   dock.hidden = !show;
   if (!show) {
     closeEmotePicker();
-    dock.classList.remove("is-fixed");
+    dock.classList.remove("is-fixed", "is-docked");
     if (dock.parentElement !== document.body) document.body.appendChild(dock);
     return;
   }
@@ -3983,8 +4085,22 @@ function syncEmoteDock() {
     dock.innerHTML = emotePickerHtml();
     dock.dataset.lines = linesKey;
   }
-  if (dock.parentElement !== document.body) document.body.appendChild(dock);
-  dock.classList.add("is-fixed");
+  // Themed packs: the dock is the third button in the bid bar, so it never floats over content.
+  const bar = packHasIcons() ? document.getElementById("bid-actions") : null;
+  if (bar) {
+    if (dock.parentElement !== bar) bar.appendChild(dock);
+    dock.classList.add("is-docked");
+    dock.classList.remove("is-fixed");
+  } else {
+    if (dock.parentElement !== document.body) document.body.appendChild(dock);
+    dock.classList.remove("is-docked");
+    dock.classList.add("is-fixed");
+    // Themed packs have no floating button over a reveal card: it returns with the next bid bar.
+    if (packHasIcons() && document.querySelector(".sold-modal:not([hidden])")) {
+      dock.hidden = true;
+      closeEmotePicker();
+    }
+  }
   const btn = document.getElementById("emote-btn");
   if (btn) btn.disabled = false;
   const pop = document.getElementById("emote-popover");
@@ -4171,6 +4287,22 @@ async function sendEmote(id) {
 function wireGlobal() {
   if (wireGlobal.done) return;
   wireGlobal.done = true;
+  // "+N more" on dense stat lines: capture phase, so a tap never also picks the leader / opens a card.
+  document.addEventListener("click", (e) => {
+    const more = e.target.closest && e.target.closest(".stat-more");
+    if (!more) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleStatLine(more);
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const more = e.target.closest && e.target.closest(".stat-more");
+    if (!more) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleStatLine(more);
+  }, true);
   document.addEventListener("click", async (e) => {
     if (e.target.closest("#open-rules")) {
       e.preventDefault();
@@ -4394,6 +4526,7 @@ function queueLotIntoView() {
 }
 
 function render() {
+  parkEmoteDock();
   if (window.IplPackArt) queueMicrotask(IplPackArt.cleanup);
   const phaseNow = state && state.code ? state.phase : null;
   if (phaseNow !== lastRenderedPhase) {

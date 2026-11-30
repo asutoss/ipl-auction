@@ -85,10 +85,14 @@
   }
 
   // Flex role and currency word follow the theme pack (set by the app; IPL keeps AR and pts).
-  const packCfg = { flexRole: "AR", plural: "pts" };
+  const packCfg = { flexRole: "AR", plural: "pts", icon: "", suffix: "", needWord: "" };
   function configure(next) {
     packCfg.flexRole = (next && next.flexRole) || "AR";
     packCfg.plural = (next && next.plural) || "pts";
+    // Themed packs spell the bubble out ("🥫50 · 5 left", "₹58 cr · 5 left"); IPL keeps "50p · 5".
+    packCfg.icon = (next && next.icon) || "";
+    packCfg.suffix = (next && next.icon && next.suffix) || "";
+    packCfg.needWord = (next && next.icon && next.needWord) || "";
   }
 
   function reserveAfterBid(team, opts) {
@@ -132,13 +136,13 @@
       if (Number.isFinite(minBid) && purse != null && purse < minBid) tone = "danger";
       else if (Number.isFinite(minBid) && purse != null && purse - minBid < reserveAfterBid(team, opts)) tone = "warn";
     }
-    const shortPurse = purse == null ? "—" : `${purse}${String(packCfg.plural || "p").charAt(0)}`;
+    const shortPurse = purse == null ? "—" : packCfg.icon ? `${packCfg.icon}${purse}${packCfg.suffix}` : `${purse}${String(packCfg.plural || "p").charAt(0)}`;
     let shortNeed;
     if (banned) shortNeed = "Ban";
     else if (eliminated) shortNeed = "Out";
     else if (complete) shortNeed = "✓";
     else if (need == null) shortNeed = "";
-    else shortNeed = String(need);
+    else shortNeed = packCfg.needWord ? `${need} ${packCfg.needWord}` : String(need);
     const text = needLabel ? `${purseLabel} · ${needLabel}` : purseLabel;
     const shortText = shortNeed ? `${shortPurse} · ${shortNeed}` : shortPurse;
     return { purse, purseLabel, shortPurse, need, needLabel, shortNeed, complete, muted, banned, eliminated, tone, text, shortText };
@@ -779,7 +783,8 @@
   function layoutObstacles() {
     const live = boxOf(document.querySelector(".live-bid") || document.getElementById("live-bid"));
     const bid = boxOf(document.getElementById("bid-box") || document.querySelector(".bid-box"));
-    const dock = boxOf(document.querySelector(".emote-dock"));
+    // A docked emote button lives inside the bid bar, which is already a wall.
+    const dock = boxOf(document.querySelector(".emote-dock:not(.is-docked)"));
     return { live, bid, dock };
   }
 
