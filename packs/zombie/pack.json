@@ -574,6 +574,71 @@
         "Engineers"
       ]
     ],
-    "statLabel": "Survival stats"
+    "statLabel": "Survival stats",
+    "art": {
+      "base": "/packs/zombie/art",
+      "player": "/vendor/lottie_light.min.js",
+      "restAt": 0.02,
+      "lottie": {
+        "moon": "lottie/night-moon.json",
+        "tent": "lottie/campfire-tent.json",
+        "alarm": "lottie/alarm.json",
+        "radioactive": "lottie/radioactive.json",
+        "biohazard": "lottie/biohazard.json",
+        "sunrise": "lottie/sunrise.json",
+        "trophy": "lottie/trophy.json"
+      },
+      "images": {
+        "sky": "img/night-sky.webp",
+        "fog": "img/fog.webp",
+        "skyline": "img/skyline.webp",
+        "walk1": "img/zombie-walk1.webp",
+        "walk2": "img/zombie-walk2.webp"
+      },
+      "icons": {
+        "zombie-hand": "icons/raise-zombie.svg",
+        "fence": "icons/wooden-fence.svg",
+        "barricade": "icons/barricade.svg",
+        "bunker": "icons/bunker.svg",
+        "skull": "icons/death-skull.svg",
+        "medkit": "icons/first-aid-kit.svg",
+        "radio": "icons/radio-tower.svg"
+      },
+      "emoji": {
+        "zombie": "emoji/fluent-person-zombie.svg"
+      },
+      "scenarioIcons": {
+        "supermarket": "barricade",
+        "bridge": "fence",
+        "hospital": "medkit",
+        "tower": "radio",
+        "highway": "barricade",
+        "sewer": "zombie-hand",
+        "quarantine": "bunker",
+        "armoury": "bunker",
+        "outbreak": "medkit",
+        "fuel": "fence",
+        "watch": "fence",
+        "rooftop": "radio",
+        "horde": "zombie-hand"
+      },
+      "hordeScenarios": [
+        "highway",
+        "armoury",
+        "quarantine",
+        "outbreak",
+        "sewer"
+      ],
+      "lobby": {
+        "heading": "Last Light",
+        "line": "Fill the camp, then survive seven nights."
+      },
+      "credits": [
+        "Icons: game-icons.net by Delapouite, Lorc, Quoting, Sbed and Skoll, CC BY 3.0 (creativecommons.org/licenses/by/3.0).",
+        "Animated emoji (alarm light, radioactive, biohazard, sunrise, trophy): Noto Emoji Animation by Google, CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
+        "Night moon and campfire tent animations: LottieFiles (Prasil Lakshmanan, Anna), Lottie Simple License.",
+        "Zombie sprites: Kenney (CC0). Fog: LFA (CC0). Moon and Colombo skyline photos: Wikimedia Commons (CC0). Zombie emoji: Microsoft Fluent Emoji (MIT). Animation player: lottie-web (MIT)."
+      ]
+    }
   }
 }

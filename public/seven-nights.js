@@ -124,7 +124,7 @@
         cls = "is-hit";
         chip = `<span class="nights-chip hit">-${row.damage} HP</span>`;
       }
-      const lost = row && row.lost ? `<p class="nights-lost">&#9760; ${row.lost.fate ? `${esc(row.lost.name)} ${esc(row.lost.fate)}` : `Lost ${esc(row.lost.name)}`}</p>` : "";
+      const lost = row && row.lost ? `<p class="nights-lost"><span class="skull-glyph" aria-hidden="true">&#9760;</span> ${row.lost.fate ? `${esc(row.lost.name)} ${esc(row.lost.fate)}` : `Lost ${esc(row.lost.name)}`}</p>` : "";
       const to = hpPct(s.hp, s.startHp);
       const from = wasOut ? 0 : (ctx.settled ? to : hpPct(s.prevHp, s.startHp));
       return `<li class="nights-row ${cls}" data-team-name="${esc(team.name)}" tabindex="0" role="button" style="--c:${esc(team.text || team.color || "#ff7a1a")}">
@@ -138,7 +138,7 @@
       ? `<div class="nights-fallen"><p class="kicker">Fallen so far</p><ul>${fallen.map((f) => `<li><span>N${f.night}</span> ${esc(f.name)} <small>${esc(f.team)}</small></li>`).join("")}</ul></div>`
       : "";
     const last = shown >= n;
-    return `<section class="nights panel${boss ? " is-boss" : ""}" aria-live="polite">
+    return `<section class="nights panel${boss ? " is-boss" : ""}" aria-live="polite" data-scene="${boss ? "boss" : "night"}" data-scenario="${esc(beat.scenario.id || "")}" data-night="${shown}">
       ${progressHtml(t, shown)}
       <p class="kicker nights-kicker">${boss ? "Final night" : `Night ${shown} of ${n}`}</p>
       <h2 class="nights-title">${esc(beat.scenario.name)}</h2>
@@ -157,7 +157,7 @@
   function introHtml(ctx) {
     const { t } = ctx;
     const n = nightCount(t);
-    return `<section class="nights panel nights-intro">
+    return `<section class="nights panel nights-intro" data-scene="intro">
       <p class="kicker">The squads are set</p>
       <h2 class="nights-title">The ${n === 7 ? "Seven" : n} Nights</h2>
       <p class="nights-text">Every camp faces the same horde, one night at a time. HP is what you can lose. Lose every survivor, or all your HP, and the camp is overrun.</p>
@@ -208,7 +208,7 @@
           <p class="nights-text">${esc(champ ? `${champ.name} lasted longest.` : "")}</p>
         </div>`;
     const total = (t.positions || []).reduce((s, p) => s + (p.lost || []).length, 0);
-    return `<section class="nights panel nights-final">
+    return `<section class="nights panel nights-final" data-scene="final" data-dawn="${survivors.length ? "1" : "0"}">
       ${hero}
       <p class="nights-sum">${total} survivor${total === 1 ? "" : "s"} lost across ${n} nights</p>
       <ol class="nights-ranking">${rows}</ol>

@@ -48,7 +48,8 @@ function loadScript(src) {
   const already =
     (src.indexOf("final-match") !== -1 && window.IplFinal) ||
     (src.indexOf("share-results") !== -1 && window.IplShareResults) ||
-    (src.indexOf("booster-shop") !== -1 && window.IplBoosterShop);
+    (src.indexOf("booster-shop") !== -1 && window.IplBoosterShop) ||
+    (src.indexOf("pack-art") !== -1 && window.IplPackArt);
   if (already) {
     phaseScriptLoads[src] = Promise.resolve();
     return phaseScriptLoads[src];
@@ -77,6 +78,8 @@ function phaseScriptSrcs(st) {
   if (st.phase === "simulating" || st.phase === "results") {
     out.push("/final-match.js", "/share-results.js");
   }
+  // Themes that ship art (Zombie) fetch its small helper for the lobby and the finale; IPL and Movie never do.
+  if (packArtConfig() && (st.phase === "lobby" || st.phase === "simulating" || st.phase === "results")) out.push("/pack-art.js");
   return out;
 }
 
@@ -85,6 +88,7 @@ function missingPhaseScripts(st) {
     if (src.indexOf("final-match") !== -1) return !window.IplFinal;
     if (src.indexOf("share-results") !== -1) return !window.IplShareResults;
     if (src.indexOf("booster-shop") !== -1) return !window.IplBoosterShop;
+    if (src.indexOf("pack-art") !== -1) return !window.IplPackArt;
     return true;
   });
 }
@@ -188,6 +192,24 @@ function packUi(key, fallback) {
   const p = curPack();
   const v = p && p.ui && p.ui[key];
   return v != null ? v : fallback;
+}
+
+/** The pack's art block (ui.art): pictures, icons and animations for the lobby and finale. Null for IPL and Movie. */
+function packArtConfig() {
+  const p = curPack();
+  const art = p && p.ui && p.ui.art;
+  return art && art.base ? art : null;
+}
+
+/** Hands the pack's art to the lazy-loaded helper whenever the pack in play changes. */
+let packArtApplied = null;
+function syncPackArt() {
+  if (!window.IplPackArt) return;
+  const art = packArtConfig();
+  const key = art ? art.base : "";
+  if (packArtApplied === key) return;
+  packArtApplied = key;
+  IplPackArt.configure(art);
 }
 
 /** The pack's word for a co-owner: "camp boss" in Zombie, "producer" in Movie, "co-owner" everywhere else. */
@@ -1407,6 +1429,14 @@ function applyPackShell() {
   const rules = document.querySelector(".rules-list");
   const rulesHtml = Array.isArray(ui.rules) ? ui.rules.map((r) => `<li>${esc(r)}</li>`).join("") : d.rulesHtml;
   if (rules && rules.innerHTML !== rulesHtml) rules.innerHTML = rulesHtml;
+  const credits = document.getElementById("rules-credits");
+  if (credits) {
+    const lines = ui.art && Array.isArray(ui.art.credits) ? ui.art.credits : [];
+    const html = lines.length ? `<h3>Credits</h3><ul>${lines.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
+    if (credits.innerHTML !== html) credits.innerHTML = html;
+    credits.hidden = !lines.length;
+  }
+  syncPackArt();
   const wantTitle = ui.documentTitle || d.title;
   if (document.title !== wantTitle) document.title = wantTitle;
   const meta = document.querySelector('meta[name="description"]');
@@ -1706,6 +1736,7 @@ function lobbyView() {
     : `<p class="hint">Waiting for the host to start.</p>`;
   return `
     <section class="panel lobby">
+      ${window.IplPackArt && packArtConfig() ? IplPackArt.lobbyHtml(esc) : ""}
       <div class="lobby-share">
         <p class="lobby-share-label">Share this code</p>
         <p class="room-code">${esc(state.code)}</p>
@@ -3758,6 +3789,7 @@ function wireNights() {
   if (!isBeatFinale(t)) return;
   const play = nightsState();
   const total = finaleRenderer().nightCount(t);
+  if (window.IplPackArt && packArtConfig()) IplPackArt.enhanceNights(document.querySelector("#main .nights"));
   document.getElementById("nights-next")?.addEventListener("click", () => nightsSetShown(play.shown + 1));
   document.getElementById("nights-skip")?.addEventListener("click", () => nightsSetShown(total + 1));
   document.getElementById("nights-replay")?.addEventListener("click", () => nightsSetShown(0));
@@ -4362,6 +4394,7 @@ function queueLotIntoView() {
 }
 
 function render() {
+  if (window.IplPackArt) queueMicrotask(IplPackArt.cleanup);
   const phaseNow = state && state.code ? state.phase : null;
   if (phaseNow !== lastRenderedPhase) {
     lastRenderedPhase = phaseNow;
