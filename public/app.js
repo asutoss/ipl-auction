@@ -1163,6 +1163,11 @@ function fillPlayerIntro() {
       ? `<span class="tag vfx-tag">VFX</span><span class="tag">???</span>`
       : `${roleTag(p.role)}${p.role === flexRoleId() && modeInfo().flexAR ? `<span class="tag">${esc(packId() === "ipl" ? "Bat or bowl spot" : `${flexSlotsPhrase()} spot`)}</span>` : ""}${p.overseas ? `<span class="tag os">Overseas</span>` : ""}`;
   }
+  const blurbEl = document.getElementById("player-intro-blurb");
+  if (blurbEl) {
+    blurbEl.hidden = hidden || !p.blurb;
+    blurbEl.textContent = hidden || !p.blurb ? "" : p.blurb;
+  }
   const stats = document.getElementById("player-intro-stats");
   if (stats) {
     stats.hidden = hidden;
@@ -1231,6 +1236,13 @@ function syncOverlays() {
 function meter(value) {
   const pct = Math.max(0, Math.min(100, Number(value) || 0));
   return `<div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+}
+
+/** A pack item may carry a one-line bio (fictional survivors do). Shown under the lot, never for hidden lots. */
+function lotBlurbHtml(p) {
+  if (!p || !p.blurb || p.vfxHidden) return "";
+  const tags = `<span class="tags">${p.fictional ? `<span class="tag fic-tag">Fictional</span>` : ""}${p.unhinged ? `<span class="tag unh-tag">Unhinged</span>` : ""}</span>`;
+  return `<div class="lot-blurb ${p.unhinged ? "is-unhinged" : ""}" id="lot-blurb">${tags}<p>${esc(p.blurb)}</p></div>`;
 }
 
 function roleTag(role) {
@@ -2267,6 +2279,7 @@ function auctionView() {
         <p class="lede">${esc(modeInfo().compositionLabel)} · ${a.lotId && a.lotTotal ? `Lot ${a.lotId} of ${a.lotTotal}` : a.lotId ? `Lot ${a.lotId}` : "On the block"} · starts at ${money(a.startBidLakhs != null ? a.startBidLakhs : 1)}</p>
         <div class="live-bid-wrap">${liveBidHtml(a)}</div>
         ${you ? lowBudgetBannerHtml(you) : ""}
+        ${lotBlurbHtml(p)}
         <p class="nominee-kicker">${esc(p.name)}</p>
         <div class="auction-stage">
           <div class="ring-wrap">

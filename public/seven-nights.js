@@ -124,7 +124,7 @@
         cls = "is-hit";
         chip = `<span class="nights-chip hit">-${row.damage} HP</span>`;
       }
-      const lost = row && row.lost ? `<p class="nights-lost">&#9760; Lost ${esc(row.lost.name)}</p>` : "";
+      const lost = row && row.lost ? `<p class="nights-lost">&#9760; ${row.lost.fate ? `${esc(row.lost.name)} ${esc(row.lost.fate)}` : `Lost ${esc(row.lost.name)}`}</p>` : "";
       const to = hpPct(s.hp, s.startHp);
       const from = wasOut ? 0 : (ctx.settled ? to : hpPct(s.prevHp, s.startHp));
       return `<li class="nights-row ${cls}" data-team-name="${esc(team.name)}" tabindex="0" role="button" style="--c:${esc(team.text || team.color || "#ff7a1a")}">

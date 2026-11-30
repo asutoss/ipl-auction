@@ -172,3 +172,13 @@ html[data-pack="zombie"] .panel { background: linear-gradient(180deg, rgba(255, 
 
 /* The cricket-bat glyph on primary buttons is IPL-only */
 html[data-pack="zombie"] .btn:not(.secondary):not(.danger):not(.bid-amt):not(.bid-optout)::before { display: none; }
+
+/* Fictional survivors carry a one-line bio under the bid banner (and on the intro card). */
+.lot-blurb { margin: 8px 2px 0; padding: 7px 10px; border-radius: 12px; background: rgba(255, 122, 26, 0.08); border: 1px dashed rgba(255, 122, 26, 0.35); display: flex; align-items: center; gap: 8px; text-align: left; }
+.lot-blurb p { margin: 0; font-size: 12px; line-height: 1.3; color: var(--text); font-style: italic; flex: 1; min-width: 0; }
+.lot-blurb.is-unhinged { background: rgba(255, 77, 77, 0.09); border-color: rgba(255, 77, 77, 0.45); }
+.lot-blurb .tags { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.lot-blurb .tag { margin: 0; font-size: 9px; padding: 2px 6px; letter-spacing: 0.08em; text-align: center; }
+.tag.fic-tag { background: #2a2216; color: #ffd9a0; }
+.tag.unh-tag { background: #451616; color: #ff9b9b; }
+.player-intro-blurb { margin: -4px auto 14px; max-width: 300px; font-size: 14px; font-style: italic; color: var(--muted); text-align: center; }
