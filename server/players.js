@@ -71,6 +71,7 @@ function loadStatItems(pack, raw) {
       blurb: p.blurb || "",
       fictional: Boolean(p.fictional),
       unhinged: Boolean(p.unhinged),
+      tag: p.tag || "",
       fate: p.fate || "",
     };
   });

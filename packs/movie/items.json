@@ -1143,6 +1143,295 @@
     "boxoffice": 62
    },
    "photo": "/packs/movie/daniel-craig.webp"
+  },
+  {
+   "id": "tommy-wiseau",
+   "name": "Tommy Wiseau",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 45,
+    "acting": 14,
+    "action": 18,
+    "comedy": 78,
+    "boxoffice": 20
+   },
+   "photo": "/packs/movie/tommy-wiseau.webp",
+   "blurb": "Wrote, directed and starred in The Room, the greatest worst film ever made. Oh hi, bargain.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "nicolas-cage",
+   "name": "Nicolas Cage",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 84,
+    "acting": 55,
+    "action": 72,
+    "comedy": 70,
+    "boxoffice": 60
+   },
+   "photo": "/packs/movie/nicolas-cage.webp",
+   "blurb": "About a hundred films and one acting volume: eleven. The bees scene is undefeated.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "tusshar-kapoor",
+   "name": "Tusshar Kapoor",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 45,
+    "acting": 36,
+    "action": 28,
+    "comedy": 66,
+    "boxoffice": 52
+   },
+   "photo": "/packs/movie/tusshar-kapoor.webp",
+   "blurb": "The silent Lucky of Golmaal: a whole comedy franchise without a single line.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "uday-chopra",
+   "name": "Uday Chopra",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 42,
+    "acting": 34,
+    "action": 40,
+    "comedy": 60,
+    "boxoffice": 58
+   },
+   "photo": "/packs/movie/uday-chopra.webp",
+   "blurb": "Ali from Dhoom: the sidekick who outlasted every villain in the franchise.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "kamaal-r-khan",
+   "name": "Kamaal R Khan",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 40,
+    "acting": 20,
+    "action": 22,
+    "comedy": 66,
+    "boxoffice": 8
+   },
+   "photo": "/packs/movie/kamaal-r-khan.webp",
+   "blurb": "Starred in and directed Deshdrohi, a film remembered mostly as a meme.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "himesh-reshammiya",
+   "name": "Himesh Reshammiya",
+   "role": "LED",
+   "marquee": false,
+   "country": "Bollywood",
+   "stats": {
+    "star": 62,
+    "acting": 30,
+    "action": 28,
+    "comedy": 40,
+    "boxoffice": 48
+   },
+   "photo": "/packs/movie/himesh-reshammiya.webp",
+   "blurb": "Composer turned leading man with Aap Ka Surroor. The cap and the nasal hook came too.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "mrbeast",
+   "name": "MrBeast",
+   "role": "CAM",
+   "marquee": false,
+   "country": "YouTube",
+   "stats": {
+    "star": 92,
+    "acting": 18,
+    "action": 35,
+    "comedy": 52,
+    "boxoffice": 80
+   },
+   "photo": "/packs/movie/mrbeast.webp",
+   "blurb": "Has never headlined a film, but would give the whole budget to the extras.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "bhuvan-bam",
+   "name": "Bhuvan Bam",
+   "role": "CMD",
+   "marquee": false,
+   "country": "YouTube",
+   "stats": {
+    "star": 60,
+    "acting": 30,
+    "action": 20,
+    "comedy": 72,
+    "boxoffice": 50
+   },
+   "photo": "/packs/movie/bhuvan-bam.webp",
+   "blurb": "Plays mum, dad and the principal himself. The casting budget is zero.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "carryminati",
+   "name": "CarryMinati",
+   "role": "VIL",
+   "marquee": false,
+   "country": "YouTube",
+   "stats": {
+    "star": 70,
+    "acting": 24,
+    "action": 30,
+    "comedy": 62,
+    "boxoffice": 52
+   },
+   "photo": "/packs/movie/carryminati.webp",
+   "blurb": "The roast king: every scene turns into a roast, whatever the script says.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "ashish-chanchlani",
+   "name": "Ashish Chanchlani",
+   "role": "CMD",
+   "marquee": false,
+   "country": "YouTube",
+   "stats": {
+    "star": 62,
+    "acting": 34,
+    "action": 18,
+    "comedy": 76,
+    "boxoffice": 56
+   },
+   "photo": "/packs/movie/ashish-chanchlani.webp",
+   "blurb": "Plays the whole sketch cast himself, from hero to hero's mother.",
+   "tag": "Meme pick"
+  },
+  {
+   "id": "dhinchak-pooja",
+   "name": "Dhinchak Pooja",
+   "role": "CMD",
+   "marquee": false,
+   "country": "Internet",
+   "stats": {
+    "star": 58,
+    "acting": 8,
+    "action": 8,
+    "comedy": 74,
+    "boxoffice": 12
+   },
+   "photo": "/packs/movie/dhinchak-pooja.webp",
+   "blurb": "One song, Selfie Maine Leli Aaj, and the internet has never let it end.",
+   "unhinged": true
+  },
+  {
+   "id": "taher-shah",
+   "name": "Taher Shah",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Internet",
+   "stats": {
+    "star": 52,
+    "acting": 10,
+    "action": 10,
+    "comedy": 62,
+    "boxoffice": 8
+   },
+   "photo": "/packs/movie/taher-shah.webp",
+   "blurb": "Angel: a music video so earnest it travelled the world.",
+   "unhinged": true
+  },
+  {
+   "id": "hindustani-bhau",
+   "name": "Hindustani Bhau",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Internet",
+   "stats": {
+    "star": 48,
+    "acting": 28,
+    "action": 52,
+    "comedy": 58,
+    "boxoffice": 20
+   },
+   "photo": "/packs/movie/hindustani-bhau.webp",
+   "blurb": "Bigg Boss contestant whose only stage direction is shout louder.",
+   "unhinged": true
+  },
+  {
+   "id": "gordon-ramsay",
+   "name": "Gordon Ramsay",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Internet",
+   "stats": {
+    "star": 78,
+    "acting": 46,
+    "action": 40,
+    "comedy": 66,
+    "boxoffice": 38
+   },
+   "photo": "/packs/movie/gordon-ramsay.webp",
+   "blurb": "Will tell the director the scene is raw, then cook the craft services.",
+   "unhinged": true
+  },
+  {
+   "id": "elon-musk",
+   "name": "Elon Musk",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Internet",
+   "stats": {
+    "star": 90,
+    "acting": 20,
+    "action": 20,
+    "comedy": 45,
+    "boxoffice": 55
+   },
+   "photo": "/packs/movie/elon-musk.webp",
+   "blurb": "One Iron Man 2 cameo, and now he expects to rewrite the script on set.",
+   "unhinged": true
+  },
+  {
+   "id": "the-great-khali",
+   "name": "The Great Khali",
+   "role": "VIL",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 52,
+    "acting": 22,
+    "action": 85,
+    "comedy": 40,
+    "boxoffice": 30
+   },
+   "photo": "/packs/movie/the-great-khali.webp",
+   "blurb": "Plays the villain by standing in the doorway. Nobody argues.",
+   "unhinged": true
+  },
+  {
+   "id": "mike-tyson",
+   "name": "Mike Tyson",
+   "role": "CAM",
+   "marquee": false,
+   "country": "Hollywood",
+   "stats": {
+    "star": 80,
+    "acting": 35,
+    "action": 90,
+    "comedy": 55,
+    "boxoffice": 45
+   },
+   "photo": "/packs/movie/mike-tyson.webp",
+   "blurb": "The Hangover's tiger owner, and the only cameo who can punch through the fourth wall.",
+   "unhinged": true
   }
  ]
 }

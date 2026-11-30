@@ -49,10 +49,10 @@ function setChar(room, name, id) {
 
 describe("movie cast pool", () => {
   test("a starter pool sized to the modes, with stats, photos and the planned role split", () => {
-    assert.ok(players.length >= 60 && players.length <= 80, `${players.length} actors`);
+    assert.ok(players.length >= 60 && players.length <= 100, `${players.length} actors`);
     assert.equal(new Set(players.map((p) => p.id)).size, players.length);
     const counts = Object.fromEntries(["LED", "COL", "VIL", "CMD", "SUP", "CAM"].map((r) => [r, byRole(r).length]));
-    assert.deepEqual(counts, { LED: 16, COL: 14, VIL: 10, CMD: 10, SUP: 14, CAM: 12 });
+    assert.deepEqual(counts, { LED: 17, COL: 14, VIL: 15, CMD: 16, SUP: 14, CAM: 17 });
     // Enough of every role for a full ensemble in a six-studio room.
     const ens = pack.modes.ensemble.quota;
     for (const [role, n] of Object.entries(ens)) assert.ok(byRole(role).length >= n * 6, `${role} supply for 6 studios`);
@@ -69,6 +69,30 @@ describe("movie cast pool", () => {
     const south = ["Tollywood", "Sandalwood", "Kollywood", "Mollywood"].reduce((n, c) => n + by(c), 0);
     assert.ok(south >= 15, `${south} South Indian actors`);
     assert.ok(by("Sandalwood") >= 5, "Kannada cinema is represented");
+  });
+
+  test("meme picks and unhinged wildcards: tagged, low on acting, with a one-line blurb, never marquee", () => {
+    const bad = players.filter((p) => p.tag === "Meme pick");
+    const wild = players.filter((p) => p.unhinged);
+    assert.ok(bad.length >= 6 && bad.length <= 12, `${bad.length} meme picks`);
+    assert.ok(wild.length >= 5 && wild.length <= 8, `${wild.length} unhinged`);
+    for (const p of [...bad, ...wild]) {
+      assert.ok(p.blurb && p.blurb.length > 20 && p.blurb.length <= 120, `${p.id} blurb`);
+      assert.ok(!p.marquee, `${p.id} is not a marquee lot`);
+      assert.ok(p.stats.acting <= 60, `${p.id} acting ${p.stats.acting}`);
+    }
+    // Most are poor actors (a trap for anyone who buys on name alone); a few are strong elsewhere.
+    assert.ok([...bad, ...wild].filter((p) => p.stats.acting <= 40).length >= 12);
+    assert.ok([...bad, ...wild].some((p) => p.stats.star >= 85), "at least one huge name");
+    assert.ok([...bad, ...wild].some((p) => p.stats.comedy >= 70), "at least one comedy bargain");
+    assert.ok(!players.some((p) => p.tag && p.unhinged), "a pick is one or the other");
+    // Real people from before carry no tag.
+    assert.ok(players.filter((p) => !p.tag && !p.unhinged).length >= 76);
+    const by = (c) => players.filter((p) => p.country === c).length;
+    assert.ok(by("YouTube") >= 3, "YouTubers are in");
+    assert.ok(by("Internet") >= 3, "internet wildcards are in");
+    // The public pack carries the fields the lot card needs.
+    for (const p of wild) assert.equal(p.unhinged, true);
   });
 
   test("no co-owner and no IPL player is in the cast", () => {

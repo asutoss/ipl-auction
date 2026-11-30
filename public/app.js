@@ -1271,7 +1271,7 @@ function meter(value) {
 /** A pack item may carry a one-line bio (fictional survivors do). Shown under the lot, never for hidden lots. */
 function lotBlurbHtml(p) {
   if (!p || !p.blurb || p.vfxHidden) return "";
-  const tags = `<span class="tags">${p.fictional ? `<span class="tag fic-tag">Fictional</span>` : ""}${p.unhinged ? `<span class="tag unh-tag">Unhinged</span>` : ""}</span>`;
+  const tags = `<span class="tags">${p.fictional ? `<span class="tag fic-tag">Fictional</span>` : ""}${p.unhinged ? `<span class="tag unh-tag">Unhinged</span>` : ""}${p.tag ? `<span class="tag meme-tag">${esc(p.tag)}</span>` : ""}</span>`;
   return `<div class="lot-blurb ${p.unhinged ? "is-unhinged" : ""}" id="lot-blurb">${tags}<p>${esc(p.blurb)}</p></div>`;
 }
 

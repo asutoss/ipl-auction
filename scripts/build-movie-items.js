@@ -10,6 +10,11 @@
  * Each row is [id, name, role, tier (1 to 5), signature stats, industry].
  * Tier sets the actor's best stat; the role sets which stat that is; signature
  * stats are extra strengths outside the role. Tier 5 actors are marquee lots.
+ *
+ * QUIRKY (below) holds the "bad on purpose" meme picks and the unhinged wildcards. Their
+ * stats are written by hand (low acting, odd strengths) and each has a one-line blurb.
+ * kind "bad" gets the "Meme pick" tag, kind "unhinged" the "Unhinged" tag. Keep the jokes
+ * on screen work and public personas only.
  * Stats are made-up game-balance numbers, not real measures of anyone.
  */
 const fs = require("fs");
@@ -20,6 +25,7 @@ const PRIMARY = { LED: "star", COL: "acting", VIL: "acting", CMD: "comedy", SUP:
 const SECOND = { LED: "boxoffice", COL: "star", VIL: "action", CMD: "boxoffice", SUP: "comedy" };
 const TOP = { 1: 58, 2: 67, 3: 76, 4: 85, 5: 93 };
 
+const YT = "YouTube", NET = "Internet";
 const BW = "Bollywood", TL = "Tollywood", KD = "Sandalwood", KW = "Kollywood", ML = "Mollywood", HW = "Hollywood";
 const PEOPLE = [
   // Lead
@@ -106,6 +112,29 @@ const PEOPLE = [
   ["daniel-craig", "Daniel Craig", "CAM", 4, ["action"], HW],
 ];
 
+// [id, name, role, kind, industry, [star, acting, action, comedy, boxoffice], blurb]
+const QUIRKY = [
+  // Bad on purpose: meme-famous screen work and YouTubers
+  ["tommy-wiseau", "Tommy Wiseau", "CMD", "bad", HW, [45, 14, 18, 78, 20], "Wrote, directed and starred in The Room, the greatest worst film ever made. Oh hi, bargain."],
+  ["nicolas-cage", "Nicolas Cage", "CAM", "bad", HW, [84, 55, 72, 70, 60], "About a hundred films and one acting volume: eleven. The bees scene is undefeated."],
+  ["tusshar-kapoor", "Tusshar Kapoor", "CMD", "bad", BW, [45, 36, 28, 66, 52], "The silent Lucky of Golmaal: a whole comedy franchise without a single line."],
+  ["uday-chopra", "Uday Chopra", "CMD", "bad", BW, [42, 34, 40, 60, 58], "Ali from Dhoom: the sidekick who outlasted every villain in the franchise."],
+  ["kamaal-r-khan", "Kamaal R Khan", "VIL", "bad", BW, [40, 20, 22, 66, 8], "Starred in and directed Deshdrohi, a film remembered mostly as a meme."],
+  ["himesh-reshammiya", "Himesh Reshammiya", "LED", "bad", BW, [62, 30, 28, 40, 48], "Composer turned leading man with Aap Ka Surroor. The cap and the nasal hook came too."],
+  ["mrbeast", "MrBeast", "CAM", "bad", YT, [92, 18, 35, 52, 80], "Has never headlined a film, but would give the whole budget to the extras."],
+  ["bhuvan-bam", "Bhuvan Bam", "CMD", "bad", YT, [60, 30, 20, 72, 50], "Plays mum, dad and the principal himself. The casting budget is zero."],
+  ["carryminati", "CarryMinati", "VIL", "bad", YT, [70, 24, 30, 62, 52], "The roast king: every scene turns into a roast, whatever the script says."],
+  ["ashish-chanchlani", "Ashish Chanchlani", "CMD", "bad", YT, [62, 34, 18, 76, 56], "Plays the whole sketch cast himself, from hero to hero's mother."],
+  // Unhinged wildcards
+  ["dhinchak-pooja", "Dhinchak Pooja", "CMD", "unhinged", NET, [58, 8, 8, 74, 12], "One song, Selfie Maine Leli Aaj, and the internet has never let it end."],
+  ["taher-shah", "Taher Shah", "CAM", "unhinged", NET, [52, 10, 10, 62, 8], "Angel: a music video so earnest it travelled the world."],
+  ["hindustani-bhau", "Hindustani Bhau", "VIL", "unhinged", NET, [48, 28, 52, 58, 20], "Bigg Boss contestant whose only stage direction is shout louder."],
+  ["gordon-ramsay", "Gordon Ramsay", "VIL", "unhinged", NET, [78, 46, 40, 66, 38], "Will tell the director the scene is raw, then cook the craft services."],
+  ["elon-musk", "Elon Musk", "CAM", "unhinged", NET, [90, 20, 20, 45, 55], "One Iron Man 2 cameo, and now he expects to rewrite the script on set."],
+  ["the-great-khali", "The Great Khali", "VIL", "unhinged", HW, [52, 22, 85, 40, 30], "Plays the villain by standing in the doorway. Nobody argues."],
+  ["mike-tyson", "Mike Tyson", "CAM", "unhinged", HW, [80, 35, 90, 55, 45], "The Hangover's tiger owner, and the only cameo who can punch through the fourth wall."],
+];
+
 function hash(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -152,6 +181,21 @@ const players = PEOPLE.map(([id, name, role, tier, sig, industry]) => ({
   stats: statsFor(id, role, tier, sig),
   photo: `/packs/movie/${id}.webp`,
 }));
+
+for (const [id, name, role, kind, industry, st, blurb] of QUIRKY) {
+  const [star, acting, action, comedy, boxoffice] = st;
+  players.push({
+    id,
+    name,
+    role,
+    marquee: false,
+    country: industry,
+    stats: { star, acting, action, comedy, boxoffice },
+    photo: `/packs/movie/${id}.webp`,
+    blurb,
+    ...(kind === "unhinged" ? { unhinged: true } : { tag: "Meme pick" }),
+  });
+}
 
 const ids = new Set(players.map((p) => p.id));
 if (ids.size !== players.length) throw new Error("duplicate id");

@@ -28,7 +28,7 @@ for f in sorted(os.listdir(raw)):
         continue
     artist = " ".join((d.get("artist") or "").replace("|", "/").split()) or "unknown"
     lic = (d.get("license") or "").strip() or "see page"
-    rows.append((d["id"], d["name"], d["title"], lic, artist, d["page"], d.get("manual")))
+    rows.append((d["id"], d["name"], d["title"], lic, artist, d["page"], d.get("manual"), d.get("web")))
 
 extra = "" if pack_id == "zombie" else f"\n\nThis is a starter list: to swap an {noun}, edit `scripts/build-movie-items.js`, fetch and cut out a replacement photo, and regenerate this file (see `packs/{pack_id}/README.md`)."
 head = f"""# {title} sources
@@ -42,7 +42,9 @@ The project owner explicitly accepted the copyright and likeness risk of using p
 | Id | Subject | Source | License | Author | Page |
 | --- | --- | --- | --- | --- | --- |
 """
-lines = [f"| {i} | {n} | Wikimedia Commons `{t}` (960px thumb) | {l} | {a} | {p} |" for i, n, t, l, a, p, _ in rows]
+lines = [(f"| {i} | {n} | Web image: {t.replace('|', '/')} | {l} | {a} | {p} |" if w else f"| {i} | {n} | Wikimedia Commons `{t}` (960px thumb) | {l} | {a} | {p} |") for i, n, t, l, a, p, _, w in rows]
+if any(r[7] for r in rows):
+    head = head.replace("| Id | Subject |", "A few people have no free photo on Commons; their rows say \"Web image\" and link the page the picture came from (identified by image search and checked by eye). Those images belong to their rights holders; the owner accepted that risk.\n\n| Id | Subject |",1)
 text = head + "\n".join(lines) + "\n"
 
 # Fictional survivors (film / TV / game / cartoon characters; images from Wikipedia and Commons).
