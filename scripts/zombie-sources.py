@@ -39,5 +39,20 @@ The project owner explicitly accepted the copyright and likeness risk of using p
 | --- | --- | --- | --- | --- | --- |
 """
 lines = [f"| {i} | {n} | Wikimedia Commons `{t}` (960px thumb) | {l} | {a} | {p} |" for i, n, t, l, a, p, _ in rows]
-open(out, "w").write(head + "\n".join(lines) + "\n")
+text = head + "\n".join(lines) + "\n"
+
+# Fictional survivors (original artwork drawn by scripts/zombie-avatars.js, not photos).
+items_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packs", pack_id, "items.json")
+fict = [p for p in json.load(open(items_path)).get("players", []) if p.get("fictional")] if os.path.exists(items_path) else []
+if fict:
+    text += """
+## Fictional survivors
+
+These %d survivors are original fictional characters (no real people, no film or TV characters). Their portraits are original flat illustrations drawn from code by `scripts/zombie-avatars.js` (vector sources in `art/zombie-fictional/<id>.svg`), rendered with headless Chrome and finished by `scripts/avatar-glow.py` into the same 256×256 WebP frame and orange glow as the photo cut-outs. No photographs, no AI image model, no third-party assets; the artwork is original to this project.
+
+| Id | Subject | Source | License | Author | Page |
+| --- | --- | --- | --- | --- | --- |
+""" % len(fict)
+    text += "\n".join(f"| {p['id']} | {p['name']} | Original illustration `art/zombie-fictional/{p['id']}.svg` | Original work, project-owned | Grok Bot | n/a |" for p in fict) + "\n"
+open(out, "w").write(text)
 print(len(rows), "rows")

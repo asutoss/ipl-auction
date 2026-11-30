@@ -88,3 +88,26 @@ The project owner explicitly accepted the copyright and likeness risk of using p
 | vin-diesel | Vin Diesel | Wikimedia Commons `File:Vin Diesel by Gage Skidmore 2.jpg` (960px thumb) | CC BY-SA 3.0 | Gage Skidmore | https://commons.wikimedia.org/wiki/File:Vin_Diesel_by_Gage_Skidmore_2.jpg |
 | will-smith | Will Smith | Wikimedia Commons `File:TechCrunch Disrupt San Francisco 2019 - Day 1 (48834070763) (cropped).jpg` (960px thumb) | CC BY 2.0 | TechCrunch | https://commons.wikimedia.org/wiki/File:TechCrunch_Disrupt_San_Francisco_2019_-_Day_1_(48834070763)_(cropped).jpg |
 | zakir-khan | Zakir Khan | Wikimedia Commons `File:Zakir khan 2.jpg` (960px thumb) | CC BY-SA 4.0 | Panigrahiasmitku | https://commons.wikimedia.org/wiki/File:Zakir_khan_2.jpg |
+
+## Fictional survivors
+
+These 16 survivors are original fictional characters (no real people, no film or TV characters). Their portraits are original flat illustrations drawn from code by `scripts/zombie-avatars.js` (vector sources in `art/zombie-fictional/<id>.svg`), rendered with headless Chrome and finished by `scripts/avatar-glow.py` into the same 256×256 WebP frame and orange glow as the photo cut-outs. No photographs, no AI image model, no third-party assets; the artwork is original to this project.
+
+| Id | Subject | Source | License | Author | Page |
+| --- | --- | --- | --- | --- | --- |
+| headshot-hari | Headshot Hari | Original illustration `art/zombie-fictional/headshot-hari.svg` | Original work, project-owned | Grok Bot | n/a |
+| prepper-aunty-lakshmi | Prepper Aunty Lakshmi | Original illustration `art/zombie-fictional/prepper-aunty-lakshmi.svg` | Original work, project-owned | Grok Bot | n/a |
+| dinesh-delivery-rider | Dinesh the Rider | Original illustration `art/zombie-fictional/dinesh-delivery-rider.svg` | Original work, project-owned | Grok Bot | n/a |
+| gym-bro-karthik | Gym Bro Karthik | Original illustration `art/zombie-fictional/gym-bro-karthik.svg` | Original work, project-owned | Grok Bot | n/a |
+| forward-uncle-venkat | Forward Uncle Venkat | Original illustration `art/zombie-fictional/forward-uncle-venkat.svg` | Original work, project-owned | Grok Bot | n/a |
+| deepa-devops | Deepa from DevOps | Original illustration `art/zombie-fictional/deepa-devops.svg` | Original work, project-owned | Grok Bot | n/a |
+| auto-anna | Auto Anna | Original illustration `art/zombie-fictional/auto-anna.svg` | Original work, project-owned | Grok Bot | n/a |
+| pg-warden-shanthamma | PG Warden Shanthamma | Original illustration `art/zombie-fictional/pg-warden-shanthamma.svg` | Original work, project-owned | Grok Bot | n/a |
+| nurse-mercy | Night-Shift Nurse Mercy | Original illustration `art/zombie-fictional/nurse-mercy.svg` | Original work, project-owned | Grok Bot | n/a |
+| havildar-govind | Havildar Govind | Original illustration `art/zombie-fictional/havildar-govind.svg` | Original work, project-owned | Grok Bot | n/a |
+| ham-radio-ramesh | Ham Radio Ramesh | Original illustration `art/zombie-fictional/ham-radio-ramesh.svg` | Original work, project-owned | Grok Bot | n/a |
+| livestream-lakshya | Livestream Lakshya | Original illustration `art/zombie-fictional/livestream-lakshya.svg` | Original work, project-owned | Grok Bot | n/a |
+| zoya-zombie-petter | Zoya the Zombie Petter | Original illustration `art/zombie-fictional/zoya-zombie-petter.svg` | Original work, project-owned | Grok Bot | n/a |
+| flu-uncle-bhaskar | Flu Uncle Bhaskar | Original illustration `art/zombie-fictional/flu-uncle-bhaskar.svg` | Original work, project-owned | Grok Bot | n/a |
+| jugaad-jagdish | Jugaad Jagdish | Original illustration `art/zombie-fictional/jugaad-jagdish.svg` | Original work, project-owned | Grok Bot | n/a |
+| youtube-black-belt-kishore | YouTube Black Belt Kishore | Original illustration `art/zombie-fictional/youtube-black-belt-kishore.svg` | Original work, project-owned | Grok Bot | n/a |
